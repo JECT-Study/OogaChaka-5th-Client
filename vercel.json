@@ -1,0 +1,5 @@
+{
+  "buildCommand": "bun run build:web",
+  "installCommand": "bun install",
+  "outputDirectory": "out"
+}

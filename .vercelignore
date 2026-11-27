@@ -1,0 +1,10 @@
+.git
+node_modules
+.next
+.next-dev
+.next-capacitor
+ios
+android
+out
+*.tsbuildinfo
+.DS_Store
