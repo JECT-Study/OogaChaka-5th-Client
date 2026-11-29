@@ -1,0 +1,79 @@
+name: Promote main and deploy release
+
+on:
+  push:
+    branches: [main, release]
+
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-release
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_sha: ${{ steps.merge.outputs.release_sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: release
+          fetch-depth: 0
+
+      - name: Merge main into release
+        id: merge
+        run: |
+          git fetch origin main
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-edit origin/main
+          git push origin HEAD:release
+          echo "release_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: promote
+    if: ${{ always() && (github.ref == 'refs/heads/release' || needs.promote.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    environment: production
+    timeout-minutes: 30
+    env:
+      VERCEL_ORG_ID: team_hmUNe2GFLk1Mj1X35YJrkiqJ
+      VERCEL_PROJECT_ID: prj_1fsZ33aHSqpeACuNhGHKTW2MpCyz
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.ref == 'refs/heads/main' && needs.promote.outputs.release_sha || github.sha }}
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Vercel CLI
+        run: bun add --global vercel@68.0.0
+
+      - name: Pull Vercel production settings
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo '::error::Set VERCEL_TOKEN in the production environment secrets'; exit 1; }
+          vercel pull --yes --environment=production --project "$VERCEL_PROJECT_ID" --scope "$VERCEL_ORG_ID"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build for production
+        run: vercel build --prod --scope "$VERCEL_ORG_ID"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy production build
+        run: vercel deploy --prebuilt --prod --scope "$VERCEL_ORG_ID"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
