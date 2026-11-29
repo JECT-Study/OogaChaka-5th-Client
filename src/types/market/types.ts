@@ -94,6 +94,43 @@ export type MarketPurchase = {
   fulfilledAt: string | null;
 };
 
+/** 보상 상품 주문 이력 (GET /api/v1/market/orders). 상품명·이미지는 구매 당시 스냅샷 */
+export type MarketOrder = {
+  orderId: number;
+  itemId: number;
+  buyerId: number;
+  productName: string;
+  productImageUrl: string;
+  spentPoints: number;
+  status: MarketOrderStatus;
+  purchaseMessage: string | null;
+  purchasedAt: string;
+  fulfilledAt: string | null;
+};
+
+/** 지급 완료 처리 결과 (POST /api/v1/market/orders/{id}/fulfill) */
+export type MarketOrderFulfillment = {
+  orderId: number;
+  status: 'FULFILLED';
+  fulfilledAt: string;
+  /** 최초 처리한 부모 사용자 ID */
+  fulfilledBy: number;
+};
+
+export type MarketOrdersPage = {
+  items: MarketOrder[];
+  page: number;
+  size: number;
+  totalElements: number;
+};
+
+export type MarketOrdersParams = {
+  page?: number;
+  size?: number;
+  /** 생략하면 전체 */
+  status?: MarketOrderStatus;
+};
+
 export type MarketApiErrorCode =
   | 'INVALID_QUERY_PARAMETER'
   | 'INVALID_ITEM_ID'
@@ -108,6 +145,9 @@ export type MarketApiErrorCode =
   | 'INSUFFICIENT_POINTS'
   | 'IDEMPOTENCY_KEY_CONFLICT'
   | 'MAX_ITEMS_EXCEEDED'
+  | 'INVALID_ORDER_ID'
+  | 'MARKET_ORDER_NOT_FOUND'
+  | 'ORDER_NOT_FULFILLABLE'
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
   | 'INTERNAL_SERVER_ERROR';

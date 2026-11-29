@@ -16,6 +16,9 @@ const ERROR_MESSAGES: Record<string, string> = {
   IDEMPOTENCY_KEY_CONFLICT: '이미 처리된 구매 요청이에요. 다시 시도해 주세요.',
   MAX_ITEMS_EXCEEDED:
     '상품은 최대 12개까지 등록할 수 있어요. 기존 상품을 삭제한 뒤 다시 시도해 주세요.',
+  INVALID_ORDER_ID: '유효하지 않은 구매 내역이에요.',
+  MARKET_ORDER_NOT_FOUND: '구매 내역을 찾을 수 없어요.',
+  ORDER_NOT_FULFILLABLE: '지급 완료로 처리할 수 없는 주문이에요.',
   UNAUTHENTICATED: '로그인이 필요해요. 다시 로그인해 주세요.',
   FORBIDDEN: '이 상품에 접근할 권한이 없어요.',
   INTERNAL_SERVER_ERROR: '서버에 일시적인 오류가 발생했어요. 잠시 후 다시 시도해 주세요.',

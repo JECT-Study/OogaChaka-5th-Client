@@ -3,6 +3,9 @@ import {
   MARKET_CONSTRAINTS,
   type CreateMarketItemRequest,
   type MarketItem,
+  type MarketOrder,
+  type MarketOrderFulfillment,
+  type MarketOrderStatus,
   type MarketPurchase,
   type UpdateMarketItemRequest,
 } from '@/types/market/types';
@@ -10,11 +13,53 @@ import {
 let nextItemId = 14;
 let nextOrderId = 701;
 let childPoints = 400;
+// TODO: 로그인 연동 전까지 구매 자녀를 고정값으로 둔다
+const MOCK_CHILD_ID = 11;
+const MOCK_PARENT_ID = 21;
+// 지급 처리한 부모 ID (목록 응답에는 포함되지 않음)
+const orderFulfilledBy = new Map<number, number>();
 
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const purchases: MarketPurchase[] = [];
+// 보상 상품 주문 이력 (GET /api/v1/market/orders)
+const orders: MarketOrder[] = [
+  {
+    orderId: 700,
+    itemId: 6,
+    buyerId: MOCK_CHILD_ID,
+    productName: '떡볶이 쿠폰',
+    productImageUrl: '/images/market-reward.png?item=6',
+    spentPoints: 500,
+    status: 'PENDING',
+    purchaseMessage: '꾸준히 해내서 멋져!',
+    purchasedAt: '2026-10-25T10:00:00Z',
+    fulfilledAt: null,
+  },
+  {
+    orderId: 699,
+    itemId: 4,
+    buyerId: MOCK_CHILD_ID,
+    productName: '용돈 5,000원 쿠폰',
+    productImageUrl: '/images/market-reward.png?item=4',
+    spentPoints: 400,
+    status: 'FULFILLED',
+    purchaseMessage: '열심히 모았구나!',
+    purchasedAt: '2026-10-24T10:00:00Z',
+    fulfilledAt: '2026-10-24T12:00:00Z',
+  },
+  {
+    orderId: 698,
+    itemId: 3,
+    buyerId: MOCK_CHILD_ID,
+    productName: '아이스크림 쿠폰',
+    productImageUrl: '/images/market-reward.png?item=3',
+    spentPoints: 300,
+    status: 'FULFILLED',
+    purchaseMessage: null,
+    purchasedAt: '2026-10-23T10:00:00Z',
+    fulfilledAt: '2026-10-23T12:00:00Z',
+  },
+];
 const purchaseIdempotencyMap = new Map<
   string,
   { itemId: number; expectedPrice: number; response: MarketPurchase }
@@ -273,6 +318,102 @@ export const marketHandlers = [
         size,
         totalElements: filtered.length,
       },
+    });
+  }),
+
+  http.get('*/api/v1/market/orders', ({ request }) => {
+    const url = new URL(request.url);
+    const pageValue = url.searchParams.get('page') ?? '0';
+    const sizeValue = url.searchParams.get('size') ?? '20';
+    const statusValue = url.searchParams.get('status');
+    const page = Number(pageValue);
+    const size = Number(sizeValue);
+    const isValidStatus =
+      statusValue === null || statusValue === 'PENDING' || statusValue === 'FULFILLED';
+
+    if (
+      !/^\d+$/.test(pageValue) ||
+      !/^\d+$/.test(sizeValue) ||
+      !Number.isSafeInteger(page) ||
+      !Number.isSafeInteger(size) ||
+      size < 1 ||
+      size > 100 ||
+      !isValidStatus
+    ) {
+      return problemResponse(
+        url.pathname,
+        400,
+        'INVALID_QUERY_PARAMETER',
+        'Bad Request',
+        '페이지 범위 또는 status가 허용된 값이 아님',
+      );
+    }
+
+    const status = statusValue as MarketOrderStatus | null;
+    const filtered = orders
+      .filter((order) => status === null || order.status === status)
+      .toSorted(
+        (a, b) => Date.parse(b.purchasedAt) - Date.parse(a.purchasedAt) || b.orderId - a.orderId,
+      );
+
+    return HttpResponse.json({
+      data: {
+        items: filtered.slice(page * size, (page + 1) * size),
+        page,
+        size,
+        totalElements: filtered.length,
+      },
+    });
+  }),
+
+  http.post('*/api/v1/market/orders/:id/fulfill', ({ request, params }) => {
+    const url = new URL(request.url);
+    const orderId = parseItemId(params.id);
+    if (orderId === null) {
+      return problemResponse(
+        url.pathname,
+        400,
+        'INVALID_ORDER_ID',
+        'Bad Request',
+        'id가 1 이상의 정수가 아님',
+      );
+    }
+
+    const index = orders.findIndex((order) => order.orderId === orderId);
+    if (index === -1) {
+      return problemResponse(
+        url.pathname,
+        404,
+        'MARKET_ORDER_NOT_FOUND',
+        'Not Found',
+        '해당 구매 이력이 없음',
+      );
+    }
+
+    const current = orders[index];
+    // 이미 지급된 주문은 최초 처리 결과를 그대로 200으로 돌려준다 (멱등)
+    if (current.status === 'FULFILLED') {
+      return HttpResponse.json({
+        data: {
+          orderId: current.orderId,
+          status: 'FULFILLED',
+          fulfilledAt: current.fulfilledAt ?? new Date().toISOString(),
+          fulfilledBy: orderFulfilledBy.get(current.orderId) ?? MOCK_PARENT_ID,
+        } satisfies MarketOrderFulfillment,
+      });
+    }
+
+    const fulfilledAt = new Date().toISOString();
+    orders[index] = { ...current, status: 'FULFILLED', fulfilledAt };
+    orderFulfilledBy.set(current.orderId, MOCK_PARENT_ID);
+
+    return HttpResponse.json({
+      data: {
+        orderId: current.orderId,
+        status: 'FULFILLED',
+        fulfilledAt,
+        fulfilledBy: MOCK_PARENT_ID,
+      } satisfies MarketOrderFulfillment,
     });
   }),
 
@@ -646,7 +787,18 @@ export const marketHandlers = [
       fulfilledAt: null,
     };
 
-    purchases.unshift(created);
+    orders.unshift({
+      orderId: created.orderId,
+      itemId: created.itemId,
+      buyerId: MOCK_CHILD_ID,
+      productName: created.productName,
+      productImageUrl: created.productImageUrl,
+      spentPoints: created.spentPoints,
+      status: created.status,
+      purchaseMessage: created.purchaseMessage,
+      purchasedAt: created.purchasedAt,
+      fulfilledAt: created.fulfilledAt,
+    });
     purchaseIdempotencyMap.set(idempotencyKey, {
       itemId,
       expectedPrice,
