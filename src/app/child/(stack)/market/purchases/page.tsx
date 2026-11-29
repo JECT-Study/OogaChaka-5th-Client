@@ -10,11 +10,11 @@ import {
   MissionTitle,
 } from '@/components';
 import { MARKET_MESSAGES, ROUTES } from '@/constants';
-import { parseMarketError, useGetPurchases } from '@/service/market';
+import { parseMarketError, useGetOrders } from '@/service/market';
 
 export default function ChildMarketPurchasesPage() {
   const router = useRouter();
-  const { data, isPending, isError, error, refetch } = useGetPurchases({ page: 0, size: 20 });
+  const { data, isPending, isError, error, refetch } = useGetOrders({ page: 0, size: 20 });
 
   const purchases = data?.items ?? [];
 
@@ -58,7 +58,12 @@ export default function ChildMarketPurchasesPage() {
               <li role="separator" aria-hidden className="bg-line-normal-alternative -mx-5 h-px" />
             )}
             <li>
-              <MarketPurchaseItem purchase={purchase} eager={index < 5} />
+              <MarketPurchaseItem
+                purchase={purchase}
+                statusLabel={MARKET_MESSAGES.purchases.status[purchase.status]}
+                highlighted={purchase.status === 'PENDING'}
+                eager={index < 5}
+              />
             </li>
           </Fragment>
         ))}

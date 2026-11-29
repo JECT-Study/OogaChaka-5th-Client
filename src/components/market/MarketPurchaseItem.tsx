@@ -1,9 +1,15 @@
 import { Thumbnail, cx } from '@/components';
-import { MARKET_MESSAGES } from '@/constants/market';
-import type { MarketPurchase } from '@/types/market/types';
+import type { MarketOrder } from '@/types/market/types';
 
 interface IMarketPurchaseItemProps {
-  purchase: MarketPurchase;
+  purchase: MarketOrder;
+  /** 오른쪽 상태 영역 문구 */
+  statusLabel: string;
+  /** true면 강조(진한 배경), false면 비활성 스타일 */
+  highlighted: boolean;
+  /** 넘기면 상태 영역이 버튼이 된다. 없으면 표시 전용 */
+  onAction?: () => void;
+  actionDisabled?: boolean;
   eager?: boolean;
 }
 
@@ -15,8 +21,23 @@ function formatPurchaseDate(iso: string) {
   return `${month}.${day}`;
 }
 
-export default function MarketPurchaseItem({ purchase, eager = false }: IMarketPurchaseItemProps) {
-  const isFulfilled = purchase.status === 'FULFILLED';
+const STATUS_BASE =
+  'text-label-1-normal shrink-0 rounded-sm px-3 py-2 font-bold tracking-[0.028px] whitespace-nowrap transition-colors';
+
+export default function MarketPurchaseItem({
+  purchase,
+  statusLabel,
+  highlighted,
+  onAction,
+  actionDisabled = false,
+  eager = false,
+}: IMarketPurchaseItemProps) {
+  const statusClassName = cx(
+    STATUS_BASE,
+    highlighted
+      ? 'bg-lavender-grey-900 text-static-white'
+      : 'bg-interaction-disabled text-label-disabled',
+  );
 
   return (
     <article className="flex flex-col gap-2 [font-feature-settings:'ss10']">
@@ -51,16 +72,21 @@ export default function MarketPurchaseItem({ purchase, eager = false }: IMarketP
           )}
         </div>
 
-        <span
-          className={cx(
-            'text-label-1-normal shrink-0 rounded-sm px-3 py-2 font-bold tracking-[0.028px] whitespace-nowrap',
-            isFulfilled
-              ? 'bg-lavender-grey-900 text-static-white'
-              : 'bg-interaction-disabled text-label-disabled',
-          )}
-        >
-          {MARKET_MESSAGES.purchases.status[purchase.status]}
-        </span>
+        {onAction ? (
+          <button
+            type="button"
+            disabled={actionDisabled}
+            onClick={onAction}
+            className={cx(
+              statusClassName,
+              'enabled:active:bg-lavender-grey-950 disabled:cursor-not-allowed',
+            )}
+          >
+            {statusLabel}
+          </button>
+        ) : (
+          <span className={statusClassName}>{statusLabel}</span>
+        )}
       </div>
     </article>
   );

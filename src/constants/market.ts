@@ -36,10 +36,22 @@ export const MARKET_MESSAGES = {
     errorTitle: '구매 목록을 불러오지 못했어요.',
     emptyTitle: '아직 구매한 상품이 없어요.',
     emptyDescription: '포인트 마켓에서 갖고 싶은 상품을 골라 보세요.',
-    // 상태 표시 문구 (클릭 동작 없음)
+    // 자녀: 상태 표시 문구 (클릭 동작 없음)
     status: {
-      FULFILLED: '받았어요!',
-      PENDING: '지급완료',
+      PENDING: '지급 대기',
+      FULFILLED: '지급완료',
+    },
+  },
+  parentPurchases: {
+    pageTitle: '구매 목록',
+    sectionTitle: '구매한 상품 목록을 검토해주세요.',
+    description: '인증 사진을 보고 반려 혹은 격려를 해줄 수 있어요.',
+    emptyTitle: '아직 자녀가 구매한 상품이 없어요.',
+    emptyDescription: '자녀가 마켓에서 상품을 구매하면 이곳에서 지급할 수 있어요.',
+    fulfillSuccess: '상품을 지급했어요!',
+    status: {
+      PENDING: '지급하기',
+      FULFILLED: '지급완료',
     },
   },
   validation: {
