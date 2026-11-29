@@ -30,6 +30,12 @@
     letter-spacing: inherit;
     color: inherit;
   }
+
+  /* Tailwind v4 preflight는 버튼 커서를 default로 두므로 클릭 가능한 요소에 pointer를 되살린다. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {

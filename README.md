@@ -49,8 +49,6 @@ bun run dev
 
 `main`에 푸시하면 [배포 워크플로](.github/workflows/deploy-release.yml)가 최신 `main`을 `release`에 병합하고, 병합된 `release` 커밋을 Vercel 프로덕션에 배포합니다. `release`에 직접 푸시해도 같은 배포 작업이 실행됩니다.
 
-Android Studio에서 에뮬레이터 또는 연결된 기기를 선택한 뒤 Run을 누릅니다.
-
 ## 폴더 구조
 
 ```text
