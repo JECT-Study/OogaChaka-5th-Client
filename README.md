@@ -45,6 +45,12 @@ bun run dev
 | `bun run cap:open:ios` | Xcode에서 iOS 프로젝트 열기 |
 | `bun run cap:open:android` | Android Studio에서 Android 프로젝트 열기 |
 
+## 웹 배포
+
+`main`에 푸시하면 [배포 워크플로](.github/workflows/deploy-release.yml)가 최신 `main`을 `release`에 병합하고, 병합된 `release` 커밋을 Vercel 프로덕션에 배포합니다. `release`에 직접 푸시해도 같은 배포 작업이 실행됩니다. 병합 충돌이나 빌드 실패가 발생하면 배포하지 않습니다.
+
+GitHub 저장소의 `production` Environment에 Vercel 프로젝트에 접근할 수 있는 `VERCEL_TOKEN` Secret이 필요합니다. Vercel 조직·프로젝트 ID는 워크플로에 설정되어 있습니다. Vercel Git 저장소 연결은 이 파이프라인에 필요하지 않습니다.
+
 ## Capacitor
 
 웹 앱은 Next.js static export로 `out/`에 생성되며 Capacitor가 해당 결과물을 iOS와 Android WebView에 포함합니다. 앱 ID는 `com.oogachaka.client`입니다.
