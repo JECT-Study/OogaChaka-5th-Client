@@ -11,10 +11,46 @@ let nextItemId = 14;
 let nextOrderId = 701;
 let childPoints = 400;
 
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const purchases: MarketPurchase[] = [];
+const purchases: MarketPurchase[] = [
+  {
+    orderId: 700,
+    itemId: 6,
+    productName: '떡볶이 쿠폰',
+    productImageUrl: '/images/market-reward.png?item=6',
+    spentPoints: 500,
+    remainingPoints: 400,
+    status: 'FULFILLED',
+    purchaseMessage: '꾸준히 해내서 멋져!',
+    purchasedAt: '2026-10-25T10:00:00Z',
+    fulfilledAt: '2026-10-25T12:00:00Z',
+  },
+  {
+    orderId: 699,
+    itemId: 4,
+    productName: '용돈 5,000원 쿠폰',
+    productImageUrl: '/images/market-reward.png?item=4',
+    spentPoints: 400,
+    remainingPoints: 900,
+    status: 'PENDING',
+    purchaseMessage: '열심히 모았구나!',
+    purchasedAt: '2026-10-24T10:00:00Z',
+    fulfilledAt: null,
+  },
+  {
+    orderId: 698,
+    itemId: 3,
+    productName: '아이스크림 쿠폰',
+    productImageUrl: '/images/market-reward.png?item=3',
+    spentPoints: 300,
+    remainingPoints: 1300,
+    status: 'PENDING',
+    purchaseMessage: null,
+    purchasedAt: '2026-10-23T10:00:00Z',
+    fulfilledAt: null,
+  },
+];
 const purchaseIdempotencyMap = new Map<
   string,
   { itemId: number; expectedPrice: number; response: MarketPurchase }
@@ -272,6 +308,38 @@ export const marketHandlers = [
         page,
         size,
         totalElements: filtered.length,
+      },
+    });
+  }),
+
+  // TODO: 구매 목록 조회 API 명세 확정 시 맞춰 수정
+  http.get('*/api/v1/market/purchases', ({ request }) => {
+    const url = new URL(request.url);
+    const pageValue = url.searchParams.get('page') ?? '0';
+    const sizeValue = url.searchParams.get('size') ?? '20';
+    const page = Number(pageValue);
+    const size = Number(sizeValue);
+
+    if (!/^\d+$/.test(pageValue) || !/^\d+$/.test(sizeValue) || size < 1 || size > 100) {
+      return problemResponse(
+        url.pathname,
+        400,
+        'INVALID_QUERY_PARAMETER',
+        'Bad Request',
+        '페이지 범위가 유효하지 않음',
+      );
+    }
+
+    const sorted = purchases.toSorted(
+      (a, b) => Date.parse(b.purchasedAt) - Date.parse(a.purchasedAt) || b.orderId - a.orderId,
+    );
+
+    return HttpResponse.json({
+      data: {
+        items: sorted.slice(page * size, (page + 1) * size),
+        page,
+        size,
+        totalElements: sorted.length,
       },
     });
   }),

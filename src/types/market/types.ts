@@ -94,6 +94,18 @@ export type MarketPurchase = {
   fulfilledAt: string | null;
 };
 
+export type MarketPurchasesPage = {
+  items: MarketPurchase[];
+  page: number;
+  size: number;
+  totalElements: number;
+};
+
+export type MarketPurchasesParams = {
+  page?: number;
+  size?: number;
+};
+
 export type MarketApiErrorCode =
   | 'INVALID_QUERY_PARAMETER'
   | 'INVALID_ITEM_ID'

@@ -28,6 +28,20 @@ export const MARKET_MESSAGES = {
   detail: {
     emptyPurchaseMessage: '등록된 메시지가 없어요.',
   },
+  purchases: {
+    pageTitle: '구매 목록',
+    sectionTitle: '구매한 상품',
+    description: '보호자가 승인한 즉시 바로 지급되어요.',
+    loadingAriaLabel: '구매 목록을 불러오는 중',
+    errorTitle: '구매 목록을 불러오지 못했어요.',
+    emptyTitle: '아직 구매한 상품이 없어요.',
+    emptyDescription: '포인트 마켓에서 갖고 싶은 상품을 골라 보세요.',
+    // 상태 표시 문구 (클릭 동작 없음)
+    status: {
+      FULFILLED: '받았어요!',
+      PENDING: '지급완료',
+    },
+  },
   validation: {
     imageRequired: '상품 사진을 등록해 주세요.',
   },

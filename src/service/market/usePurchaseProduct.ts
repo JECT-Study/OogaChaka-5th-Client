@@ -34,6 +34,7 @@ export function usePurchaseProduct(options?: IUsePurchaseProductOptions) {
     },
     onSuccess: (purchase) => {
       void queryClient.invalidateQueries({ queryKey: marketKeys.all });
+      void queryClient.invalidateQueries({ queryKey: marketKeys.purchasesAll });
       options?.onSuccess?.(purchase);
     },
     onError: (mutationError, variables) => {
