@@ -1,6 +1,16 @@
 export type Role = 'parent' | 'child';
 
 export const ROUTES = {
+  onboarding: {
+    start: '/onboarding',
+    parentSignup: '/onboarding/parent',
+    account: '/onboarding/account',
+    childProfile: '/onboarding/child',
+    inviteShare: '/onboarding/invite/share',
+    invite: '/onboarding/invite',
+    inviteWaiting: '/onboarding/invite/waiting',
+    inviteCode: '/onboarding/code',
+  },
   parent: {
     home: '/parent',
     verify: '/parent/verify',

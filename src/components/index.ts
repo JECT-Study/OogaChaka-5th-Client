@@ -11,6 +11,11 @@ export { default as NavMission } from './Icon/nav/NavMission';
 export { default as NavSettings } from './Icon/nav/NavSettings';
 export { default as NavVerify } from './Icon/nav/NavVerify';
 export { default as Scan } from './Icon/Scan';
+export { default as Users } from './Icon/Users';
+export { default as LinkIcon } from './Icon/Link';
+export { default as StepCheck } from './Icon/StepCheck';
+export { default as CopyIcon } from './Icon/Copy';
+export { default as EditIcon } from './Icon/Edit';
 
 // Common
 export { default as Divider } from './common/Divider';
