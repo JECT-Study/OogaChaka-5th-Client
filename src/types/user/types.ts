@@ -1,0 +1,24 @@
+export type UpdateMyProfileRequest = {
+  nickname: string;
+  termsAgreed: boolean;
+  marketingAgreed: boolean;
+};
+
+export type UpdateMyProfileInput = {
+  request: UpdateMyProfileRequest;
+  image?: File;
+};
+
+export type MyProfile = {
+  userId: number;
+  nickname: string;
+  profileImageUrl: string | null;
+  marketingAgreed: boolean;
+};
+
+export const NICKNAME_PATTERN = /^[A-Za-z0-9가-힣]{2,8}$/;
+
+export const PROFILE_IMAGE_CONSTRAINTS = {
+  MAX_BYTES: 5 * 1024 * 1024,
+  ACCEPTED_MIME_TYPES: ['image/jpeg', 'image/png', 'image/webp'] as const,
+};

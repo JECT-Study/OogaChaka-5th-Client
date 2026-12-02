@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
+    "build:mock": "NEXT_PUBLIC_API_MOCKING=enabled next build --webpack",
+    "android:mock": "bun run build:mock && bunx cap sync android",
     "build:web": "next build --webpack",
     "cap:sync": "bun run build:web && bunx cap sync",
     "ios": "node scripts/run-ios-dev.mjs",
@@ -41,7 +43,7 @@
     "@types/node": "^20.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "msw": "^3.0.7",
+    "msw": "^3.0.8",
     "oxlint": "^1.0.0",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",

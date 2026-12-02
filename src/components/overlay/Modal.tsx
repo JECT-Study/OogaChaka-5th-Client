@@ -2,7 +2,7 @@
 
 import type { ComponentProps, CSSProperties, MouseEvent, ReactNode } from 'react';
 
-import Button from '@/components/common/button/Button';
+import Button, { type ButtonAppearance } from '@/components/common/button/Button';
 import { cx } from '@/components/common//text/Fieldstyles';
 import Thumbnail from '@/components/common/Thumnail';
 
@@ -22,6 +22,7 @@ export type ModalProps = Omit<ComponentProps<'div'>, 'title'> & {
 
   actionLabel?: string;
   onAction?: () => void;
+  actionAppearance?: ButtonAppearance;
 
   width?: ModalLength;
   height?: ModalLength;
@@ -49,6 +50,7 @@ export default function Modal({
 
   actionLabel,
   onAction,
+  actionAppearance = 'outlined',
 
   width = 333,
   height = 'auto',
@@ -107,9 +109,9 @@ export default function Modal({
           <Button
             size="large"
             variant="primary"
-            appearance="outlined"
+            appearance={actionAppearance}
             width="100%"
-            style={ACTION_STYLE}
+            style={actionAppearance === 'outlined' ? ACTION_STYLE : undefined}
             onClick={onAction}
           >
             {actionLabel}

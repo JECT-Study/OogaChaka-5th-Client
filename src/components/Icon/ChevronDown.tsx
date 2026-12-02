@@ -1,12 +1,6 @@
 import { DEFAULT_ICON_COLOR, type IconProps } from '@/types/icon';
 
-export default function ChevronDown({
-  size = 14,
-  color,
-  style,
-  className,
-  ...props
-}: IconProps) {
+export default function ChevronDown({ size = 14, color, style, className, ...props }: IconProps) {
   return (
     <svg
       width={size}
