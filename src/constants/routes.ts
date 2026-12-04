@@ -9,6 +9,7 @@ export const ROUTES = {
     marketRegister: '/parent/market/register',
     marketDetail: (itemId: number) => `/parent/market/detail?itemId=${itemId}`,
     marketEdit: (itemId: number) => `/parent/market/edit?itemId=${itemId}`,
+    marketPurchases: '/parent/market/purchases',
     settings: '/parent/settings',
   },
   child: {

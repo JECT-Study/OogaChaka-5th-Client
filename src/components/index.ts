@@ -71,4 +71,5 @@ export { default as MarketListSkeleton } from './market/skeleton/MarketListSkele
 
 // Mission
 export { default as MissionRequestCard } from './mission/MissionRequestCard';
+export { default as MissionVerificationCard } from './mission/MissionVerificationCard';
 export { default as MissionVerifyTabHeader } from './mission/MissionVerifyTabHeader';
