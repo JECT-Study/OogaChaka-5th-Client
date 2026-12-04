@@ -1,0 +1,24 @@
+export type MissionRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export type MissionRequestStatusFilter = MissionRequestStatus | 'ALL';
+
+export interface MissionRequestItem {
+  requestId: number;
+  title: string;
+  points: number;
+  requestedAt: string;
+  status: MissionRequestStatus;
+}
+
+export type MissionVerificationStatus = 'PENDING' | 'RETRY' | 'APPROVED';
+
+export type MissionVerificationStatusFilter = 'ENDED' | MissionVerificationStatus | 'ALL';
+
+export interface MissionVerificationItem {
+  verificationId: number;
+  title: string;
+  description: string;
+  submittedAt: string;
+  thumbnailUrl?: string | null;
+  status: MissionVerificationStatus;
+}
