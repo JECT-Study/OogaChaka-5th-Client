@@ -8,10 +8,8 @@ export function usePopover(customId?: string) {
   const popoverId = customId ?? generatedId;
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const isOpen = useOverlayStore((state) => state.activePopoverId === popoverId);
-  const openPopover = useOverlayStore((state) => state.openPopover);
-  const closePopover = useOverlayStore((state) => state.closePopover);
-  const togglePopover = useOverlayStore((state) => state.togglePopover);
+  const { activePopoverId, openPopover, closePopover, togglePopover } = useOverlayStore();
+  const isOpen = activePopoverId === popoverId;
 
   useEffect(() => {
     if (!isOpen) return;

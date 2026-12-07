@@ -62,7 +62,7 @@ export default function MarketProductForm({
     initialValues?.imageUrl ? 'ready' : 'empty',
   );
   const [isConfirmPreview, setIsConfirmPreview] = useState(false);
-  const openOverlay = useOverlayStore((state) => state.openOverlay);
+  const { openOverlay } = useOverlayStore();
 
   const submitting = isSubmitting || formIsSubmitting;
 

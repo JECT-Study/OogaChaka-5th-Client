@@ -33,9 +33,8 @@ const MARKET_TABS: { id: ParentMarketTab; label: string }[] = [
 
 export default function MarketPage() {
   const router = useRouter();
-  const activeTab = useMarketUiStore((state) => state.activeTab);
-  const setActiveTab = useMarketUiStore((state) => state.setActiveTab);
-  const openOverlay = useOverlayStore((state) => state.openOverlay);
+  const { activeTab, setActiveTab } = useMarketUiStore();
+  const { openOverlay } = useOverlayStore();
 
   const [isDeleteMode, setIsDeleteMode] = useState(false);
   const { data, isPending, isError, error, refetch } = useGetProduct();

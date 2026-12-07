@@ -20,7 +20,7 @@ function MarketDetailContent() {
   const itemId = useMarketItemId();
 
   const { data: item, isPending, isError, error, refetch } = useGetProductDetail(itemId);
-  const openOverlay = useOverlayStore((state) => state.openOverlay);
+  const { openOverlay } = useOverlayStore();
 
   function goToList() {
     router.push(ROUTES.parent.market);

@@ -9,7 +9,7 @@ import type { IDatePickerProps } from '@/types/date-picker';
 export default function DatePicker({ type = 'week', initialDate, onChangeDate }: IDatePickerProps) {
   const [currentDate, setCurrentDate] = useState<Dayjs>(() => initialDate ?? dayjs());
   const [weekSyncKey, setWeekSyncKey] = useState(0);
-  const openOverlay = useOverlayStore((state) => state.openOverlay);
+  const { openOverlay } = useOverlayStore();
 
   const handleWeekChange = (date: Dayjs) => {
     setCurrentDate(date);

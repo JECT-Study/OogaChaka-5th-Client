@@ -11,9 +11,7 @@ import { useOverlayStore } from '@/store/useOverlayStore';
 
 export default function GlobalOverlayHost() {
   const pathname = usePathname();
-  const overlays = useOverlayStore((state) => state.overlays);
-  const closeOverlay = useOverlayStore((state) => state.closeOverlay);
-  const closeAllOverlays = useOverlayStore((state) => state.closeAllOverlays);
+  const { overlays, closeOverlay, closeAllOverlays } = useOverlayStore();
 
   useEffect(() => {
     closeAllOverlays();

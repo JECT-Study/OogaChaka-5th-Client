@@ -24,12 +24,13 @@ import type { ParentHomeMissionFilter } from '@/types/mission/types';
 
 export default function ParentHomePage() {
   const [today] = useState(() => dayjs());
-  const selectedDate = useMissionFilterStore((state) => state.selectedDate);
-  const setSelectedDate = useMissionFilterStore((state) => state.setSelectedDate);
-  const missionFilter = useMissionFilterStore((state) => state.homeMissionFilter);
-  const setMissionFilter = useMissionFilterStore((state) => state.setHomeMissionFilter);
+  const {
+    selectedDate,
+    setSelectedDate,
+    homeMissionFilter: missionFilter,
+    setHomeMissionFilter: setMissionFilter,
+  } = useMissionFilterStore();
 
-  // 선택한 날짜가 오늘이면 목 데이터를 표시하고, 다른 날짜는 빈 상태(G14)로 확인할 수 있다.
   const isTodaySelected = selectedDate.isSame(today, 'day');
 
   const hasTodayMissions = isTodaySelected && MOCK_TODAY_STATS.totalCount > 0;

@@ -11,7 +11,7 @@ import type { MarketProductFormValues } from '@/types/market/types';
 export default function RegisterMarketItemPage() {
   const router = useRouter();
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const openOverlay = useOverlayStore((state) => state.openOverlay);
+  const { openOverlay } = useOverlayStore();
 
   const createProduct = useCreateProduct({
     onSuccess: () => router.replace(ROUTES.parent.market),
