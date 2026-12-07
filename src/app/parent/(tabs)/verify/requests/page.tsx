@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import {
   Dropdown,
@@ -13,10 +14,12 @@ import {
   MISSION_REQUEST_FILTERS,
   MISSION_REQUEST_MESSAGES,
   MOCK_MISSION_REQUESTS,
+  ROUTES,
 } from '@/constants';
 import type { MissionRequestItem, MissionRequestStatusFilter } from '@/types/mission/types';
 
 export default function ParentVerifyRequestsPage() {
+  const router = useRouter();
   const [statusFilter, setStatusFilter] = useState<MissionRequestStatusFilter>('PENDING');
 
   const filteredRequests = useMemo(() => {
@@ -26,8 +29,8 @@ export default function ParentVerifyRequestsPage() {
     return MOCK_MISSION_REQUESTS.filter((item) => item.status === statusFilter);
   }, [statusFilter]);
 
-  function handleSelectDetail(_request: MissionRequestItem) {
-    // TODO: 자녀 미션 제안 상세 화면 구현 시 라우팅 연결
+  function handleSelectDetail(request: MissionRequestItem) {
+    router.push(ROUTES.parent.missionProposalDetail(request.requestId));
   }
 
   return (

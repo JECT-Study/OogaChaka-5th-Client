@@ -22,3 +22,16 @@ export interface MissionVerificationItem {
   thumbnailUrl?: string | null;
   status: MissionVerificationStatus;
 }
+
+export interface MissionProposalDetail {
+  requestId: number;
+  title: string;
+  points: number;
+  dDayLabel: string;
+  description: string;
+  caption: string;
+  childName: string;
+  childMessage: string;
+}
+
+export type ProposalFeedbackAction = 'REQUEST_REVISION' | 'REJECT';

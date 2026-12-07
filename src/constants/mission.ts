@@ -1,5 +1,6 @@
 import type { DropdownItem } from '@/components/common/Dropdown';
 import type {
+  MissionProposalDetail,
   MissionRequestItem,
   MissionVerificationItem,
   MissionVerificationStatus,
@@ -106,3 +107,45 @@ export const MOCK_MISSION_VERIFICATIONS: MissionVerificationItem[] = [
     status: 'PENDING',
   },
 ];
+
+export const MISSION_PROPOSAL_MESSAGES = {
+  detail: {
+    pageTitle: '미션 제안 상세',
+    childMessageSectionTitle: '보호자에게 메시지',
+    rejectFeedbackAction: '반려 피드백하기',
+    requestRevisionAction: '수정 요청',
+    acceptAction: '제안 수락',
+    acceptSuccess: '미션 제안을 수락했어요!',
+    loading: '미션 제안 정보를 불러오는 중이에요.',
+  },
+  feedback: {
+    pageTitle: '제안 피드백',
+    title: '제안을 어떻게 바꾸면 좋을까요?',
+    description: '수정 요청 또는 반려 사유를 자녀에게 알려주세요.',
+    panelTitle: '미션',
+    fieldLabel: '피드백 (필수)',
+    placeholder: '수정 요청 또는 반려 사유를 입력해 주세요.',
+    clearAction: '지우기',
+    helperText: '미션 요청에 대한 피드백은 필수로 적어주세요.',
+    rejectRequiredError: '반려 사유는 공백으로 제출할 수 없어요.',
+    revisionRequiredError: '수정 요청 내용을 입력해 주세요.',
+    requestRevisionAction: '수정 요청',
+    rejectAction: '제안 반려',
+    requestRevisionSuccess: '자녀에게 수정 요청을 보냈어요!',
+    rejectSuccess: '미션 제안을 반려했어요.',
+    maxLength: 800,
+    loading: '피드백 화면을 불러오는 중이에요.',
+  },
+} as const;
+
+export const MOCK_MISSION_PROPOSAL_DETAIL: MissionProposalDetail = {
+  requestId: 1,
+  title: '다롱이 밥 챙겨주기',
+  points: 400,
+  dDayLabel: 'D-3',
+  description:
+    '정해진 양의 사료와 깨끗한 물을 챙겨주세요.\n완료 후 밥그릇과 물그릇이 함께 보이도록\n사진을 찍어 인증해요.',
+  caption: '오후 3:10 · 완료 기준과 사진을 확인해요',
+  childName: '해이니',
+  childMessage: '이번주 미션은 이거 할래요오',
+};
