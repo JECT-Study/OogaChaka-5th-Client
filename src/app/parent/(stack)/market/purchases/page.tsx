@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { MarketHeader, ParentMarketPurchaseList } from '@/components';
 import { MARKET_MESSAGES, ROUTES } from '@/constants';
 
-// G09 보상 신청·지급 목록
 export default function ParentMarketPurchasesPage() {
   const router = useRouter();
 

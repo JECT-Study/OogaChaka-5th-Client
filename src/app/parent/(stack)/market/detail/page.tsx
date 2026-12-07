@@ -1,9 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import {
-  ConfirmSheet,
   Empty,
   MarketDetailSkeleton,
   MarketGuardianMessage,
@@ -14,13 +13,14 @@ import {
 import { MARKET_MESSAGES, ROUTES } from '@/constants';
 import { useMarketItemId } from '@/hook/useMarketItemId';
 import { parseMarketError, useGetProductDetail } from '@/service/market';
+import { useOverlayStore } from '@/store/useOverlayStore';
 
 function MarketDetailContent() {
   const router = useRouter();
   const itemId = useMarketItemId();
 
   const { data: item, isPending, isError, error, refetch } = useGetProductDetail(itemId);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const openOverlay = useOverlayStore((state) => state.openOverlay);
 
   function goToList() {
     router.push(ROUTES.parent.market);
@@ -82,7 +82,13 @@ function MarketDetailContent() {
       <MarketHeader
         title={item.name}
         onBack={goToList}
-        onDelete={() => setDeleteDialogOpen(true)}
+        onDelete={() =>
+          openOverlay({
+            type: 'delete-sheet',
+            itemId: item.itemId,
+            onSuccess: () => router.replace(ROUTES.parent.market),
+          })
+        }
         onEdit={() => router.push(ROUTES.parent.marketEdit(item.itemId))}
       />
 
@@ -91,14 +97,6 @@ function MarketDetailContent() {
         <MarketProductInfo name={item.name} price={item.price} />
         <MarketGuardianMessage message={item.purchaseMessage} />
       </div>
-
-      <ConfirmSheet
-        type="delete"
-        open={deleteDialogOpen}
-        itemId={item.itemId}
-        onClose={() => setDeleteDialogOpen(false)}
-        onSuccess={() => router.replace(ROUTES.parent.market)}
-      />
     </div>
   );
 }

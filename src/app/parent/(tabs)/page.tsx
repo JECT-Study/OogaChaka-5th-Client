@@ -1,6 +1,6 @@
 'use client';
 
-import dayjs, { type Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import {
@@ -19,13 +19,15 @@ import {
   PARENT_HOME_MESSAGES,
   PARENT_HOME_MISSION_FILTERS,
 } from '@/constants';
+import { useMissionFilterStore } from '@/store/useMissionFilterStore';
 import type { ParentHomeMissionFilter } from '@/types/mission/types';
 
-// G01 부모 홈·확인할 요청 / G02 종료 미션 보기 / G14 빈 상태
 export default function ParentHomePage() {
   const [today] = useState(() => dayjs());
-  const [selectedDate, setSelectedDate] = useState<Dayjs>(() => today);
-  const [missionFilter, setMissionFilter] = useState<ParentHomeMissionFilter>('ALL');
+  const selectedDate = useMissionFilterStore((state) => state.selectedDate);
+  const setSelectedDate = useMissionFilterStore((state) => state.setSelectedDate);
+  const missionFilter = useMissionFilterStore((state) => state.homeMissionFilter);
+  const setMissionFilter = useMissionFilterStore((state) => state.setHomeMissionFilter);
 
   // 선택한 날짜가 오늘이면 목 데이터를 표시하고, 다른 날짜는 빈 상태(G14)로 확인할 수 있다.
   const isTodaySelected = selectedDate.isSame(today, 'day');
@@ -51,7 +53,7 @@ export default function ParentHomePage() {
   return (
     <div className="bg-common-0 flex flex-1 flex-col pb-8">
       <div className="bg-static-white pt-safe sticky top-0 z-20 -mx-5 px-5 pt-5 pb-4">
-        <DatePicker type="week" initialDate={today} onChangeDate={setSelectedDate} />
+        <DatePicker type="week" initialDate={selectedDate} onChangeDate={setSelectedDate} />
       </div>
 
       {hasTodayMissions ? (

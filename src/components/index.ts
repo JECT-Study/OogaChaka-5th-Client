@@ -21,6 +21,7 @@ export { default as Thumbnail } from './common/Thumnail';
 export { default as Button } from './common/button/Button';
 export { default as FloatButton } from './common/button/FloatButton';
 export { default as Empty } from './overlay/Empty';
+export { default as GlobalOverlayHost } from './overlay/GlobalOverlayHost';
 export { default as Dropdown } from './common/Dropdown';
 export { default as Message } from './common/message/Message';
 export { default as NoticeMessage } from './common/message/NoticeMessage';

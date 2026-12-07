@@ -1,11 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import {
   Button,
-  ConfirmDialog,
-  ConfirmSheet,
   Empty,
   MarketDetailSkeleton,
   MarketGuardianMessage,
@@ -17,6 +15,7 @@ import {
 import { MARKET_MESSAGES, ROUTES } from '@/constants';
 import { useMarketItemId } from '@/hook/useMarketItemId';
 import { parseMarketError, useGetProductDetail } from '@/service/market';
+import { useOverlayStore } from '@/store/useOverlayStore';
 
 // TODO: 자녀 보유 포인트 조회 API 연동 시 실제 포인트로 교체
 const CHILD_POINTS_PLACEHOLDER = 400;
@@ -26,8 +25,7 @@ function ChildMarketDetailContent() {
   const itemId = useMarketItemId();
 
   const { data: item, isPending, isError, error, refetch } = useGetProductDetail(itemId);
-  const [purchaseSheetOpen, setPurchaseSheetOpen] = useState(false);
-  const [completeDialogOpen, setCompleteDialogOpen] = useState(false);
+  const openOverlay = useOverlayStore((state) => state.openOverlay);
 
   function goToList() {
     router.push(ROUTES.child.market);
@@ -44,7 +42,19 @@ function ChildMarketDetailContent() {
       return;
     }
 
-    setPurchaseSheetOpen(true);
+    openOverlay({
+      type: 'purchase-sheet',
+      itemId: item.itemId,
+      title: item.name,
+      points: item.price,
+      onSuccess: () =>
+        openOverlay({
+          type: 'purchase-complete',
+          thumbnailSrc: item.imageUrl,
+          thumbnailAlt: item.name,
+          onAction: goToList,
+        }),
+    });
   }
 
   if (itemId === null) {
@@ -120,23 +130,6 @@ function ChildMarketDetailContent() {
           선택하기
         </Button>
       </div>
-
-      <ConfirmSheet
-        type="purchase"
-        open={purchaseSheetOpen}
-        itemId={item.itemId}
-        title={item.name}
-        points={item.price}
-        onClose={() => setPurchaseSheetOpen(false)}
-        onSuccess={() => setCompleteDialogOpen(true)}
-      />
-      <ConfirmDialog
-        type="complete"
-        open={completeDialogOpen}
-        thumbnailSrc={item.imageUrl}
-        thumbnailAlt={item.name}
-        onAction={goToList}
-      />
     </div>
   );
 }

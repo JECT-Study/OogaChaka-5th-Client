@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { IconButton, MoreVertical } from '@/components';
+import { usePopover } from '@/hook/usePopover';
 import type { KebabMenuItem } from '@/types/market/types';
 
 interface IMarketKebabMenuProps {
@@ -9,32 +9,8 @@ interface IMarketKebabMenuProps {
   label?: string;
 }
 
-export default function MarketKebabMenu({
-  items,
-  label = '더보기 메뉴',
-}: IMarketKebabMenuProps) {
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const handlePointerDown = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open]);
+export default function MarketKebabMenu({ items, label = '더보기 메뉴' }: IMarketKebabMenuProps) {
+  const { containerRef, isOpen, toggle, close } = usePopover();
 
   return (
     <div ref={containerRef} className="relative">
@@ -42,12 +18,12 @@ export default function MarketKebabMenu({
         icon={MoreVertical}
         label={label}
         iconSize={20}
-        aria-expanded={open}
+        aria-expanded={isOpen}
         aria-haspopup="menu"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={toggle}
       />
 
-      {open && (
+      {isOpen && (
         <div
           role="menu"
           className="font-pretendard bg-static-white shadow-ds-small absolute top-10 right-0 z-30 flex flex-col items-center justify-center rounded-sm p-3 [font-feature-settings:'ss10']"
@@ -59,10 +35,10 @@ export default function MarketKebabMenu({
               role="menuitem"
               disabled={item.disabled}
               onClick={() => {
-                setOpen(false);
+                close();
                 item.onSelect();
               }}
-              className="flex w-full items-center justify-center rounded-[4px] bg-transparent px-2 py-1.5 text-[12px] font-medium leading-[1.273] tracking-[0.0408px] whitespace-nowrap text-label-alternative transition-colors hover:bg-primary-subtle hover:text-label-normal active:bg-primary-subtle active:text-label-normal focus-visible:bg-primary-subtle focus-visible:text-label-normal focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+              className="text-label-alternative hover:bg-primary-subtle hover:text-label-normal active:bg-primary-subtle active:text-label-normal focus-visible:bg-primary-subtle focus-visible:text-label-normal flex w-full items-center justify-center rounded-[4px] bg-transparent px-2 py-1.5 text-[12px] leading-[1.273] font-medium tracking-[0.0408px] whitespace-nowrap transition-colors focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
             >
               {item.label}
             </button>

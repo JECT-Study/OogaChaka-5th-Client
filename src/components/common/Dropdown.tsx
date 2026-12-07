@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { cx, ChevronDown } from '@/components';
+import { usePopover } from '@/hook/usePopover';
 
 export type DropdownVariant = 'neutral' | 'positive' | 'negative';
 
@@ -36,41 +37,20 @@ export default function Dropdown({
   icon,
   ...props
 }: IDropdownProps) {
-  const [open, setOpen] = useState(false);
+  const { containerRef, isOpen, toggle, close } = usePopover();
   const [internalSelected, setInternalSelected] = useState<string | number>(
     value ?? list[0]?.id ?? '',
   );
-  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const selectedValue = value !== undefined ? value : internalSelected;
   const currentLabel =
     list.find((item) => String(item.id) === String(selectedValue))?.label ?? label;
 
-  useEffect(() => {
-    if (!open) return;
-
-    const handlePointerDown = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open]);
-
   const handleSelect = (newVal: string | number) => {
     const nextValue = String(newVal);
     setInternalSelected(nextValue);
     onChange?.(nextValue);
-    setOpen(false);
+    close();
   };
 
   const canOpen = active && list.length > 0;
@@ -81,10 +61,10 @@ export default function Dropdown({
         type="button"
         disabled={!active}
         aria-haspopup="listbox"
-        aria-expanded={open}
+        aria-expanded={isOpen}
         data-focus={active ? 'True' : 'False'}
         onClick={() => {
-          if (canOpen) setOpen((prev) => !prev);
+          if (canOpen) toggle();
         }}
         className={cx(
           'text-body-1-reading bg-static-white shadow-ds-xsmall relative inline-flex h-10 min-w-24 items-center justify-between gap-3 rounded-md border-[1.5px] px-3 py-2 disabled:cursor-not-allowed',
@@ -95,7 +75,7 @@ export default function Dropdown({
         <span
           className={cx(
             'flex size-6 shrink-0 items-center justify-center transition-transform duration-200',
-            open && 'rotate-180',
+            isOpen && 'rotate-180',
           )}
         >
           {icon ?? (
@@ -107,7 +87,7 @@ export default function Dropdown({
         </span>
       </button>
 
-      {open && canOpen && (
+      {isOpen && canOpen && (
         <ul
           role="listbox"
           className="font-pretendard bg-static-white shadow-ds-small absolute top-full right-0 z-30 mt-2 flex min-w-full flex-col items-center justify-center rounded-sm p-3 [font-feature-settings:'ss10']"

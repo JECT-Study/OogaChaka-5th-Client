@@ -4,8 +4,6 @@ import { useRouter } from 'next/navigation';
 import { useState, type CSSProperties } from 'react';
 import {
   Button,
-  ConfirmDialog,
-  ConfirmSheet,
   cx,
   Empty,
   FloatButton,
@@ -16,8 +14,10 @@ import {
   ParentMarketPurchaseList,
 } from '@/components';
 import { MARKET_MESSAGES, ROUTES } from '@/constants';
-import { useGetProduct } from '@/service/market/useGetProduct';
 import { parseMarketError } from '@/service/market';
+import { useGetProduct } from '@/service/market/useGetProduct';
+import { useMarketUiStore, type ParentMarketTab } from '@/store/useMarketUiStore';
+import { useOverlayStore } from '@/store/useOverlayStore';
 import { MARKET_CONSTRAINTS } from '@/types/market/types';
 
 const HEADER_DELETE_DONE_STYLE = {
@@ -26,8 +26,6 @@ const HEADER_DELETE_DONE_STYLE = {
   '--button-focused-bg': 'var(--color-lavender-grey-800)',
 } as CSSProperties;
 
-type ParentMarketTab = 'products' | 'purchases';
-
 const MARKET_TABS: { id: ParentMarketTab; label: string }[] = [
   { id: 'products', label: '상품' },
   { id: 'purchases', label: '구매 목록' },
@@ -35,10 +33,11 @@ const MARKET_TABS: { id: ParentMarketTab; label: string }[] = [
 
 export default function MarketPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<ParentMarketTab>('products');
+  const activeTab = useMarketUiStore((state) => state.activeTab);
+  const setActiveTab = useMarketUiStore((state) => state.setActiveTab);
+  const openOverlay = useOverlayStore((state) => state.openOverlay);
+
   const [isDeleteMode, setIsDeleteMode] = useState(false);
-  const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
-  const [limitModalOpen, setLimitModalOpen] = useState(false);
   const { data, isPending, isError, error, refetch } = useGetProduct();
 
   const products = data?.items ?? [];
@@ -47,20 +46,42 @@ export default function MarketPage() {
 
   function enterDeleteMode() {
     setIsDeleteMode(true);
-    setSelectedItemId(null);
   }
 
   function exitDeleteMode() {
     setIsDeleteMode(false);
-    setSelectedItemId(null);
   }
 
   function handleRegisterClick() {
     if (itemCount >= MARKET_CONSTRAINTS.MAX_ITEMS) {
-      setLimitModalOpen(true);
+      openOverlay({
+        type: 'confirm-dialog',
+        title: MARKET_MESSAGES.limitModal.title,
+        description: MARKET_MESSAGES.limitModal.description,
+        secondaryLabel: MARKET_MESSAGES.limitModal.secondaryLabel,
+        primaryLabel: MARKET_MESSAGES.limitModal.primaryLabel,
+        onSecondary: enterDeleteMode,
+      });
       return;
     }
     router.push(ROUTES.parent.marketRegister);
+  }
+
+  function handleRequestDelete(itemId: number) {
+    openOverlay({
+      type: 'delete-sheet',
+      itemId,
+      onSuccess: () => {
+        if (products.length <= 1) exitDeleteMode();
+      },
+    });
+  }
+
+  function handleTabChange(nextTab: ParentMarketTab) {
+    setActiveTab(nextTab);
+    if (nextTab !== 'products') {
+      exitDeleteMode();
+    }
   }
 
   function renderProducts() {
@@ -105,18 +126,11 @@ export default function MarketPage() {
             // 첫 화면에 보이는 위쪽 두 줄은 즉시 로딩한다.
             eager={index < 4}
             isDeleteMode={isDeleteMode}
-            onRequestDelete={() => setSelectedItemId(product.itemId)}
+            onRequestDelete={() => handleRequestDelete(product.itemId)}
           />
         ))}
       </div>
     );
-  }
-
-  function handleTabChange(nextTab: ParentMarketTab) {
-    setActiveTab(nextTab);
-    if (nextTab !== 'products') {
-      exitDeleteMode();
-    }
   }
 
   return (
@@ -189,29 +203,6 @@ export default function MarketPage() {
           className="fixed right-5 bottom-[calc(95px+env(safe-area-inset-bottom,0px))] z-10 shadow-lg"
         />
       )}
-
-      <ConfirmDialog
-        open={limitModalOpen}
-        title={MARKET_MESSAGES.limitModal.title}
-        description={MARKET_MESSAGES.limitModal.description}
-        secondaryLabel={MARKET_MESSAGES.limitModal.secondaryLabel}
-        primaryLabel={MARKET_MESSAGES.limitModal.primaryLabel}
-        onSecondary={() => {
-          setLimitModalOpen(false);
-          enterDeleteMode();
-        }}
-        onPrimary={() => setLimitModalOpen(false)}
-      />
-
-      <ConfirmSheet
-        type="delete"
-        open={selectedItemId !== null}
-        itemId={selectedItemId}
-        onClose={() => setSelectedItemId(null)}
-        onSuccess={() => {
-          if (products.length <= 1) exitDeleteMode();
-        }}
-      />
     </div>
   );
 }
