@@ -1,0 +1,52 @@
+export type MissionRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export type MissionRequestStatusFilter = MissionRequestStatus | 'ALL';
+
+export interface MissionRequestItem {
+  requestId: number;
+  title: string;
+  points: number;
+  requestedAt: string;
+  status: MissionRequestStatus;
+}
+
+export type MissionVerificationStatus = 'PENDING' | 'RETRY' | 'APPROVED';
+
+export type MissionVerificationStatusFilter = 'ENDED' | MissionVerificationStatus | 'ALL';
+
+export interface MissionVerificationItem {
+  verificationId: number;
+  title: string;
+  description: string;
+  submittedAt: string;
+  thumbnailUrl?: string | null;
+  status: MissionVerificationStatus;
+}
+
+export type ParentHomeMissionStatus = 'ACTIVE' | 'ENDED';
+
+export type ParentHomeMissionFilter = 'ALL' | ParentHomeMissionStatus;
+
+export interface ParentHomeMissionItem {
+  missionId: number;
+  badge: string;
+  title: string;
+  description: string;
+  caption: string;
+  status: ParentHomeMissionStatus;
+}
+
+export interface ChildGrowthSummary {
+  childName: string;
+  characterStage: string;
+  characterImageUrl: string;
+  currentXp: number;
+  targetXp: number;
+  nextLevelHint: string;
+}
+
+export interface TodayMissionStats {
+  totalCount: number;
+  completedCount: number;
+  incompleteCount: number;
+}

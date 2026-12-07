@@ -1,15 +1,112 @@
-import { ChevronLeft, Header, IconButton, MoreVertical } from '@/components';
+'use client';
 
-export default function Home() {
+import dayjs, { type Dayjs } from 'dayjs';
+import Image from 'next/image';
+import { useMemo, useState } from 'react';
+import {
+  DatePicker,
+  Dropdown,
+  Empty,
+  HomeMissionRequestBanner,
+  HomeMissionSummaryCard,
+  HomeReviewBanner,
+  TodayMissionSummary,
+} from '@/components';
+import {
+  MOCK_CHILD_GROWTH,
+  MOCK_PARENT_HOME_MISSIONS,
+  MOCK_TODAY_STATS,
+  PARENT_HOME_MESSAGES,
+  PARENT_HOME_MISSION_FILTERS,
+} from '@/constants';
+import type { ParentHomeMissionFilter } from '@/types/mission/types';
+
+// G01 부모 홈·확인할 요청 / G02 종료 미션 보기 / G14 빈 상태
+export default function ParentHomePage() {
+  const [today] = useState(() => dayjs());
+  const [selectedDate, setSelectedDate] = useState<Dayjs>(() => today);
+  const [missionFilter, setMissionFilter] = useState<ParentHomeMissionFilter>('ALL');
+
+  // 선택한 날짜가 오늘이면 목 데이터를 표시하고, 다른 날짜는 빈 상태(G14)로 확인할 수 있다.
+  const isTodaySelected = selectedDate.isSame(today, 'day');
+
+  const hasTodayMissions = isTodaySelected && MOCK_TODAY_STATS.totalCount > 0;
+  const hasIncomingRequests = isTodaySelected;
+  const pendingReviewCount = isTodaySelected ? 2 : 0;
+
+  const filteredMissions = useMemo(() => {
+    if (!isTodaySelected) {
+      return [];
+    }
+    if (missionFilter === 'ALL') {
+      return MOCK_PARENT_HOME_MISSIONS.filter((mission) => mission.status === 'ACTIVE');
+    }
+    return MOCK_PARENT_HOME_MISSIONS.filter((mission) => mission.status === missionFilter);
+  }, [isTodaySelected, missionFilter]);
+
+  function handleCreateFirstMission() {
+    // TODO: 미션 생성 화면 구현 시 라우팅 연결
+  }
+
   return (
-    <>
-      <Header
-        type="detail"
-        title="메인"
-        leading={<IconButton icon={ChevronLeft} label="뒤로가기" />}
-        trailing={<IconButton icon={MoreVertical} label="더보기" />}
-      />
-      <section className="flex flex-1 flex-col items-center justify-between"></section>
-    </>
+    <div className="bg-common-0 flex flex-1 flex-col pb-8">
+      <div className="bg-static-white pt-safe sticky top-0 z-20 -mx-5 px-5 pt-5 pb-4">
+        <DatePicker type="week" initialDate={today} onChangeDate={setSelectedDate} />
+      </div>
+
+      {hasTodayMissions ? (
+        <TodayMissionSummary stats={MOCK_TODAY_STATS} growth={MOCK_CHILD_GROWTH} />
+      ) : (
+        <div className="bg-background-normal-alternative -mx-5">
+          <Empty
+            title={PARENT_HOME_MESSAGES.emptyTitle}
+            description={PARENT_HOME_MESSAGES.emptyDescription}
+            actionLabel={PARENT_HOME_MESSAGES.createFirstMissionAction}
+            onAction={handleCreateFirstMission}
+          />
+        </div>
+      )}
+
+      <div className="mt-7">
+        <HomeMissionRequestBanner hasRequests={hasIncomingRequests} />
+      </div>
+
+      <section className="mt-7 flex flex-1 flex-col gap-4">
+        <div className="flex w-full items-center justify-between gap-4">
+          <h2 className="text-heading-2 text-label-normal [font-feature-settings:'ss10'] whitespace-nowrap">
+            {PARENT_HOME_MESSAGES.missionSectionTitle}
+          </h2>
+          <Dropdown
+            active
+            variant="neutral"
+            list={PARENT_HOME_MISSION_FILTERS}
+            value={missionFilter}
+            onChange={(value) => setMissionFilter(value as ParentHomeMissionFilter)}
+            icon={<Image src="/figma/mission-filter-chevron.svg" width={24} height={24} alt="" />}
+          />
+        </div>
+
+        {missionFilter !== 'ENDED' && <HomeReviewBanner reviewCount={pendingReviewCount} />}
+
+        {filteredMissions.length === 0 ? (
+          <div className="bg-background-normal-alternative -mx-5">
+            <Empty
+              title={PARENT_HOME_MESSAGES.emptyTitle}
+              description={PARENT_HOME_MESSAGES.emptyDescription}
+              actionLabel={PARENT_HOME_MESSAGES.createFirstMissionAction}
+              onAction={handleCreateFirstMission}
+            />
+          </div>
+        ) : (
+          <ul className="flex flex-col gap-4">
+            {filteredMissions.map((mission, index) => (
+              <li key={mission.missionId}>
+                <HomeMissionSummaryCard mission={mission} defaultExpanded={index === 0} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
   );
 }

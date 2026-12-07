@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cx, ChevronDown } from '@/components';
 
 export type DropdownVariant = 'neutral' | 'positive' | 'negative';
@@ -36,56 +36,102 @@ export default function Dropdown({
   icon,
   ...props
 }: IDropdownProps) {
+  const [open, setOpen] = useState(false);
   const [internalSelected, setInternalSelected] = useState<string | number>(
     value ?? list[0]?.id ?? '',
   );
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const selectedValue = value !== undefined ? value : internalSelected;
   const currentLabel =
     list.find((item) => String(item.id) === String(selectedValue))?.label ?? label;
 
-  const handleChange = (newVal: string) => {
-    setInternalSelected(newVal);
-    onChange?.(newVal);
+  useEffect(() => {
+    if (!open) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  const handleSelect = (newVal: string | number) => {
+    const nextValue = String(newVal);
+    setInternalSelected(nextValue);
+    onChange?.(nextValue);
+    setOpen(false);
   };
 
-  return (
-    <div
-      data-focus={active ? 'True' : 'False'}
-      className={cx(
-        'text-body-1-reading bg-static-white shadow-ds-xsmall relative inline-flex h-10 min-w-24 items-center justify-between gap-3 rounded-md border-[1.5px] px-3 py-2',
-        !active ? 'text-label-disabled border-line-normal-alternative' : VARIANT_STYLES[variant],
-      )}
-      {...props}
-    >
-      <span className="line-clamp-1">{currentLabel}</span>
-      <span className="flex size-6 shrink-0 items-center justify-center">
-        {icon ?? (
-          <ChevronDown
-            size={14}
-            className={cx(
-              !active ? 'text-label-disabled' : 'text-label-alternative',
-              'transition-transform',
-            )}
-          />
-        )}
-      </span>
+  const canOpen = active && list.length > 0;
 
-      {/*  네이티브 피커용 투명 select */}
-      {list.length > 0 && (
-        <select
-          value={selectedValue}
-          onChange={(e) => handleChange(e.target.value)}
-          disabled={!active}
-          className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-          aria-label="선택"
+  return (
+    <div ref={containerRef} className="relative inline-flex" {...props}>
+      <button
+        type="button"
+        disabled={!active}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        data-focus={active ? 'True' : 'False'}
+        onClick={() => {
+          if (canOpen) setOpen((prev) => !prev);
+        }}
+        className={cx(
+          'text-body-1-reading bg-static-white shadow-ds-xsmall relative inline-flex h-10 min-w-24 items-center justify-between gap-3 rounded-md border-[1.5px] px-3 py-2 disabled:cursor-not-allowed',
+          !active ? 'text-label-disabled border-line-normal-alternative' : VARIANT_STYLES[variant],
+        )}
+      >
+        <span className="line-clamp-1">{currentLabel}</span>
+        <span
+          className={cx(
+            'flex size-6 shrink-0 items-center justify-center transition-transform duration-200',
+            open && 'rotate-180',
+          )}
         >
-          {list.map(({ id, label }) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
+          {icon ?? (
+            <ChevronDown
+              size={14}
+              className={!active ? 'text-label-disabled' : 'text-label-alternative'}
+            />
+          )}
+        </span>
+      </button>
+
+      {open && canOpen && (
+        <ul
+          role="listbox"
+          className="font-pretendard bg-static-white shadow-ds-small absolute top-full right-0 z-30 mt-2 flex min-w-full flex-col items-center justify-center rounded-sm p-3 [font-feature-settings:'ss10']"
+        >
+          {list.map((item) => {
+            const isSelected = String(item.id) === String(selectedValue);
+            return (
+              <li key={item.id} role="option" aria-selected={isSelected} className="w-full">
+                <button
+                  type="button"
+                  onClick={() => handleSelect(item.id)}
+                  className={cx(
+                    'flex w-full items-center justify-center rounded-[4px] px-2 py-1.5 text-[12px] leading-[1.273] font-medium tracking-[0.0408px] whitespace-nowrap transition-colors focus-visible:outline-none',
+                    isSelected
+                      ? 'bg-primary-subtle text-label-normal'
+                      : 'text-label-alternative hover:bg-primary-subtle hover:text-label-normal active:bg-primary-subtle active:text-label-normal',
+                  )}
+                >
+                  {item.label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );
