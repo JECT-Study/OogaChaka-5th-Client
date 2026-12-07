@@ -4,10 +4,12 @@ export const ROUTES = {
   parent: {
     home: '/parent',
     verify: '/parent/verify',
+    verifyRequests: '/parent/verify/requests',
     market: '/parent/market',
     marketRegister: '/parent/market/register',
     marketDetail: (itemId: number) => `/parent/market/detail?itemId=${itemId}`,
     marketEdit: (itemId: number) => `/parent/market/edit?itemId=${itemId}`,
+    marketPurchases: '/parent/market/purchases',
     settings: '/parent/settings',
   },
   child: {
