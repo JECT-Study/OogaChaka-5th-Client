@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Providers } from './providers';
-import { Toaster } from '@/components';
+import { GlobalOverlayHost, Toaster } from '@/components';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -19,7 +19,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ko">
       <body className="min-h-dvh">
         <Providers>
-          <div className="mx-auto flex h-dvh w-full flex-col overflow-hidden shadow-lg">{children}</div>
+          <div className="mx-auto flex h-dvh w-full flex-col overflow-hidden shadow-lg">
+            {children}
+          </div>
+          <GlobalOverlayHost />
           <Toaster />
         </Providers>
       </body>

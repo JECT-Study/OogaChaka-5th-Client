@@ -4,7 +4,11 @@ import DatePickerHeader from './DatePickerHeader';
 import { useDatePicker } from '@/hook/useDatePicker';
 import type { IWeekSelectorProps } from '@/types/date-picker';
 
-export default function WeekSelector({ initialDate, onChangeDate }: IWeekSelectorProps) {
+export default function WeekSelector({
+  initialDate,
+  onChangeDate,
+  onMonthClick,
+}: IWeekSelectorProps) {
   const { viewDate, selectedDate, next, prev, selectDate } = useDatePicker({
     type: 'week',
     initialDate,
@@ -30,7 +34,13 @@ export default function WeekSelector({ initialDate, onChangeDate }: IWeekSelecto
 
   return (
     <div className="flex w-full flex-col items-center justify-center">
-      <DatePickerHeader type="week" month={viewDate.month() + 1} next={next} prev={prev} />
+      <DatePickerHeader
+        type="week"
+        month={viewDate.month() + 1}
+        next={next}
+        prev={prev}
+        onTitleClick={onMonthClick}
+      />
 
       <div className="flex gap-1">
         {weekDays.map(({ label, date, active }, idx) => (
