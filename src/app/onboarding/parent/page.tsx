@@ -1,24 +1,13 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { BrandLogo, SignupNudge, SocialLoginButton } from '@/components/onboarding';
-import { ROUTES } from '@/constants';
 import { useSocialLogin } from '@/service/auth';
 import type { SocialProvider } from '@/types/auth/types';
 
 const PROVIDERS: readonly SocialProvider[] = ['KAKAO', 'NAVER', 'GOOGLE'];
 
 export default function ParentSignupPage() {
-  const router = useRouter();
-  const socialLogin = useSocialLogin({
-    onSuccess: ({ user }) => {
-      if (user.familyConnected) {
-        router.replace(ROUTES.parent.home);
-        return;
-      }
-      router.replace(user.isNewUser ? ROUTES.onboarding.account : ROUTES.onboarding.childProfile);
-    },
-  });
+  const socialLogin = useSocialLogin();
 
   return (
     <div className="pt-safe flex min-h-0 flex-1 flex-col">
