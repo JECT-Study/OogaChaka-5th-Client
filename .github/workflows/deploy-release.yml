@@ -19,7 +19,7 @@ jobs:
     outputs:
       release_sha: ${{ steps.merge.outputs.release_sha }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: release
           fetch-depth: 0
@@ -46,7 +46,7 @@ jobs:
       VERCEL_ORG_ID: team_hmUNe2GFLk1Mj1X35YJrkiqJ
       VERCEL_PROJECT_ID: prj_1fsZ33aHSqpeACuNhGHKTW2MpCyz
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref == 'refs/heads/main' && needs.promote.outputs.release_sha || github.sha }}
           persist-credentials: false
