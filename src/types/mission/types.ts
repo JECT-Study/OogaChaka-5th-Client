@@ -56,10 +56,7 @@ export type ProposalFeedbackAction = 'REQUEST_REVISION' | 'REJECT';
 export type ParentHomeMissionStatus = 'ACTIVE' | 'ENDED';
 
 export type ParentHomeMissionProgressStatus =
-  | 'IN_PROGRESS'
-  | 'PENDING_APPROVAL'
-  | 'SUCCESS'
-  | 'FAILED';
+  'IN_PROGRESS' | 'PENDING_APPROVAL' | 'SUCCESS' | 'FAILED';
 
 export type ParentHomeMissionFilter = 'ALL' | ParentHomeMissionStatus;
 

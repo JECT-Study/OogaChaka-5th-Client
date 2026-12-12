@@ -144,12 +144,12 @@ export default function TextArea({
               )}
               {actionLabel && (
                 <TextButton
-                  variant="neutral"
+                  variant="primary"
                   size="inline"
                   type={actionType}
                   disabled={isActionDisabled}
                   onClick={onAction}
-                  className="text-label-normal"
+                  className="text-primary-normal"
                 >
                   {actionLabel}
                 </TextButton>

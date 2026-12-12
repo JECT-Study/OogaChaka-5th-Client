@@ -74,12 +74,12 @@ export default function ActionConfirmDialog({
       loading={loading}
       ariaDescribedBy={description ? 'confirm-dialog-desc' : undefined}
       onBackdropClose={onBackdropClose ?? onPrimary}
-      className="gap-6 rounded-[24px] px-5 pt-7 pb-6"
+      className="gap-6 rounded-[20px] px-5 pt-7 pb-6"
     >
       <div className="flex flex-col gap-2.5 text-center">
         <h2
           id="confirm-dialog-title"
-          className="text-heading-2 text-label-normal font-semibold break-keep"
+          className="text-heading-1 text-label-normal font-semibold break-keep"
         >
           {title}
         </h2>

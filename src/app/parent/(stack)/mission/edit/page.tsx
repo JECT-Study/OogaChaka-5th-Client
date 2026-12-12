@@ -17,6 +17,7 @@ function ParentMissionEditContent() {
 
   return (
     <ParentMissionForm
+      key={missionId}
       mode="edit"
       initialValues={{
         title: mission.title,

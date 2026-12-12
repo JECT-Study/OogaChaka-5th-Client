@@ -113,7 +113,7 @@ function ParentMissionDetailContent() {
           </p>
         </section>
 
-        <section className="bg-space-indigo-100/60 flex flex-col gap-2 rounded-lg p-4">
+        <section className="bg-space-indigo-100 flex flex-col gap-2 rounded-lg p-4">
           <h3 className="text-body-1-normal text-label-neutral [font-feature-settings:'ss10'] tracking-[-0.352px]">
             {copy.completionCriteriaTitle}
           </h3>
@@ -130,7 +130,7 @@ function ParentMissionDetailContent() {
           appearance="filled"
           width="100%"
           style={CHAT_BUTTON_STYLE}
-          onClick={() => router.push(ROUTES.parent.verify)}
+          onClick={() => router.push(ROUTES.parent.missionChat({ missionId, mode: 'verify' }))}
         >
           {copy.chatAction}
         </Button>

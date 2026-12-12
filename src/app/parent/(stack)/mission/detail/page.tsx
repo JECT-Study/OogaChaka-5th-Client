@@ -4,27 +4,35 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, type CSSProperties } from 'react';
 import { Button, ChevronLeft, IconButton, MarketPointBadge, snackbar } from '@/components';
 import { MISSION_PROPOSAL_MESSAGES, MOCK_MISSION_PROPOSAL_DETAIL, ROUTES } from '@/constants';
+import { useOverlayStore } from '@/store/useOverlayStore';
 
-const REJECT_FEEDBACK_BUTTON_STYLE = {
-  '--button-border': 'var(--color-line-normal-normal)',
-  borderWidth: '1.3px',
-} as CSSProperties;
-
-const REVISION_BUTTON_STYLE = {
+const REJECT_BUTTON_STYLE = {
   '--button-bg': 'var(--color-periwinkle-50)',
+  '--button-text': 'var(--color-primary-strong)',
   '--button-border': 'var(--color-line-normal-normal)',
+  '--button-pressed-bg': 'var(--color-periwinkle-100)',
+  '--button-pressed-text': 'var(--color-primary-strong)',
+  '--button-pressed-border': 'var(--color-line-normal-normal)',
+  '--button-focused-bg': 'var(--color-periwinkle-100)',
+  '--button-focused-text': 'var(--color-primary-normal)',
+  '--button-focused-border': 'var(--color-line-solid-primary)',
   borderWidth: '1.5px',
 } as CSSProperties;
 
-const ACCEPT_BUTTON_STYLE = {
-  '--button-bg': 'var(--color-lavender-grey-900)',
-  '--button-pressed-bg': 'var(--color-lavender-grey-950)',
-  '--button-focused-bg': 'var(--color-lavender-grey-800)',
+const APPROVE_BUTTON_STYLE = {
+  '--button-bg': 'var(--color-secondary-rest)',
+  '--button-text': 'var(--color-static-white)',
+  '--button-pressed-bg': 'var(--color-secondary-pressed)',
+  '--button-pressed-text': 'var(--color-static-white)',
+  '--button-focused-bg': 'var(--color-secondary-focused)',
+  '--button-focused-text': 'var(--color-static-white)',
 } as CSSProperties;
 
 function MissionProposalDetailContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { openOverlay } = useOverlayStore();
+
   const parsedId = Number(searchParams.get('requestId'));
   const requestId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : 1;
 
@@ -35,12 +43,23 @@ function MissionProposalDetailContent() {
     router.push(ROUTES.parent.missionProposalFeedback(proposal.requestId));
   }
 
-  function handleAccept() {
-    snackbar(copy.acceptSuccess, {
-      message: true,
-      position: 'bottom-center',
+  function handleApproveClick() {
+    openOverlay({
+      type: 'confirm-dialog',
+      title: copy.approveModal.title,
+      description: copy.approveModal.description,
+      secondaryLabel: copy.approveModal.cancelLabel,
+      primaryLabel: copy.approveModal.confirmLabel,
+      primaryAppearance: 'filled',
+      onPrimary: () => {
+        // TODO: 미션 제안 승인 API 연동 시 mutation 호출로 교체
+        snackbar(copy.acceptSuccess, {
+          message: true,
+          position: 'bottom-center',
+        });
+        router.replace(ROUTES.parent.verify);
+      },
     });
-    router.push(ROUTES.parent.verify);
   }
 
   return (
@@ -58,7 +77,7 @@ function MissionProposalDetailContent() {
         </h1>
       </header>
 
-      <div className="-mx-5 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pt-5 pb-10">
+      <div className="-mx-5 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pt-5 pb-14">
         <section className="flex flex-col items-center">
           <h2 className="text-heading-1 text-label-normal py-3 text-center [font-feature-settings:'ss10']">
             {proposal.title}
@@ -97,17 +116,6 @@ function MissionProposalDetailContent() {
             </p>
           </div>
         </section>
-
-        <Button
-          size="medium"
-          variant="neutral"
-          appearance="outlined"
-          width="100%"
-          style={REJECT_FEEDBACK_BUTTON_STYLE}
-          onClick={goToFeedback}
-        >
-          {copy.rejectFeedbackAction}
-        </Button>
       </div>
 
       <div className="relative z-10 -mx-5 -mt-10 flex shrink-0 flex-col gap-5 bg-[linear-gradient(180deg,rgba(252,252,252,0)_0%,var(--color-static-white)_19%)] px-5 pt-10 pb-[calc(20px+env(safe-area-inset-bottom,0px))]">
@@ -116,29 +124,35 @@ function MissionProposalDetailContent() {
           variant="primary"
           appearance="outlined"
           width="100%"
-          style={REVISION_BUTTON_STYLE}
+          style={REJECT_BUTTON_STYLE}
           onClick={goToFeedback}
         >
-          {copy.requestRevisionAction}
+          {copy.rejectAction}
         </Button>
         <Button
           size="large"
           variant="neutral"
           appearance="filled"
           width="100%"
-          style={ACCEPT_BUTTON_STYLE}
-          onClick={handleAccept}
+          style={APPROVE_BUTTON_STYLE}
+          onClick={handleApproveClick}
         >
-          {copy.acceptAction}
+          {copy.approveAction}
         </Button>
       </div>
     </div>
   );
 }
 
-export default function ParentMissionProposalDetailPage() {
+export default function MissionProposalDetailPage() {
   return (
-    <Suspense fallback={<p className="py-8">{MISSION_PROPOSAL_MESSAGES.detail.loading}</p>}>
+    <Suspense
+      fallback={
+        <div className="bg-common-0 text-label-alternative flex min-h-0 flex-1 items-center justify-center text-sm">
+          {MISSION_PROPOSAL_MESSAGES.detail.loading}
+        </div>
+      }
+    >
       <MissionProposalDetailContent />
     </Suspense>
   );

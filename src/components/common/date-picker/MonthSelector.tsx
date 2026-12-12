@@ -61,7 +61,7 @@ export default function MonthSelector({
           {WEEKDAYS.map((day) => (
             <div
               key={day}
-              className="text-label-2 text-label-neutral flex h-9 w-full items-center justify-center font-features-['ss10']"
+              className="text-label-2 text-label-neutral flex h-9 w-full items-center justify-center [font-feature-settings:'ss10']"
             >
               {day}
             </div>
@@ -80,7 +80,7 @@ export default function MonthSelector({
                 selectDate(date);
                 onSelectDay?.(date);
               }}
-              className={`text-body-1-normal mx-auto flex h-9 w-9 items-center justify-center gap-1 rounded-md border-2 p-1.5 font-features-['ss10'] ${getDayStyle(
+              className={`text-body-1-normal mx-auto flex h-9 w-9 items-center justify-center gap-1 rounded-md border-2 p-1.5 [font-feature-settings:'ss10'] ${getDayStyle(
                 isSelected,
                 isCurrentMonth,
                 isDisabled,

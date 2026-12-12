@@ -50,7 +50,7 @@ export default function ParentHomePage() {
     setSelectedDate(date);
     if (date.isBefore(today, 'day') && date.isSame(today.subtract(1, 'day'), 'day')) {
       setMissionFilter('ENDED');
-    } else if (date.isSame(today, 'day')) {
+    } else {
       setMissionFilter('ALL');
     }
   }
@@ -72,7 +72,7 @@ export default function ParentHomePage() {
       return MOCK_PARENT_HOME_MISSIONS.filter((mission) => mission.status === 'ACTIVE');
     }
     return MOCK_PARENT_HOME_MISSIONS.filter((mission) => mission.status === missionFilter);
-  }, [hasDateMissions, isPastDate, missionFilter]);
+  }, [hasDateMissions, isPastDate, missionFilter, selectedDate]);
 
   const showFloatingButton = isTodaySelected && hasDateMissions && missionFilter !== 'ENDED';
 
@@ -135,7 +135,9 @@ export default function ParentHomePage() {
               <li key={mission.missionId}>
                 <HomeMissionSummaryCard
                   mission={mission}
-                  onSelectDetail={(item) => router.push(ROUTES.parent.missionDetail(item.missionId))}
+                  onSelectDetail={(item) =>
+                    router.push(ROUTES.parent.missionDetail(item.missionId))
+                  }
                 />
               </li>
             ))}

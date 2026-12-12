@@ -4,10 +4,7 @@ import type { CSSProperties } from 'react';
 import Button from '@/components/common/button/Button';
 import { cx } from '@/components/common/text/Fieldstyles';
 import { PARENT_HOME_MESSAGES } from '@/constants';
-import type {
-  ParentHomeMissionItem,
-  ParentHomeMissionProgressStatus,
-} from '@/types/mission/types';
+import type { ParentHomeMissionItem, ParentHomeMissionProgressStatus } from '@/types/mission/types';
 
 interface IHomeMissionSummaryCardProps {
   mission: ParentHomeMissionItem;
@@ -38,15 +35,7 @@ export default function HomeMissionSummaryCard({
 
   return (
     <article
-      role="button"
-      tabIndex={0}
       onClick={() => onSelectDetail?.(mission)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelectDetail?.(mission);
-        }
-      }}
       className="active:bg-label-normal/10 -mx-2 flex w-[calc(100%+16px)] cursor-pointer flex-col gap-2 rounded-sm px-2 py-1 transition-colors"
     >
       <span className="text-caption-2 text-label-assistive [font-feature-settings:'ss10'] font-medium">

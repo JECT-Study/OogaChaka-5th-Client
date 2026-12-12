@@ -5,6 +5,22 @@ export const ROUTES = {
     home: '/parent',
     verify: '/parent/verify',
     verifyRequests: '/parent/verify/requests',
+    missionChat: (params?: {
+      chatRoomId?: number;
+      missionId?: number;
+      mode?: 'verify' | 'proposal';
+    }) => {
+      const search = new URLSearchParams();
+      if (params?.chatRoomId) search.set('chatRoomId', String(params.chatRoomId));
+      if (params?.missionId) search.set('missionId', String(params.missionId));
+      if (params?.mode) search.set('mode', params.mode);
+      const query = search.toString();
+      return query ? `/parent/verify/chat?${query}` : '/parent/verify/chat';
+    },
+    verifyDetail: (verificationId: number) =>
+      `/parent/verify/detail?verificationId=${verificationId}`,
+    verifyRetry: (verificationId: number) =>
+      `/parent/verify/retry?verificationId=${verificationId}`,
     missionRegister: '/parent/mission/register',
     missionDetail: (missionId: number) => `/parent/mission/view?missionId=${missionId}`,
     missionEdit: (missionId: number) => `/parent/mission/edit?missionId=${missionId}`,

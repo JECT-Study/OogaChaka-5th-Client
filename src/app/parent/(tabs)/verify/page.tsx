@@ -37,9 +37,8 @@ export default function ParentMissionChatListPage() {
 
   const requestBadgeCount = useMemo(
     () =>
-      MOCK_MISSION_CHAT_ROOMS.filter(
-        (room) => room.category === 'REQUEST' && room.unreadCount > 0,
-      ).length,
+      MOCK_MISSION_CHAT_ROOMS.filter((room) => room.category === 'REQUEST' && room.unreadCount > 0)
+        .length,
     [],
   );
 
@@ -66,12 +65,32 @@ export default function ParentMissionChatListPage() {
     return MOCK_MISSION_REQUESTS.filter((item) => item.status === requestFilter);
   }, [requestFilter]);
 
-  function handleSelectChatRoom(_room: MissionChatRoomItem) {
-    // TODO: 1-5 보호자 미션 채팅 상세 화면 구현 시 라우팅 연결
+  function handleSelectChatRoom(room: MissionChatRoomItem) {
+    router.push(
+      ROUTES.parent.missionChat({
+        chatRoomId: room.chatRoomId,
+        missionId: room.missionId,
+        mode: room.category === 'REQUEST' ? 'proposal' : 'verify',
+      }),
+    );
   }
 
   function handleSelectRequest(request: MissionRequestItem) {
-    router.push(ROUTES.parent.missionProposalDetail(request.requestId));
+    router.push(
+      ROUTES.parent.missionChat({
+        missionId: request.requestId,
+        mode: 'proposal',
+      }),
+    );
+  }
+
+  function handleReviewBannerClick() {
+    const firstPending = MOCK_MISSION_CHAT_ROOMS.find(
+      (room) => room.category === 'IN_PROGRESS' && room.status === 'PENDING',
+    );
+    if (firstPending) {
+      handleSelectChatRoom(firstPending);
+    }
   }
 
   return (
@@ -81,11 +100,7 @@ export default function ParentMissionChatListPage() {
           {MISSION_CHAT_MESSAGES.pageTitle}
         </h1>
 
-        <div
-          role="tablist"
-          aria-label="미션 채팅 필터"
-          className="flex items-center gap-2 pt-2"
-        >
+        <div role="tablist" aria-label="미션 채팅 필터" className="flex items-center gap-2 pt-2">
           {MISSION_CHAT_CHIPS.map((chip) => {
             const selected = chip.id === activeChip;
             const showBadge = chip.id === 'REQUEST' && requestBadgeCount > 0;
@@ -97,7 +112,7 @@ export default function ParentMissionChatListPage() {
                 aria-selected={selected}
                 onClick={() => setActiveChip(chip.id)}
                 className={cx(
-                  'border-line-normal-normal inline-flex cursor-pointer items-center justify-center gap-2 rounded-[32px] border-[1.5px] px-5 py-2 text-[18px] leading-[1.445] font-semibold tracking-[-0.0072px] whitespace-nowrap transition-colors',
+                  'border-line-normal-normal inline-flex cursor-pointer items-center justify-center gap-2 rounded-[32px] border-[1.5px] px-5 py-2 text-[18px] leading-[1.445] font-semibold tracking-[-0.0072px] whitespace-nowrap transition-colors [-webkit-tap-highlight-color:transparent] focus:outline-none',
                   selected
                     ? 'bg-secondary-rest text-static-white border-secondary-rest'
                     : 'bg-common-0 text-label-neutral',
@@ -132,14 +147,18 @@ export default function ParentMissionChatListPage() {
 
         <div className="flex flex-col">
           {activeChip === 'IN_PROGRESS' && pendingReviewCount > 0 && (
-            <div className="bg-space-indigo-600 -mx-5 flex items-center justify-between px-5 py-4">
+            <button
+              type="button"
+              onClick={handleReviewBannerClick}
+              className="bg-space-indigo-600 -mx-5 flex w-[calc(100%+40px)] cursor-pointer items-center justify-between px-5 py-4 text-left transition-opacity active:opacity-90"
+            >
               <span className="text-headline-1-normal text-static-white whitespace-nowrap">
                 {MISSION_CHAT_MESSAGES.reviewBannerTitle}
               </span>
               <span className="bg-static-white border-cool-neutral-10 text-lavender-grey-700 inline-flex items-center justify-center rounded-md border-[1.5px] px-3 py-2 [font-feature-settings:'ss10'] text-[12px] leading-[1.333] font-semibold tracking-[0.036px] whitespace-nowrap">
                 {MISSION_CHAT_MESSAGES.reviewBannerBadge(pendingReviewCount)}
               </span>
-            </div>
+            </button>
           )}
 
           {filteredRooms.length === 0 ? (
@@ -170,7 +189,7 @@ export default function ParentMissionChatListPage() {
                         src={room.thumbnailUrl}
                         alt={room.title}
                         loading={index < 4 ? 'eager' : undefined}
-                        className="bg-fill-alternative aspect-auto h-16 w-24 shrink-0 rounded-xs"
+                        className="bg-fill-alternative aspect-auto h-16 w-24 shrink-0 rounded-sm"
                         fallback={
                           <div className="flex size-full items-center justify-center">
                             <ThumbnailDefault size={48} background="transparent" aria-hidden />
@@ -193,7 +212,7 @@ export default function ParentMissionChatListPage() {
                               {MISSION_CHAT_MESSAGES.status[room.status]}
                             </span>
                           </div>
-                          <p className="text-label-alternative truncate [font-feature-settings:'ss10'] text-[15px] leading-[1.6] font-normal tracking-[0.021px]">
+                          <p className="text-body-2-reading text-label-alternative truncate [font-feature-settings:'ss10']">
                             {room.lastMessage}
                           </p>
                         </div>
@@ -261,7 +280,11 @@ export default function ParentMissionChatListPage() {
                     onClick={() => handleSelectRequest(request)}
                     className={cx(
                       'active:bg-label-normal/10 -mx-5 flex w-[calc(100%+40px)] cursor-pointer flex-col gap-2 px-5 text-left transition-colors',
-                      index === 0 ? 'pb-3' : index === filteredRequests.length - 1 ? 'pt-3' : 'py-3',
+                      index === 0
+                        ? 'pb-3'
+                        : index === filteredRequests.length - 1
+                          ? 'pt-3'
+                          : 'py-3',
                     )}
                   >
                     <time className="text-body-1-normal text-label-alternative [font-feature-settings:'ss10'] tracking-[-0.352px]">

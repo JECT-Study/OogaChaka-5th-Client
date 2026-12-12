@@ -22,7 +22,7 @@ export default function WeekSelector({
       return {
         label: cur.format('ddd'),
         date: cur.date(),
-        active: selectedDate.day() === idx,
+        active: selectedDate.isSame(cur, 'day'),
       };
     });
   }, [viewDate, selectedDate]);
@@ -53,14 +53,14 @@ export default function WeekSelector({
             }`}
           >
             <span
-              className={`text-body-1-normal text-center font-features-['ss10'] transition-colors duration-300 ${
+              className={`text-body-1-normal text-center [font-feature-settings:'ss10'] transition-colors duration-300 ${
                 active ? 'text-common-0' : 'text-label-alternative'
               }`}
             >
               {label}
             </span>
             <span
-              className={`text-body-1-normal flex h-9 w-9 items-center justify-center rounded-full p-1.5 font-features-['ss10'] transition-all duration-300 ${
+              className={`text-body-1-normal flex h-9 w-9 items-center justify-center rounded-full p-1.5 [font-feature-settings:'ss10'] transition-all duration-300 ${
                 active
                   ? 'bg-periwinkle-50 ring-primary-subtle text-label-normal ring-1'
                   : 'text-label-neutral bg-transparent ring-1 ring-transparent'

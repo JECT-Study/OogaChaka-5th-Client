@@ -133,11 +133,7 @@ export default function ParentMissionForm({
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit}
-      className="bg-common-0 flex min-h-0 flex-1 flex-col"
-    >
+    <form noValidate onSubmit={handleSubmit} className="bg-common-0 flex min-h-0 flex-1 flex-col">
       <header className="bg-common-0 pt-safe -mx-5 flex min-h-11 shrink-0 items-center px-5">
         <IconButton
           icon={ChevronLeft}
@@ -154,7 +150,7 @@ export default function ParentMissionForm({
       <div className="-mx-5 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pt-5 pb-14">
         <section className="flex flex-col gap-2">
           <MissionTitle title={isEdit ? editCopy.title : registerCopy.title} />
-          <p className="text-label-1-normal text-label-alternative [font-feature-settings:'ss10'] font-medium tracking-[0.028px]">
+          <p className="text-label-1-reading text-label-alternative [font-feature-settings:'ss10']">
             <strong className="font-bold">{MOCK_CHILD_GROWTH.childName}</strong>{' '}
             {registerCopy.descriptionSuffix}
           </p>

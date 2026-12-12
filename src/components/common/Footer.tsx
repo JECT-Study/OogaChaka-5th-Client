@@ -24,16 +24,17 @@ export default function Footer({ role }: { role: Role }) {
       <div className="pb-safe bg-[#fcfcfc]">
         {/* Figma Bottom Navigation Bar/Guardian·Child 공통: 좌우 36px + 양 끝 정렬 */}
         <div className="flex items-start justify-between px-9 py-3">
-          {items.map(({ href, label, Icon }) => {
+          {items.map(({ href, label, activeLabel, Icon }) => {
             const active =
               href === homeHref
                 ? pathname === href
                 : pathname === href || pathname.startsWith(`${href}/`);
+            const resolvedLabel = active && activeLabel ? activeLabel : label;
             return (
               <Link
                 key={href}
                 href={href}
-                aria-label={label}
+                aria-label={resolvedLabel}
                 aria-current={active ? 'page' : undefined}
               >
                 <Icon active={active} />
