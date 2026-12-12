@@ -14,17 +14,20 @@ export interface IDatePickerHeaderProps {
   year?: number;
   next: () => void;
   prev: () => void;
+  onTitleClick?: () => void;
   className?: string;
 }
 
 export interface IWeekSelectorProps {
   initialDate?: Dayjs;
   onChangeDate?: (date: Dayjs) => void;
+  onMonthClick?: () => void;
 }
 
 export interface IMonthSelectorProps {
   initialDate?: Dayjs;
   onChangeDate?: (date: Dayjs) => void;
+  onSelectDay?: (date: Dayjs) => void;
 }
 
 export interface IDateState {

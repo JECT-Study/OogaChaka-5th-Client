@@ -35,3 +35,31 @@ export interface MissionProposalDetail {
 }
 
 export type ProposalFeedbackAction = 'REQUEST_REVISION' | 'REJECT';
+
+export type ParentHomeMissionStatus = 'ACTIVE' | 'ENDED';
+
+export type ParentHomeMissionFilter = 'ALL' | ParentHomeMissionStatus;
+
+export interface ParentHomeMissionItem {
+  missionId: number;
+  badge: string;
+  title: string;
+  description: string;
+  caption: string;
+  status: ParentHomeMissionStatus;
+}
+
+export interface ChildGrowthSummary {
+  childName: string;
+  characterStage: string;
+  characterImageUrl: string;
+  currentXp: number;
+  targetXp: number;
+  nextLevelHint: string;
+}
+
+export interface TodayMissionStats {
+  totalCount: number;
+  completedCount: number;
+  incompleteCount: number;
+}
