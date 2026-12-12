@@ -136,11 +136,12 @@ export default function FloatButton({
       }}
       style={{ ...colorVars(variant, colors), ...style }}
       className={cx(
-        'box-border flex size-15 shrink-0 items-center justify-center rounded-full border p-2.5 transition-colors',
+        'box-border flex size-15 shrink-0 cursor-pointer items-center justify-center rounded-full border p-2.5 transition-colors',
         'border-(color:--fb-rest-border) bg-(color:--fb-rest-bg) text-(color:--fb-rest-icon)',
         'focus-visible:border-(color:--fb-focused-border) focus-visible:bg-(color:--fb-focused-bg) focus-visible:text-(color:--fb-focused-icon)',
         'enabled:active:border-(color:--fb-pressed-border) enabled:active:bg-(color:--fb-pressed-bg) enabled:active:text-(color:--fb-pressed-icon)',
         'disabled:shadow-ds-xsmall disabled:cursor-not-allowed disabled:border-(color:--fb-disabled-border) disabled:bg-(color:--fb-disabled-bg) disabled:text-(color:--fb-disabled-icon)',
+        variant === 'primary' && 'shadow-ds-small',
         variant === 'neutral' && 'shadow-ds-xsmall',
         className,
       )}

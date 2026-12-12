@@ -38,6 +38,12 @@ export type ProposalFeedbackAction = 'REQUEST_REVISION' | 'REJECT';
 
 export type ParentHomeMissionStatus = 'ACTIVE' | 'ENDED';
 
+export type ParentHomeMissionProgressStatus =
+  | 'IN_PROGRESS'
+  | 'PENDING_APPROVAL'
+  | 'SUCCESS'
+  | 'FAILED';
+
 export type ParentHomeMissionFilter = 'ALL' | ParentHomeMissionStatus;
 
 export interface ParentHomeMissionItem {
@@ -47,6 +53,7 @@ export interface ParentHomeMissionItem {
   description: string;
   caption: string;
   status: ParentHomeMissionStatus;
+  progressStatus: ParentHomeMissionProgressStatus;
 }
 
 export interface ChildGrowthSummary {

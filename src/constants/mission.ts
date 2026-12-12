@@ -6,6 +6,7 @@ import type {
   MissionVerificationItem,
   MissionVerificationStatus,
   ParentHomeMissionItem,
+  ParentHomeMissionProgressStatus,
   TodayMissionStats,
 } from '@/types/mission/types';
 
@@ -167,6 +168,13 @@ export const PARENT_HOME_MESSAGES = {
   emptyTitle: '콘텐츠가 비어있어요!',
   emptyDescription: '이 곳은 아직 비어있어요. 만들고싶은\n습관부터 차근차근 채워나가보아요.',
   createFirstMissionAction: '첫 미션 만들기',
+  detailAction: '상세보기',
+  progressStatus: {
+    IN_PROGRESS: '진행중',
+    PENDING_APPROVAL: '승인 대기',
+    SUCCESS: '성공',
+    FAILED: '실패',
+  } satisfies Record<ParentHomeMissionProgressStatus, string>,
 } as const;
 
 export const PARENT_HOME_MISSION_FILTERS: DropdownItem[] = [
@@ -199,50 +207,56 @@ export const MOCK_PARENT_HOME_MISSIONS: ParentHomeMissionItem[] = [
       '다롱이랑 율동공원 한바퀴 돌고오기야. 너무 멀리 갔다오지말고 추우니까 옷 껴입구 조심히 다녀와요',
     caption: '오후 3:10 · 완료 기준과 사진을 확인해요',
     status: 'ACTIVE',
+    progressStatus: 'IN_PROGRESS',
   },
   {
     missionId: 2,
-    badge: '사진 인증 · D-DAY',
+    badge: 'D-DAY',
     title: '학교 준비물 챙기기',
     description:
       '다롱이랑 율동공원 한바퀴 돌고오기야. 너무 멀리 갔다오지말고 추우니까 옷 껴입구 조심히 다녀와요',
     caption: '오후 3:10 · 완료 기준과 사진을 확인해요',
     status: 'ACTIVE',
+    progressStatus: 'PENDING_APPROVAL',
   },
   {
     missionId: 3,
-    badge: '사진 인증 · D-DAY',
+    badge: 'D-DAY',
     title: '학교 준비물 챙기기',
     description:
       '다롱이랑 율동공원 한바퀴 돌고오기야. 너무 멀리 갔다오지말고 추우니까 옷 껴입구 조심히 다녀와요',
     caption: '오후 3:10 · 완료 기준과 사진을 확인해요',
     status: 'ACTIVE',
+    progressStatus: 'PENDING_APPROVAL',
   },
   {
     missionId: 4,
-    badge: 'D-DAY',
+    badge: '12.12',
     title: '학교 준비물 챙기기',
     description:
       '다롱이랑 율동공원 한바퀴 돌고오기야. 너무 멀리 갔다오지말고 추우니까 옷 껴입구 조심히 다녀와요',
     caption: '오후 3:10 · 완료 기준과 사진을 확인해요',
     status: 'ENDED',
+    progressStatus: 'SUCCESS',
   },
   {
     missionId: 5,
-    badge: 'D-DAY',
+    badge: '12.12',
     title: '학교 준비물 챙기기',
     description:
       '다롱이랑 율동공원 한바퀴 돌고오기야. 너무 멀리 갔다오지말고 추우니까 옷 껴입구 조심히 다녀와요',
     caption: '오후 3:10 · 완료 기준과 사진을 확인해요',
     status: 'ENDED',
+    progressStatus: 'FAILED',
   },
   {
     missionId: 6,
-    badge: 'D-DAY',
+    badge: '12.12',
     title: '학교 준비물 챙기기',
     description:
       '다롱이랑 율동공원 한바퀴 돌고오기야. 너무 멀리 갔다오지말고 추우니까 옷 껴입구 조심히 다녀와요',
     caption: '오후 3:10 · 완료 기준과 사진을 확인해요',
     status: 'ENDED',
+    progressStatus: 'SUCCESS',
   },
 ];

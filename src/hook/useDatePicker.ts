@@ -18,22 +18,18 @@ export function useDatePicker({ type, initialDate = dayjs(), onChangeDate }: Use
   });
 
   const next = useCallback(() => {
-    setDateState((prev) => {
-      const nextView = prev.viewDate.add(1, type);
-      const nextSelected = nextView.startOf(type);
-      onChangeDate?.(nextSelected);
-      return { viewDate: nextView, selectedDate: nextSelected };
-    });
-  }, [type, onChangeDate]);
+    const nextView = viewDate.add(1, type);
+    const nextSelected = nextView.startOf(type);
+    setDateState({ viewDate: nextView, selectedDate: nextSelected });
+    onChangeDate?.(nextSelected);
+  }, [viewDate, type, onChangeDate]);
 
   const prev = useCallback(() => {
-    setDateState((prev) => {
-      const prevView = prev.viewDate.subtract(1, type);
-      const prevSelected = prevView.startOf(type);
-      onChangeDate?.(prevSelected);
-      return { viewDate: prevView, selectedDate: prevSelected };
-    });
-  }, [type, onChangeDate]);
+    const prevView = viewDate.subtract(1, type);
+    const prevSelected = prevView.startOf(type);
+    setDateState({ viewDate: prevView, selectedDate: prevSelected });
+    onChangeDate?.(prevSelected);
+  }, [viewDate, type, onChangeDate]);
 
   const selectDate = useCallback(
     (date: Dayjs) => {

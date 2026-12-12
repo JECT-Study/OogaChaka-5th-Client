@@ -7,6 +7,7 @@ import {
   DatePicker,
   Dropdown,
   Empty,
+  FloatButton,
   HomeMissionRequestBanner,
   HomeMissionSummaryCard,
   HomeReviewBanner,
@@ -32,40 +33,63 @@ export default function ParentHomePage() {
   } = useMissionFilterStore();
 
   const isTodaySelected = selectedDate.isSame(today, 'day');
+  const isPastDate = selectedDate.isBefore(today, 'day');
+  // TODO: 실제 날짜별 미션 조회 API 연동 시 서버 응답 기반으로 교체
+  const hasPastMissions = isPastDate && selectedDate.isSame(today.subtract(1, 'day'), 'day');
 
-  const hasTodayMissions = isTodaySelected && MOCK_TODAY_STATS.totalCount > 0;
-  const hasIncomingRequests = isTodaySelected;
+  const hasDateMissions = isTodaySelected ? MOCK_TODAY_STATS.totalCount > 0 : hasPastMissions;
+  const hasIncomingRequests = isTodaySelected || hasPastMissions;
   const pendingReviewCount = isTodaySelected ? 2 : 0;
 
+  const displayFilter: ParentHomeMissionFilter = missionFilter;
+
+  function handleDateChange(date: dayjs.Dayjs) {
+    setSelectedDate(date);
+    if (date.isBefore(today, 'day') && date.isSame(today.subtract(1, 'day'), 'day')) {
+      setMissionFilter('ENDED');
+    } else if (date.isSame(today, 'day')) {
+      setMissionFilter('ALL');
+    }
+  }
+
   const filteredMissions = useMemo(() => {
-    if (!isTodaySelected) {
+    if (!hasDateMissions) {
       return [];
+    }
+    if (isPastDate) {
+      if (missionFilter === 'ACTIVE') {
+        return [];
+      }
+      const dateLabel = selectedDate.format('MM.DD');
+      return MOCK_PARENT_HOME_MISSIONS.filter((mission) => mission.status === 'ENDED').map(
+        (mission) => ({ ...mission, badge: dateLabel }),
+      );
     }
     if (missionFilter === 'ALL') {
       return MOCK_PARENT_HOME_MISSIONS.filter((mission) => mission.status === 'ACTIVE');
     }
     return MOCK_PARENT_HOME_MISSIONS.filter((mission) => mission.status === missionFilter);
-  }, [isTodaySelected, missionFilter]);
+  }, [hasDateMissions, isPastDate, missionFilter]);
+
+  const showFloatingButton = isTodaySelected && hasDateMissions && missionFilter !== 'ENDED';
 
   function handleCreateFirstMission() {
     // TODO: 미션 생성 화면 구현 시 라우팅 연결
   }
 
   return (
-    <div className="bg-common-0 flex flex-1 flex-col pb-8">
+    <div className={`bg-common-0 flex flex-1 flex-col ${showFloatingButton ? 'pb-24' : 'pb-8'}`}>
       <div className="bg-static-white pt-safe sticky top-0 z-20 -mx-5 px-5 pt-5 pb-4">
-        <DatePicker type="week" initialDate={selectedDate} onChangeDate={setSelectedDate} />
+        <DatePicker type="week" initialDate={selectedDate} onChangeDate={handleDateChange} />
       </div>
 
-      {hasTodayMissions ? (
+      {hasDateMissions ? (
         <TodayMissionSummary stats={MOCK_TODAY_STATS} growth={MOCK_CHILD_GROWTH} />
       ) : (
-        <div className="bg-background-normal-alternative -mx-5">
+        <div className="-mx-5">
           <Empty
             title={PARENT_HOME_MESSAGES.emptyTitle}
             description={PARENT_HOME_MESSAGES.emptyDescription}
-            actionLabel={PARENT_HOME_MESSAGES.createFirstMissionAction}
-            onAction={handleCreateFirstMission}
           />
         </div>
       )}
@@ -83,16 +107,18 @@ export default function ParentHomePage() {
             active
             variant="neutral"
             list={PARENT_HOME_MISSION_FILTERS}
-            value={missionFilter}
+            value={displayFilter}
             onChange={(value) => setMissionFilter(value as ParentHomeMissionFilter)}
             icon={<Image src="/figma/mission-filter-chevron.svg" width={24} height={24} alt="" />}
           />
         </div>
 
-        {missionFilter !== 'ENDED' && <HomeReviewBanner reviewCount={pendingReviewCount} />}
+        {isTodaySelected && missionFilter !== 'ENDED' && (
+          <HomeReviewBanner reviewCount={pendingReviewCount} />
+        )}
 
         {filteredMissions.length === 0 ? (
-          <div className="bg-background-normal-alternative -mx-5">
+          <div className="-mx-5">
             <Empty
               title={PARENT_HOME_MESSAGES.emptyTitle}
               description={PARENT_HOME_MESSAGES.emptyDescription}
@@ -102,14 +128,23 @@ export default function ParentHomePage() {
           </div>
         ) : (
           <ul className="flex flex-col gap-4">
-            {filteredMissions.map((mission, index) => (
+            {filteredMissions.map((mission) => (
               <li key={mission.missionId}>
-                <HomeMissionSummaryCard mission={mission} defaultExpanded={index === 0} />
+                <HomeMissionSummaryCard mission={mission} />
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      {showFloatingButton && (
+        <FloatButton
+          icon={<Image src="/figma/floating-plus.svg" width={24} height={24} alt="" />}
+          label="미션 등록"
+          onClick={handleCreateFirstMission}
+          className="fixed right-5 bottom-[calc(95px+env(safe-area-inset-bottom,0px))] z-10"
+        />
+      )}
     </div>
   );
 }
