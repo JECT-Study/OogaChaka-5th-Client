@@ -45,6 +45,7 @@ export interface PurchaseSheetOverlayPayload {
 export interface DatePickerOverlayPayload {
   type: 'date-picker';
   initialDate: Dayjs;
+  minDate?: Dayjs;
   onSelectDay: (date: Dayjs) => void;
 }
 

@@ -141,6 +141,7 @@ export default function GlobalOverlayHost() {
                 >
                   <MonthSelector
                     initialDate={entry.initialDate}
+                    minDate={entry.minDate}
                     onSelectDay={(date) => {
                       entry.onSelectDay(date);
                       closeOverlay(entry.id);

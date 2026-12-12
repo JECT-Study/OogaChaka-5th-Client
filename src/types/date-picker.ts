@@ -26,6 +26,7 @@ export interface IWeekSelectorProps {
 
 export interface IMonthSelectorProps {
   initialDate?: Dayjs;
+  minDate?: Dayjs;
   onChangeDate?: (date: Dayjs) => void;
   onSelectDay?: (date: Dayjs) => void;
 }

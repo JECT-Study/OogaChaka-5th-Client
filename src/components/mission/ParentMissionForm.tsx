@@ -105,6 +105,7 @@ export default function ParentMissionForm({
     openOverlay({
       type: 'date-picker',
       initialDate: dueDate ?? dayjs(),
+      minDate: dayjs().startOf('day'),
       onSelectDay: (selected) => {
         setDueDate(selected);
       },
