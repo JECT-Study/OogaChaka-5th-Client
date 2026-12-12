@@ -50,6 +50,7 @@ export default function GlobalOverlayHost() {
                 secondaryLabel={entry.secondaryLabel}
                 primaryLabel={entry.primaryLabel}
                 primaryAppearance={entry.primaryAppearance}
+                onBackdropClose={() => closeOverlay(entry.id)}
                 onSecondary={() => {
                   closeOverlay(entry.id);
                   entry.onSecondary?.();

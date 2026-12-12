@@ -7,7 +7,7 @@ export interface ConfirmDialogOverlayPayload {
   description: string;
   secondaryLabel: string;
   primaryLabel: string;
-  primaryAppearance?: 'outlined' | 'filled';
+  primaryAppearance?: 'outlined' | 'filled' | 'secondary';
   onSecondary?: () => void;
   onPrimary?: () => void;
 }

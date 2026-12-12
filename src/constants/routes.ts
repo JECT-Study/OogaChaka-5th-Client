@@ -33,6 +33,18 @@ export const ROUTES = {
     marketEdit: (itemId: number) => `/parent/market/edit?itemId=${itemId}`,
     marketPurchases: '/parent/market/purchases',
     settings: '/parent/settings',
+    settingsProfile: '/parent/settings/profile',
+    settingsProfileEdit: (openImageSheet = false) =>
+      openImageSheet
+        ? '/parent/settings/profile/edit?openImageSheet=1'
+        : '/parent/settings/profile/edit',
+    settingsChildProfile: '/parent/settings/child-profile',
+    settingsChildProfileEdit: (openImageSheet = false) =>
+      openImageSheet
+        ? '/parent/settings/child-profile/edit?openImageSheet=1'
+        : '/parent/settings/child-profile/edit',
+    settingsFamily: '/parent/settings/family',
+    settingsWithdraw: '/parent/settings/withdraw',
   },
   child: {
     home: '/child',
