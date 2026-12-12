@@ -5,6 +5,7 @@ export type MissionRequestStatusFilter = MissionRequestStatus | 'ALL';
 export interface MissionRequestItem {
   requestId: number;
   title: string;
+  description?: string;
   points: number;
   requestedAt: string;
   status: MissionRequestStatus;
@@ -21,6 +22,22 @@ export interface MissionVerificationItem {
   submittedAt: string;
   thumbnailUrl?: string | null;
   status: MissionVerificationStatus;
+}
+
+export type MissionChatChipFilter = 'IN_PROGRESS' | 'REQUEST' | 'ENDED';
+
+export type MissionChatSortOrder = 'REGISTERED' | 'LATEST';
+
+export interface MissionChatRoomItem {
+  chatRoomId: number;
+  missionId: number;
+  title: string;
+  lastMessage: string;
+  updatedAt: string;
+  thumbnailUrl?: string | null;
+  status: MissionVerificationStatus;
+  category: MissionChatChipFilter;
+  unreadCount: number;
 }
 
 export interface MissionProposalDetail {

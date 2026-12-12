@@ -1,6 +1,8 @@
 import type { DropdownItem } from '@/components/common/Dropdown';
 import type {
   ChildGrowthSummary,
+  MissionChatChipFilter,
+  MissionChatRoomItem,
   MissionProposalDetail,
   MissionRequestItem,
   MissionVerificationItem,
@@ -35,6 +37,7 @@ export const MOCK_MISSION_REQUESTS: MissionRequestItem[] = [
   {
     requestId: 1,
     title: '강아지 산책 미션',
+    description: '설명 텍스트가 들어가는 자리로 미션 내용이 적혀있습니다.',
     points: 400,
     requestedAt: '10.25',
     status: 'PENDING',
@@ -42,6 +45,7 @@ export const MOCK_MISSION_REQUESTS: MissionRequestItem[] = [
   {
     requestId: 2,
     title: '강아지 산책 미션',
+    description: '설명 텍스트가 들어가는 자리로 미션 내용이 적혀있습니다.',
     points: 400,
     requestedAt: '10.25',
     status: 'PENDING',
@@ -49,6 +53,7 @@ export const MOCK_MISSION_REQUESTS: MissionRequestItem[] = [
   {
     requestId: 3,
     title: '강아지 산책 미션',
+    description: '설명 텍스트가 들어가는 자리로 미션 내용이 적혀있습니다.',
     points: 400,
     requestedAt: '10.25',
     status: 'PENDING',
@@ -109,6 +114,99 @@ export const MOCK_MISSION_VERIFICATIONS: MissionVerificationItem[] = [
     submittedAt: '10.25',
     thumbnailUrl: null,
     status: 'PENDING',
+  },
+];
+
+export const MISSION_CHAT_MESSAGES = {
+  pageTitle: '미션 채팅',
+  allSectionTitle: '전체',
+  requestSectionTitle: '요청 미션',
+  reviewBannerTitle: '검토할 미션',
+  reviewBannerBadge: (count: number) => `${count}개의 새로운 소식`,
+  emptyChatTitle: '진행 중인 미션 채팅이 없어요.',
+  emptyChatDescription: '자녀가 미션 인증을 보내면 이곳에서 대화를 나눌 수 있어요.',
+  emptyRequestTitle: '요청된 미션이 없어요.',
+  emptyRequestDescription: '자녀가 새로운 미션을 제안하면 이곳에서 확인할 수 있어요.',
+  status: {
+    PENDING: '대기중',
+    RETRY: '반려됨',
+    APPROVED: '완료함',
+  } satisfies Record<MissionVerificationStatus, string>,
+} as const;
+
+export const MISSION_CHAT_CHIPS: { id: MissionChatChipFilter; label: string }[] = [
+  { id: 'IN_PROGRESS', label: '진행중' },
+  { id: 'REQUEST', label: '요청' },
+  { id: 'ENDED', label: '종료됨' },
+];
+
+export const MISSION_CHAT_SORT_OPTIONS: DropdownItem[] = [
+  { id: 'REGISTERED', label: '등록순' },
+  { id: 'LATEST', label: '최신순' },
+];
+
+export const MISSION_CHAT_REQUEST_FILTERS: DropdownItem[] = [
+  { id: 'PENDING', label: '진행중' },
+  { id: 'APPROVED', label: '승인됨' },
+  { id: 'REJECTED', label: '반려됨' },
+  { id: 'ALL', label: '전체' },
+];
+
+export const MOCK_MISSION_CHAT_ROOMS: MissionChatRoomItem[] = [
+  {
+    chatRoomId: 1,
+    missionId: 1,
+    title: '강아지 산책 미션',
+    lastMessage: '면적은 성긴 문의를 지키고 목표보다 굵은 판단을 간추립니다.',
+    updatedAt: '10.25',
+    thumbnailUrl: null,
+    status: 'PENDING',
+    category: 'IN_PROGRESS',
+    unreadCount: 1,
+  },
+  {
+    chatRoomId: 2,
+    missionId: 2,
+    title: '강아지 산책 미션',
+    lastMessage: '면적은 성긴 문의를 지키고 목표보다 굵은 판단을 간추립니다.',
+    updatedAt: '10.25',
+    thumbnailUrl: null,
+    status: 'PENDING',
+    category: 'IN_PROGRESS',
+    unreadCount: 0,
+  },
+  {
+    chatRoomId: 3,
+    missionId: 3,
+    title: '강아지 산책 미션',
+    lastMessage: '면적은 성긴 문의를 지키고 목표보다 굵은 판단을 간추립니다.',
+    updatedAt: '10.25',
+    thumbnailUrl: null,
+    status: 'PENDING',
+    category: 'IN_PROGRESS',
+    unreadCount: 0,
+  },
+  {
+    chatRoomId: 4,
+    missionId: 4,
+    title: '강아지 산책 미션',
+    lastMessage: '이번 주 미션으로 이거 제안해요!',
+    updatedAt: '10.25',
+    thumbnailUrl: null,
+    status: 'PENDING',
+    category: 'REQUEST',
+    unreadCount: 1,
+  },
+  {
+    chatRoomId: 5,
+    missionId: 5,
+    title: '학교 준비물 챙기기',
+    lastMessage: '인증이 완료되어 포인트가 지급되었어요.',
+    updatedAt: '10.24',
+    thumbnailUrl: null,
+    status: 'APPROVED',
+    category: 'ENDED',
+    unreadCount: 0,
   },
 ];
 

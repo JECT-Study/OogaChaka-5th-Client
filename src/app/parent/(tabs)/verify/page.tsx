@@ -1,76 +1,253 @@
 'use client';
 
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { Fragment, useMemo, useState } from 'react';
+import { cx, Dropdown, Empty, Thumbnail } from '@/components';
+import ThumbnailDefault from '@/components/Icon/ThumbnailDefault';
 import {
-  Dropdown,
-  Empty,
-  MissionTitle,
-  MissionVerificationCard,
-  MissionVerifyTabHeader,
-} from '@/components';
-import {
-  MISSION_VERIFY_FILTERS,
-  MISSION_VERIFY_MESSAGES,
-  MOCK_MISSION_VERIFICATIONS,
+  MISSION_CHAT_CHIPS,
+  MISSION_CHAT_MESSAGES,
+  MISSION_CHAT_REQUEST_FILTERS,
+  MISSION_CHAT_SORT_OPTIONS,
+  MOCK_MISSION_CHAT_ROOMS,
+  MOCK_MISSION_REQUESTS,
+  ROUTES,
 } from '@/constants';
 import type {
-  MissionVerificationItem,
-  MissionVerificationStatusFilter,
+  MissionChatChipFilter,
+  MissionChatRoomItem,
+  MissionChatSortOrder,
+  MissionRequestItem,
+  MissionRequestStatusFilter,
+  MissionVerificationStatus,
 } from '@/types/mission/types';
 
-// G08 수행 인증 목록
-export default function ParentVerifyPage() {
-  const [statusFilter, setStatusFilter] = useState<MissionVerificationStatusFilter>('ENDED');
+const CHAT_STATUS_BADGE_STYLES: Record<MissionVerificationStatus, string> = {
+  PENDING: 'bg-status-background-warning text-status-foreground-warning',
+  RETRY: 'bg-status-background-danger text-status-foreground-danger',
+  APPROVED: 'bg-status-background-positive text-status-foreground-positive',
+};
 
-  const filteredVerifications = useMemo(() => {
-    if (statusFilter === 'ALL' || statusFilter === 'ENDED') {
-      return MOCK_MISSION_VERIFICATIONS;
+export default function ParentMissionChatListPage() {
+  const router = useRouter();
+  const [activeChip, setActiveChip] = useState<MissionChatChipFilter>('IN_PROGRESS');
+  const [sortOrder, setSortOrder] = useState<MissionChatSortOrder>('REGISTERED');
+  const [requestFilter, setRequestFilter] = useState<MissionRequestStatusFilter>('PENDING');
+
+  const requestBadgeCount = useMemo(
+    () =>
+      MOCK_MISSION_CHAT_ROOMS.filter(
+        (room) => room.category === 'REQUEST' && room.unreadCount > 0,
+      ).length,
+    [],
+  );
+
+  const pendingReviewCount = useMemo(
+    () =>
+      MOCK_MISSION_CHAT_ROOMS.filter(
+        (room) => room.category === 'IN_PROGRESS' && room.status === 'PENDING',
+      ).length,
+    [],
+  );
+
+  const filteredRooms = useMemo(() => {
+    const rooms = MOCK_MISSION_CHAT_ROOMS.filter((room) => room.category === activeChip);
+    if (sortOrder === 'LATEST') {
+      return [...rooms].reverse();
     }
-    return MOCK_MISSION_VERIFICATIONS.filter((item) => item.status === statusFilter);
-  }, [statusFilter]);
+    return rooms;
+  }, [activeChip, sortOrder]);
 
-  function handleSelectDetail(_verification: MissionVerificationItem) {
-    // TODO: 수행 인증 상세 화면 구현 시 라우팅 연결
+  const filteredRequests = useMemo(() => {
+    if (requestFilter === 'ALL') {
+      return MOCK_MISSION_REQUESTS;
+    }
+    return MOCK_MISSION_REQUESTS.filter((item) => item.status === requestFilter);
+  }, [requestFilter]);
+
+  function handleSelectChatRoom(_room: MissionChatRoomItem) {
+    // TODO: 1-5 보호자 미션 채팅 상세 화면 구현 시 라우팅 연결
+  }
+
+  function handleSelectRequest(request: MissionRequestItem) {
+    router.push(ROUTES.parent.missionProposalDetail(request.requestId));
   }
 
   return (
-    <div className="bg-common-0 flex flex-1 flex-col">
-      <MissionVerifyTabHeader activeTab="verify" />
+    <div className="bg-common-0 flex flex-1 flex-col pb-8">
+      <header className="bg-common-0 pt-safe sticky top-0 z-20 -mx-5 px-5 pt-2 pb-3">
+        <h1 className="text-heading-1 text-label-strong py-2 [font-feature-settings:'ss10']">
+          {MISSION_CHAT_MESSAGES.pageTitle}
+        </h1>
 
-      <section className="flex flex-col gap-2 pt-5">
-        <MissionTitle title={MISSION_VERIFY_MESSAGES.title} />
-        <p className="text-label-1-normal text-label-alternative [font-feature-settings:'ss10'] font-medium tracking-[0.028px]">
-          {MISSION_VERIFY_MESSAGES.description}
-        </p>
-      </section>
+        <div
+          role="tablist"
+          aria-label="미션 채팅 필터"
+          className="flex items-center gap-2 pt-2"
+        >
+          {MISSION_CHAT_CHIPS.map((chip) => {
+            const selected = chip.id === activeChip;
+            const showBadge = chip.id === 'REQUEST' && requestBadgeCount > 0;
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveChip(chip.id)}
+                className={cx(
+                  'border-line-normal-normal inline-flex cursor-pointer items-center justify-center gap-2 rounded-[32px] border-[1.5px] px-5 py-2 text-[18px] leading-[1.445] font-semibold tracking-[-0.0072px] whitespace-nowrap transition-colors',
+                  selected
+                    ? 'bg-secondary-rest text-static-white border-secondary-rest'
+                    : 'bg-common-0 text-label-neutral',
+                )}
+              >
+                <span>{chip.label}</span>
+                {showBadge && (
+                  <span className="bg-accent-foreground-pink text-background-elevated-normal inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 [font-feature-settings:'ss10'] text-[14px] leading-none font-bold">
+                    {requestBadgeCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </header>
 
-      <section className="mt-9 flex flex-1 flex-col">
+      <section className="mt-4 flex flex-col gap-5">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="text-heading-2 text-label-normal [font-feature-settings:'ss10'] whitespace-nowrap">
-            {MISSION_VERIFY_MESSAGES.sectionTitle}
+          <h2 className="text-heading-2 text-label-neutral [font-feature-settings:'ss10'] whitespace-nowrap">
+            {MISSION_CHAT_MESSAGES.allSectionTitle}
           </h2>
           <Dropdown
             active
             variant="neutral"
-            list={MISSION_VERIFY_FILTERS}
-            value={statusFilter}
-            onChange={(value) => setStatusFilter(value as MissionVerificationStatusFilter)}
+            list={MISSION_CHAT_SORT_OPTIONS}
+            value={sortOrder}
+            onChange={(value) => setSortOrder(value as MissionChatSortOrder)}
             icon={<Image src="/figma/mission-filter-chevron.svg" width={24} height={24} alt="" />}
           />
         </div>
 
-        {filteredVerifications.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center py-8">
+        <div className="flex flex-col">
+          {activeChip === 'IN_PROGRESS' && pendingReviewCount > 0 && (
+            <div className="bg-space-indigo-600 -mx-5 flex items-center justify-between px-5 py-4">
+              <span className="text-headline-1-normal text-static-white whitespace-nowrap">
+                {MISSION_CHAT_MESSAGES.reviewBannerTitle}
+              </span>
+              <span className="bg-static-white border-cool-neutral-10 text-lavender-grey-700 inline-flex items-center justify-center rounded-md border-[1.5px] px-3 py-2 [font-feature-settings:'ss10'] text-[12px] leading-[1.333] font-semibold tracking-[0.036px] whitespace-nowrap">
+                {MISSION_CHAT_MESSAGES.reviewBannerBadge(pendingReviewCount)}
+              </span>
+            </div>
+          )}
+
+          {filteredRooms.length === 0 ? (
+            <div className="py-6">
+              <Empty
+                title={MISSION_CHAT_MESSAGES.emptyChatTitle}
+                description={MISSION_CHAT_MESSAGES.emptyChatDescription}
+              />
+            </div>
+          ) : (
+            <ul className="flex flex-col">
+              {filteredRooms.map((room, index) => (
+                <Fragment key={room.chatRoomId}>
+                  {index > 0 && (
+                    <li
+                      role="separator"
+                      aria-hidden
+                      className="bg-line-normal-alternative -mx-5 h-px"
+                    />
+                  )}
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectChatRoom(room)}
+                      className="active:bg-label-normal/10 -mx-5 flex w-[calc(100%+40px)] cursor-pointer items-center gap-3 px-5 py-4 text-left transition-colors"
+                    >
+                      <Thumbnail
+                        src={room.thumbnailUrl}
+                        alt={room.title}
+                        loading={index < 4 ? 'eager' : undefined}
+                        className="bg-fill-alternative aspect-auto h-16 w-24 shrink-0 rounded-xs"
+                        fallback={
+                          <div className="flex size-full items-center justify-center">
+                            <ThumbnailDefault size={48} background="transparent" aria-hidden />
+                          </div>
+                        }
+                      />
+
+                      <div className="flex min-w-0 flex-1 items-start justify-between gap-2 self-stretch">
+                        <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 self-stretch">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="text-body-1-normal text-label-normal truncate [font-feature-settings:'ss10'] tracking-[-0.352px]">
+                              {room.title}
+                            </span>
+                            <span
+                              className={cx(
+                                "text-caption-2 inline-flex shrink-0 items-center justify-center rounded-[6px] px-[7px] py-1 [font-feature-settings:'ss10'] font-medium whitespace-nowrap",
+                                CHAT_STATUS_BADGE_STYLES[room.status],
+                              )}
+                            >
+                              {MISSION_CHAT_MESSAGES.status[room.status]}
+                            </span>
+                          </div>
+                          <p className="text-label-alternative truncate [font-feature-settings:'ss10'] text-[15px] leading-[1.6] font-normal tracking-[0.021px]">
+                            {room.lastMessage}
+                          </p>
+                        </div>
+
+                        <div className="flex shrink-0 flex-col items-end justify-between self-stretch py-0.5">
+                          <time className="text-caption-2 text-label-alternative [font-feature-settings:'ss10'] font-medium">
+                            {room.updatedAt}
+                          </time>
+                          {room.unreadCount > 0 && (
+                            <span
+                              aria-label={`안 읽은 메시지 ${room.unreadCount}건`}
+                              className="bg-accent-foreground-pink text-background-elevated-normal inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 [font-feature-settings:'ss10'] text-[14px] leading-none font-bold"
+                            >
+                              {room.unreadCount}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  </li>
+                </Fragment>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      <section className="mt-10 flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-heading-2 text-label-normal [font-feature-settings:'ss10'] whitespace-nowrap">
+            {MISSION_CHAT_MESSAGES.requestSectionTitle}
+          </h2>
+          <Dropdown
+            active
+            variant="neutral"
+            placement="top"
+            list={MISSION_CHAT_REQUEST_FILTERS}
+            value={requestFilter}
+            onChange={(value) => setRequestFilter(value as MissionRequestStatusFilter)}
+            icon={<Image src="/figma/mission-filter-chevron.svg" width={24} height={24} alt="" />}
+          />
+        </div>
+
+        {filteredRequests.length === 0 ? (
+          <div className="py-6">
             <Empty
-              title={MISSION_VERIFY_MESSAGES.emptyTitle}
-              description={MISSION_VERIFY_MESSAGES.emptyDescription}
+              title={MISSION_CHAT_MESSAGES.emptyRequestTitle}
+              description={MISSION_CHAT_MESSAGES.emptyRequestDescription}
             />
           </div>
         ) : (
-          <ul className="flex flex-col gap-3 py-3">
-            {filteredVerifications.map((verification, index) => (
-              <Fragment key={verification.verificationId}>
+          <ul className="flex flex-col py-3">
+            {filteredRequests.map((request, index) => (
+              <Fragment key={request.requestId}>
                 {index > 0 && (
                   <li
                     role="separator"
@@ -79,11 +256,28 @@ export default function ParentVerifyPage() {
                   />
                 )}
                 <li>
-                  <MissionVerificationCard
-                    verification={verification}
-                    onSelectDetail={handleSelectDetail}
-                    eager={index < 4}
-                  />
+                  <button
+                    type="button"
+                    onClick={() => handleSelectRequest(request)}
+                    className={cx(
+                      'active:bg-label-normal/10 -mx-5 flex w-[calc(100%+40px)] cursor-pointer flex-col gap-2 px-5 text-left transition-colors',
+                      index === 0 ? 'pb-3' : index === filteredRequests.length - 1 ? 'pt-3' : 'py-3',
+                    )}
+                  >
+                    <time className="text-body-1-normal text-label-alternative [font-feature-settings:'ss10'] tracking-[-0.352px]">
+                      {request.requestedAt}
+                    </time>
+                    <div className="flex h-16 w-full flex-col justify-center gap-2">
+                      <h3 className="text-body-1-normal text-label-normal truncate [font-feature-settings:'ss10'] tracking-[-0.352px]">
+                        {request.title}
+                      </h3>
+                      {request.description && (
+                        <p className="text-body-1-normal text-label-alternative h-[23px] truncate [font-feature-settings:'ss10'] tracking-[-0.352px]">
+                          {request.description}
+                        </p>
+                      )}
+                    </div>
+                  </button>
                 </li>
               </Fragment>
             ))}

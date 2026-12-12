@@ -22,7 +22,7 @@ export default function NavVerify({ active = false }: NavIconProps) {
             : 'font-pretendard text-caption-2 text-lavender-grey-600 font-medium'
         }
       >
-        인증
+        {active ? '미션' : '인증'}
       </span>
     </span>
   );

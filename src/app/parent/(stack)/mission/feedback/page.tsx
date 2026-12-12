@@ -44,7 +44,7 @@ function MissionProposalFeedbackContent() {
       message: true,
       position: 'bottom-center',
     });
-    router.push(ROUTES.parent.verifyRequests);
+    router.push(ROUTES.parent.verify);
   }
 
   return (
