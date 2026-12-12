@@ -187,6 +187,37 @@ export const MISSION_REGISTER_MESSAGES = {
   submitSuccess: '미션을 등록했어요!',
 } as const;
 
+export const MISSION_DETAIL_MESSAGES = {
+  pageTitle: '미션 상세',
+  menuEdit: '수정하기',
+  menuDelete: '삭제하기',
+  completionCriteriaTitle: '완료 기준',
+  completionCriteriaDescription: '미션을 수행하는 도중 사진을 찍어 인증해주면 미션 완료입니다!',
+  chatAction: '미션 채팅 보기',
+  deleteModal: {
+    title: '이 미션을 삭제할까요?',
+    description: '삭제하면 자녀의 미션 목록에서도\n사라지고 되돌릴 수 없어요.',
+    cancelLabel: '취소하기',
+    confirmLabel: '삭제하기',
+  },
+  deleteSuccess: '미션을 삭제했어요.',
+} as const;
+
+export const MISSION_EDIT_MESSAGES = {
+  pageTitle: '미션 수정',
+  title: '자녀의 미션을 수정해요.',
+  submitAction: '저장하기',
+  submitSuccess: '미션을 수정했어요!',
+  messagePlaceholder: '텍스트를 입력해주세요.',
+  leaveModal: {
+    title: '변경된 사항이 있어요',
+    description:
+      '수정하면서 변경된 사항이 있어요. 지금 이 페이지를 나가면 변경한 미션 내용이 저장되지 않아요.',
+    leaveLabel: '수정 그만두기',
+    stayLabel: '계속 수정하기',
+  },
+} as const;
+
 export const PARENT_HOME_MESSAGES = {
   todayTitle: '오늘의 미션',
   completedLabel: '완료',

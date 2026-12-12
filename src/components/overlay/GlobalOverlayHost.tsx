@@ -49,6 +49,7 @@ export default function GlobalOverlayHost() {
                 description={entry.description}
                 secondaryLabel={entry.secondaryLabel}
                 primaryLabel={entry.primaryLabel}
+                primaryAppearance={entry.primaryAppearance}
                 onSecondary={() => {
                   closeOverlay(entry.id);
                   entry.onSecondary?.();

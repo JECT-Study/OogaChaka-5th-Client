@@ -6,6 +6,8 @@ export const ROUTES = {
     verify: '/parent/verify',
     verifyRequests: '/parent/verify/requests',
     missionRegister: '/parent/mission/register',
+    missionDetail: (missionId: number) => `/parent/mission/view?missionId=${missionId}`,
+    missionEdit: (missionId: number) => `/parent/mission/edit?missionId=${missionId}`,
     missionProposalDetail: (requestId: number) => `/parent/mission/detail?requestId=${requestId}`,
     missionProposalFeedback: (requestId: number) =>
       `/parent/mission/feedback?requestId=${requestId}`,

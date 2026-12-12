@@ -133,7 +133,10 @@ export default function ParentHomePage() {
           <ul className="flex flex-col gap-4">
             {filteredMissions.map((mission) => (
               <li key={mission.missionId}>
-                <HomeMissionSummaryCard mission={mission} />
+                <HomeMissionSummaryCard
+                  mission={mission}
+                  onSelectDetail={(item) => router.push(ROUTES.parent.missionDetail(item.missionId))}
+                />
               </li>
             ))}
           </ul>
