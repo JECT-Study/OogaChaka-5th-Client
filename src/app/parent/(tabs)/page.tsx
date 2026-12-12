@@ -2,6 +2,7 @@
 
 import dayjs from 'dayjs';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import {
   DatePicker,
@@ -19,11 +20,13 @@ import {
   MOCK_TODAY_STATS,
   PARENT_HOME_MESSAGES,
   PARENT_HOME_MISSION_FILTERS,
+  ROUTES,
 } from '@/constants';
 import { useMissionFilterStore } from '@/store/useMissionFilterStore';
 import type { ParentHomeMissionFilter } from '@/types/mission/types';
 
 export default function ParentHomePage() {
+  const router = useRouter();
   const [today] = useState(() => dayjs());
   const {
     selectedDate,
@@ -74,7 +77,7 @@ export default function ParentHomePage() {
   const showFloatingButton = isTodaySelected && hasDateMissions && missionFilter !== 'ENDED';
 
   function handleCreateFirstMission() {
-    // TODO: 미션 생성 화면 구현 시 라우팅 연결
+    router.push(ROUTES.parent.missionRegister);
   }
 
   return (

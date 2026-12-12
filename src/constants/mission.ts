@@ -154,6 +154,39 @@ export const MOCK_MISSION_PROPOSAL_DETAIL: MissionProposalDetail = {
   childMessage: '이번주 미션은 이거 할래요오',
 };
 
+export const MISSION_REGISTER_MESSAGES = {
+  pageTitle: '미션 등록',
+  title: '자녀의 미션을 만들어요.',
+  descriptionSuffix: '가 미션을 달성하면 경험치를 받을 수 있어요!',
+  fields: {
+    title: {
+      label: '미션명',
+      placeholder: '내일 준비물 챙기기',
+      helperText: '미션명은 쉽고 간단하게 설정하는 게 좋아요.',
+    },
+    points: {
+      label: '포인트',
+      placeholder: '포인트 수량을 설정해주세요.',
+      helperText: '포인트는 난이도에 따라 (상-중-하:300-200-100)이 적당해요',
+    },
+    dueDate: {
+      label: '마감 날짜',
+      suffix: '까지',
+    },
+    message: {
+      label: '자녀에게 메시지',
+      placeholder: '준비물을 모두 챙기고 사진으로 보여주세요.',
+      helperText: '덧붙일 내용이 있다면 적어주세요.',
+      maxLength: 400,
+    },
+  },
+  validation: {
+    requiredMissing: '미션명, 포인트와 마감 날짜는 꼭 채워줘야 해요.',
+  },
+  submitAction: '미션 등록하기',
+  submitSuccess: '미션을 등록했어요!',
+} as const;
+
 export const PARENT_HOME_MESSAGES = {
   todayTitle: '오늘의 미션',
   completedLabel: '완료',

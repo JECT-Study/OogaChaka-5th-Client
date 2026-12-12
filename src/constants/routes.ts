@@ -5,6 +5,7 @@ export const ROUTES = {
     home: '/parent',
     verify: '/parent/verify',
     verifyRequests: '/parent/verify/requests',
+    missionRegister: '/parent/mission/register',
     missionProposalDetail: (requestId: number) => `/parent/mission/detail?requestId=${requestId}`,
     missionProposalFeedback: (requestId: number) =>
       `/parent/mission/feedback?requestId=${requestId}`,
