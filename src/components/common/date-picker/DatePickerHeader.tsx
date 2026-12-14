@@ -20,12 +20,14 @@ export default function DatePickerHeader({
         <button
           type="button"
           onClick={onTitleClick}
-          className="text-heading-1 text-label-normal hover:bg-neutral-5 active:bg-neutral-10 rounded-sm px-2 py-0.5 font-features-['ss10'] transition-colors"
+          className="text-heading-1 text-label-normal hover:bg-neutral-5 active:bg-neutral-10 rounded-sm px-2 py-0.5 [font-feature-settings:'ss10'] transition-colors"
         >
           {titleText}
         </button>
       ) : (
-        <div className="text-heading-1 text-label-normal font-features-['ss10']">{titleText}</div>
+        <div className="text-heading-1 text-label-normal [font-feature-settings:'ss10']">
+          {titleText}
+        </div>
       )}
       <IconButton icon={ChevronRight} label="다음" iconSize={14} onClick={next} />
     </div>

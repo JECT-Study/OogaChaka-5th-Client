@@ -12,7 +12,7 @@ export default function HomeReviewBanner({ reviewCount }: IHomeReviewBannerProps
 
   return (
     <div className="bg-space-indigo-600 -mx-5 flex items-center justify-between px-5 py-4">
-      <span className="text-body-1-normal text-static-white [font-feature-settings:'ss10'] tracking-[-0.352px]">
+      <span className="text-headline-1-normal text-static-white whitespace-nowrap">
         {PARENT_HOME_MESSAGES.reviewBannerTitle}
       </span>
 

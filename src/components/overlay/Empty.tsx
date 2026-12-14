@@ -17,6 +17,8 @@ export type EmptyProps = Omit<ComponentProps<'div'>, 'title'> & {
 const toCssLength = (value: EmptyLength) => (typeof value === 'number' ? `${value}px` : value);
 
 const ACTION_STYLE = {
+  '--button-bg': 'var(--color-periwinkle-50)',
+  '--button-text': 'var(--color-primary-strong)',
   '--button-border': 'var(--color-line-normal-normal)',
   borderWidth: '1.3px',
 } as CSSProperties;
@@ -45,15 +47,17 @@ export default function Empty({
         className,
       )}
     >
-      <p className="text-heading-2 text-label-normal leading-[1.4] font-semibold tracking-[-0.048px]">
-        {title}
-      </p>
-
-      {description && (
-        <p className="text-body-1-reading text-neutral-60 leading-6 font-normal tracking-[0.014px] text-pretty whitespace-pre-line">
-          {description}
+      <div className="flex w-full flex-col items-center gap-2">
+        <p className="text-heading-2 text-label-normal leading-[1.4] font-semibold tracking-[-0.048px]">
+          {title}
         </p>
-      )}
+
+        {description && (
+          <p className="text-body-1-reading text-label-alternative leading-6 font-normal tracking-[0.014px] text-pretty whitespace-pre-line">
+            {description}
+          </p>
+        )}
+      </div>
 
       {actionLabel && (
         <Button

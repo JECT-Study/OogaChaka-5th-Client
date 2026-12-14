@@ -109,7 +109,7 @@ const SIZE = {
 } as const;
 
 const BASE =
-  "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-pretendard [font-feature-settings:'ss10'] transition-colors [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed";
+  "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-pretendard [font-feature-settings:'ss10'] transition-colors [-webkit-tap-highlight-color:transparent] focus:outline-none disabled:cursor-not-allowed";
 
 function getButtonStyle(
   variant: ButtonVariant,

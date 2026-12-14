@@ -31,11 +31,11 @@
   --text-title-2--letter-spacing: -0.04125rem;
   --text-title-2--font-weight: 600;
 
-  /* Title 3 | 24px | SemiBold 600 | tracking -0.81px */
+  /* Title 3 | 24px | Bold 700 | tracking -0.81px */
   --text-title-3: 1.5rem;
   --text-title-3--line-height: 1.25;
   --text-title-3--letter-spacing: -0.050625rem;
-  --text-title-3--font-weight: 600;
+  --text-title-3--font-weight: 700;
 
   /* Heading 1 | 22px | SemiBold 600 | tracking -0.43px */
   --text-heading-1: 1.375rem;
@@ -63,7 +63,7 @@
 
   /* Body 1/Reading | 16px | Regular 400 | tracking 0.09px */
   --text-body-1-reading: 1rem;
-  --text-body-1-reading--line-height: 1.625;
+  --text-body-1-reading--line-height: 1.5;
   --text-body-1-reading--letter-spacing: 0.005625rem;
   --text-body-1-reading--font-weight: 400;
 
@@ -79,15 +79,15 @@
   --text-body-2-reading--letter-spacing: 0.00875rem;
   --text-body-2-reading--font-weight: 400;
 
-  /* Label 1/Normal | 14px | SemiBold 600 | tracking 0.2px */
+  /* Label 1/Normal | 14px | Bold 700 | tracking 0.2px */
   --text-label-1-normal: 0.875rem;
   --text-label-1-normal--line-height: 1.429;
   --text-label-1-normal--letter-spacing: 0.0125rem;
-  --text-label-1-normal--font-weight: 600;
+  --text-label-1-normal--font-weight: 700;
 
   /* Label 1/Reading | 14px | Medium 500 | tracking 0.2px */
   --text-label-1-reading: 0.875rem;
-  --text-label-1-reading--line-height: 1.5714;
+  --text-label-1-reading--line-height: 1.429;
   --text-label-1-reading--letter-spacing: 0.0125rem;
   --text-label-1-reading--font-weight: 500;
 
@@ -103,9 +103,9 @@
   --text-caption-1--letter-spacing: 0.01875rem;
   --text-caption-1--font-weight: 600;
 
-  /* Caption 2 | 12px | Regular 400 | tracking 0.34px */
+  /* Caption 2 | 12px | Medium 500 | tracking 0.34px */
   --text-caption-2: 0.75rem;
   --text-caption-2--line-height: 1.273;
   --text-caption-2--letter-spacing: 0.02125rem;
-  --text-caption-2--font-weight: 400;
+  --text-caption-2--font-weight: 500;
 }

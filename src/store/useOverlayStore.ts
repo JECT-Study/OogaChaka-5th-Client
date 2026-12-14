@@ -7,6 +7,7 @@ export interface ConfirmDialogOverlayPayload {
   description: string;
   secondaryLabel: string;
   primaryLabel: string;
+  primaryAppearance?: 'outlined' | 'filled';
   onSecondary?: () => void;
   onPrimary?: () => void;
 }
@@ -44,6 +45,7 @@ export interface PurchaseSheetOverlayPayload {
 export interface DatePickerOverlayPayload {
   type: 'date-picker';
   initialDate: Dayjs;
+  minDate?: Dayjs;
   onSelectDay: (date: Dayjs) => void;
 }
 
