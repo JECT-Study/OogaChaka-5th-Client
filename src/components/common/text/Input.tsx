@@ -30,7 +30,7 @@ export type InputProps = Omit<ComponentProps<'input'>, 'size' | 'width' | 'heigh
   height?: number | string;
 };
 
-const BORDER_DEFAULT = 'border-neutral-40';
+const BORDER_DEFAULT = 'border-line-normal-normal';
 
 const BOX_BY_STATUS: Record<InputStatus, string> = {
   normal: `${BORDER_DEFAULT} focus-within:border-periwinkle-400`,

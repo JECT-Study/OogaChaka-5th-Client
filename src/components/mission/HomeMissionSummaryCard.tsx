@@ -1,77 +1,82 @@
 'use client';
 
-import { useState } from 'react';
-import ChevronDown from '@/components/Icon/ChevronDown';
+import type { CSSProperties } from 'react';
+import Button from '@/components/common/button/Button';
 import { cx } from '@/components/common/text/Fieldstyles';
-import type { ParentHomeMissionItem } from '@/types/mission/types';
+import { PARENT_HOME_MESSAGES } from '@/constants';
+import type { ParentHomeMissionItem, ParentHomeMissionProgressStatus } from '@/types/mission/types';
 
 interface IHomeMissionSummaryCardProps {
   mission: ParentHomeMissionItem;
-  defaultExpanded?: boolean;
+  onSelectDetail?: (mission: ParentHomeMissionItem) => void;
 }
+
+const PROGRESS_BADGE_STYLES: Record<ParentHomeMissionProgressStatus, string> = {
+  IN_PROGRESS: 'bg-primary-subtle text-primary-normal',
+  PENDING_APPROVAL: 'bg-status-background-warning text-status-foreground-warning',
+  SUCCESS: 'bg-status-background-positive text-status-foreground-positive',
+  FAILED: 'bg-status-background-danger text-status-foreground-danger',
+};
+
+const DETAIL_BUTTON_STYLE = {
+  '--button-bg': 'var(--color-secondary-rest)',
+  '--button-text': 'var(--color-static-white)',
+  '--button-pressed-bg': 'var(--color-secondary-pressed)',
+  '--button-pressed-text': 'var(--color-static-white)',
+  '--button-focused-bg': 'var(--color-secondary-focused)',
+  '--button-focused-text': 'var(--color-static-white)',
+} as CSSProperties;
 
 export default function HomeMissionSummaryCard({
   mission,
-  defaultExpanded = false,
+  onSelectDetail,
 }: IHomeMissionSummaryCardProps) {
-  const [expanded, setExpanded] = useState(defaultExpanded);
-  const isEnded = mission.status === 'ENDED';
+  const statusLabel = PARENT_HOME_MESSAGES.progressStatus[mission.progressStatus];
 
   return (
     <article
-      className={cx(
-        'flex w-full flex-col gap-2 overflow-hidden rounded-lg p-4',
-        isEnded ? 'bg-lavender-grey-50' : 'bg-space-indigo-50',
-      )}
+      onClick={() => onSelectDetail?.(mission)}
+      className="active:bg-label-normal/10 -mx-2 flex w-[calc(100%+16px)] cursor-pointer flex-col gap-2 rounded-sm px-2 py-1 transition-colors"
     >
-      <button
-        type="button"
-        aria-expanded={expanded}
-        onClick={() => setExpanded((prev) => !prev)}
-        className="flex w-full flex-col gap-1 text-left"
-      >
-        <div className="flex w-full items-center justify-between gap-2">
-          <span
-            className={cx(
-              "py-0.5 [font-feature-settings:'ss10'] text-[14px] leading-[1.429] font-medium tracking-[0.028px]",
-              isEnded ? 'text-lavender-grey-500' : 'text-space-indigo-600',
-            )}
-          >
-            {mission.badge}
-          </span>
-          <span className="flex size-6 shrink-0 items-center justify-center">
-            <ChevronDown
-              size={14}
+      <span className="text-caption-2 text-label-assistive [font-feature-settings:'ss10'] font-medium">
+        {mission.badge}
+      </span>
+
+      <div className="flex h-16 w-full items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
+          <h3 className="text-body-1-normal text-label-normal truncate [font-feature-settings:'ss10'] tracking-[-0.352px]">
+            {mission.title}
+          </h3>
+
+          <div className="flex min-w-0 items-center gap-2">
+            <span
               className={cx(
-                'transition-transform duration-200',
-                isEnded
-                  ? 'text-lavender-grey-300'
-                  : expanded
-                    ? 'text-space-indigo-400'
-                    : 'text-wisteria-blue-300',
-                expanded && 'rotate-180',
+                "text-caption-2 inline-flex shrink-0 items-center justify-center rounded-[6px] px-[7px] py-1 [font-feature-settings:'ss10'] font-medium whitespace-nowrap",
+                PROGRESS_BADGE_STYLES[mission.progressStatus],
               )}
-              aria-hidden
-            />
-          </span>
+            >
+              {statusLabel}
+            </span>
+            <p className="text-label-2 text-label-alternative truncate [font-feature-settings:'ss10']">
+              {mission.description}
+            </p>
+          </div>
         </div>
 
-        <h3 className="text-body-1-normal text-label-neutral [font-feature-settings:'ss10'] tracking-[-0.352px]">
-          {mission.title}
-        </h3>
-
-        {expanded && mission.description && (
-          <p className="text-body-2-reading text-label-neutral pt-0.5 [font-feature-settings:'ss10']">
-            {mission.description}
-          </p>
-        )}
-      </button>
-
-      {expanded && mission.caption && (
-        <p className="text-caption-2 text-label-alternative [font-feature-settings:'ss10'] font-medium">
-          {mission.caption}
-        </p>
-      )}
+        <Button
+          size="small"
+          variant="neutral"
+          appearance="filled"
+          style={DETAIL_BUTTON_STYLE}
+          className="shrink-0 font-bold"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectDetail?.(mission);
+          }}
+        >
+          {PARENT_HOME_MESSAGES.detailAction}
+        </Button>
+      </div>
     </article>
   );
 }

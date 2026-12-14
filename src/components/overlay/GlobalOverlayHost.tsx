@@ -49,6 +49,7 @@ export default function GlobalOverlayHost() {
                 description={entry.description}
                 secondaryLabel={entry.secondaryLabel}
                 primaryLabel={entry.primaryLabel}
+                primaryAppearance={entry.primaryAppearance}
                 onSecondary={() => {
                   closeOverlay(entry.id);
                   entry.onSecondary?.();
@@ -140,6 +141,7 @@ export default function GlobalOverlayHost() {
                 >
                   <MonthSelector
                     initialDate={entry.initialDate}
+                    minDate={entry.minDate}
                     onSelectDay={(date) => {
                       entry.onSelectDay(date);
                       closeOverlay(entry.id);

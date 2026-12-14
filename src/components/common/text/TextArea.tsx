@@ -7,7 +7,6 @@ import { useCharCount } from '@/hook/useCharCount';
 
 import TextButton from '../button/TextButton';
 import {
-  FIELD_BOX,
   FIELD_BOX_DISABLED,
   FIELD_BOX_ENABLED,
   FIELD_HELPER,
@@ -37,13 +36,13 @@ export type TextAreaProps = Omit<ComponentProps<'textarea'>, 'cols' | 'style'> &
 };
 
 const BOX_BY_STATUS: Record<TextAreaStatus, string> = {
-  normal: 'border-line-solid-normal focus-within:border-periwinkle-400',
+  normal: 'border-line-normal-normal focus-within:border-periwinkle-400',
   negative: 'border-cinnabar-300 focus-within:border-cinnabar-400',
   positive: 'border-twilight-indigo-300',
 };
 
 const HELPER_BY_STATUS: Record<TextAreaStatus, string> = {
-  normal: 'text-label-normal group-focus-within:text-primary-strong',
+  normal: 'text-label-assistive',
   negative: 'text-cinnabar-600',
   positive: 'text-label-normal',
 };
@@ -100,8 +99,7 @@ export default function TextArea({
           innerRef.current?.focus();
         }}
         className={cx(
-          'flex w-full flex-col justify-between p-3',
-          FIELD_BOX,
+          'flex w-full flex-col justify-between rounded-md border p-3 shadow-[0_1px_2px_-1px_rgba(23,23,23,0.1)] transition-colors',
           disabled ? FIELD_BOX_DISABLED : cx(FIELD_BOX_ENABLED, BOX_BY_STATUS[status]),
         )}
       >
@@ -135,8 +133,8 @@ export default function TextArea({
               {maxLength != null ? (
                 <span
                   className={cx(
-                    'font-pretendard text-label-2',
-                    disabled ? 'text-label-disabled' : 'text-interaction-inactive',
+                    "font-pretendard px-1 [font-feature-settings:'ss10'] text-[14px] leading-[1.429] font-bold tracking-[0.028px]",
+                    disabled ? 'text-label-disabled' : 'text-label-normal opacity-ds-74',
                   )}
                 >
                   {count}/{maxLength}
@@ -151,6 +149,7 @@ export default function TextArea({
                   type={actionType}
                   disabled={isActionDisabled}
                   onClick={onAction}
+                  className="text-primary-normal"
                 >
                   {actionLabel}
                 </TextButton>
@@ -164,7 +163,11 @@ export default function TextArea({
         <p
           id={helperId}
           role={status === 'negative' ? 'alert' : undefined}
-          className={cx(FIELD_HELPER, HELPER_BY_STATUS[status])}
+          className={cx(
+            FIELD_HELPER,
+            'text-body-2-reading px-0 font-normal tracking-[0.021px]',
+            HELPER_BY_STATUS[status],
+          )}
         >
           {helperText}
         </p>

@@ -10,8 +10,9 @@ export interface IActionConfirmDialogProps {
   description?: string;
   /** 상단 회색 보조 버튼 (예: '목록 수정하기', '수정 그만두기') */
   secondaryLabel: string;
-  /** 하단 보라색 아웃라인 강조 버튼 (예: '등록 그만두기', '계속 수정하기') */
+  /** 하단 강조 버튼 (예: '등록 그만두기', '계속 수정하기', '삭제하기') */
   primaryLabel: string;
+  primaryAppearance?: 'outlined' | 'filled';
   secondaryTone?: 'neutral' | 'danger';
   loading?: boolean;
   onBackdropClose?: () => void;
@@ -23,12 +24,12 @@ export interface IActionConfirmDialogProps {
 // normal / pressed / focused 상태를 모두 덮어써 기본 팔레트 색이 섞이지 않게 한다.
 // disabled는 Button 공통 비활성 색을 그대로 쓴다.
 const SECONDARY_NEUTRAL_STYLE = {
-  '--button-bg': 'var(--color-background-normal-alternative)',
-  '--button-text': 'var(--color-label-normal)',
-  '--button-pressed-bg': 'var(--color-neutral-10)',
-  '--button-pressed-text': 'var(--color-label-normal)',
-  '--button-focused-bg': 'var(--color-neutral-10)',
-  '--button-focused-text': 'var(--color-label-normal)',
+  '--button-bg': 'var(--color-background-normal-normal)',
+  '--button-text': 'var(--color-label-neutral)',
+  '--button-pressed-bg': 'var(--color-background-normal-alternative)',
+  '--button-pressed-text': 'var(--color-label-neutral)',
+  '--button-focused-bg': 'var(--color-background-normal-alternative)',
+  '--button-focused-text': 'var(--color-label-neutral)',
 } as CSSProperties;
 
 const SECONDARY_DANGER_STYLE = {
@@ -59,6 +60,7 @@ export default function ActionConfirmDialog({
   description,
   secondaryLabel,
   primaryLabel,
+  primaryAppearance = 'outlined',
   secondaryTone = 'neutral',
   loading = false,
   onBackdropClose,
@@ -72,12 +74,12 @@ export default function ActionConfirmDialog({
       loading={loading}
       ariaDescribedBy={description ? 'confirm-dialog-desc' : undefined}
       onBackdropClose={onBackdropClose ?? onPrimary}
-      className="gap-6 rounded-[24px] px-5 pt-7 pb-6"
+      className="gap-6 rounded-[20px] px-5 pt-7 pb-6"
     >
       <div className="flex flex-col gap-2.5 text-center">
         <h2
           id="confirm-dialog-title"
-          className="text-heading-2 text-label-normal font-semibold break-keep"
+          className="text-heading-1 text-label-normal font-semibold break-keep"
         >
           {title}
         </h2>
@@ -107,10 +109,10 @@ export default function ActionConfirmDialog({
         <Button
           size="large"
           variant="primary"
-          appearance="outlined"
+          appearance={primaryAppearance}
           width="100%"
           disabled={loading}
-          style={PRIMARY_OUTLINED_STYLE}
+          style={primaryAppearance === 'outlined' ? PRIMARY_OUTLINED_STYLE : undefined}
           onClick={onPrimary}
         >
           {primaryLabel}

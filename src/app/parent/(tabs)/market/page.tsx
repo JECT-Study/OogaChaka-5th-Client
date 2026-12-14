@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useState, type CSSProperties } from 'react';
 import {
@@ -196,10 +197,10 @@ export default function MarketPage() {
 
       {isProductsTab && !isDeleteMode && (
         <FloatButton
-          icon={<span className="text-3xl leading-none">+</span>}
+          icon={<Image src="/figma/floating-plus.svg" width={24} height={24} alt="" />}
           label="상품 등록"
           onClick={handleRegisterClick}
-          className="fixed right-5 bottom-[calc(95px+env(safe-area-inset-bottom,0px))] z-10 shadow-lg"
+          className="fixed right-5 bottom-[calc(95px+env(safe-area-inset-bottom,0px))] z-10"
         />
       )}
     </div>

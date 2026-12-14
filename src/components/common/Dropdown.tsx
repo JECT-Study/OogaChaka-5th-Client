@@ -19,6 +19,7 @@ export interface IDropdownProps {
   value?: string | number;
   onChange?: (value: string) => void;
   icon?: ReactNode;
+  placement?: 'bottom' | 'top';
 }
 
 const VARIANT_STYLES: Record<DropdownVariant, string> = {
@@ -35,6 +36,7 @@ export default function Dropdown({
   value,
   onChange,
   icon,
+  placement = 'bottom',
   ...props
 }: IDropdownProps) {
   const { containerRef, isOpen, toggle, close } = usePopover();
@@ -90,7 +92,10 @@ export default function Dropdown({
       {isOpen && canOpen && (
         <ul
           role="listbox"
-          className="font-pretendard bg-static-white shadow-ds-small absolute top-full right-0 z-30 mt-2 flex min-w-full flex-col items-center justify-center rounded-sm p-3 [font-feature-settings:'ss10']"
+          className={cx(
+            "font-pretendard bg-static-white shadow-ds-small absolute right-0 z-30 flex min-w-full flex-col items-center justify-center rounded-sm p-3 [font-feature-settings:'ss10']",
+            placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2',
+          )}
         >
           {list.map((item) => {
             const isSelected = String(item.id) === String(selectedValue);
