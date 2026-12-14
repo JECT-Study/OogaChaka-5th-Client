@@ -1,14 +1,52 @@
-import axios, { type AxiosRequestConfig } from 'axios';
+import axios, { AxiosHeaders, type AxiosRequestConfig } from 'axios';
+import { useAuthStore } from '@/store/useAuthStore';
 
 export type ApiResponse<T> = { data: T; status: number };
+export type ApiEnvelope<T> = { code: string; message: string; data: T };
 export type ApiError = { message: string; status: number };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || '';
+export const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  ''
+).replace(/\/+$/, '');
+
+function getAccessToken(): string | null {
+  const storeToken = useAuthStore.getState().accessToken;
+  if (storeToken) return storeToken;
+
+  if (typeof window !== 'undefined') {
+    const stored = window.localStorage.getItem('accessToken');
+    if (stored) return stored;
+  }
+
+  return process.env.NEXT_PUBLIC_DEV_ACCESS_TOKEN || null;
+}
+
+export function resolveApiAssetUrl(url: string | null | undefined): string {
+  if (!url) return '';
+  if (url.startsWith('/api/') && API_BASE_URL) {
+    return `${API_BASE_URL}${url}`;
+  }
+  return url;
+}
 
 export const api = axios.create({
-  baseURL: API_URL,
+  baseURL: API_BASE_URL,
   withCredentials: true,
   headers: { Accept: 'application/json' },
+});
+
+api.interceptors.request.use((config) => {
+  const token = getAccessToken();
+  if (token) {
+    const headers = AxiosHeaders.from(config.headers);
+    if (!headers.has('Authorization')) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+    config.headers = headers;
+  }
+  return config;
 });
 
 export async function fetchApi<T>(
