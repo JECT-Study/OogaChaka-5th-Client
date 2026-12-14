@@ -16,14 +16,21 @@ import {
 } from '@/components';
 import {
   MOCK_CHILD_GROWTH,
-  MOCK_PARENT_HOME_MISSIONS,
-  MOCK_TODAY_STATS,
   PARENT_HOME_MESSAGES,
   PARENT_HOME_MISSION_FILTERS,
   ROUTES,
 } from '@/constants';
+import { useGetMyFamily } from '@/service/family';
+import {
+  parseMissionError,
+  toParentHomeMissionItem,
+  useGetCompletionRequests,
+  useGetMissions,
+  useGetMissionSummary,
+  useGetRegistrationRequests,
+} from '@/service/mission';
 import { useMissionFilterStore } from '@/store/useMissionFilterStore';
-import type { ParentHomeMissionFilter } from '@/types/mission/types';
+import type { ParentHomeMissionFilter, TodayMissionStats } from '@/types/mission/types';
 
 export default function ParentHomePage() {
   const router = useRouter();
@@ -35,20 +42,69 @@ export default function ParentHomePage() {
     setHomeMissionFilter: setMissionFilter,
   } = useMissionFilterStore();
 
+  const dateParam = selectedDate.format('YYYY-MM-DD');
   const isTodaySelected = selectedDate.isSame(today, 'day');
   const isPastDate = selectedDate.isBefore(today, 'day');
-  // TODO: 실제 날짜별 미션 조회 API 연동 시 서버 응답 기반으로 교체
-  const hasPastMissions = isPastDate && selectedDate.isSame(today.subtract(1, 'day'), 'day');
 
-  const hasDateMissions = isTodaySelected ? MOCK_TODAY_STATS.totalCount > 0 : hasPastMissions;
-  const hasIncomingRequests = isTodaySelected || hasPastMissions;
-  const pendingReviewCount = isTodaySelected ? 2 : 0;
+  const {
+    data: missionsData,
+    isPending: isMissionsPending,
+    isError: isMissionsError,
+    error: missionsError,
+    refetch: refetchMissions,
+  } = useGetMissions({ date: dateParam });
+
+  const { data: summaryData } = useGetMissionSummary(dateParam);
+  const { data: proposedRequests } = useGetRegistrationRequests({ statuses: ['PROPOSED'] });
+  const { data: pendingVerifications } = useGetCompletionRequests({
+    statuses: ['VERIFICATION_REQUESTED'],
+  });
+  const { data: family } = useGetMyFamily();
+
+  const childMember = family?.members.find((member) => member.familyRole === 'CHILD');
+  const growthSummary = useMemo(
+    () => ({
+      ...MOCK_CHILD_GROWTH,
+      childName: childMember?.nickname ?? MOCK_CHILD_GROWTH.childName,
+    }),
+    [childMember?.nickname],
+  );
+
+  const mappedMissions = useMemo(
+    () =>
+      (missionsData ?? [])
+        .filter(
+          (mission) => mission.status !== 'PROPOSED' && mission.status !== 'PROPOSAL_REJECTED',
+        )
+        .map((mission) => toParentHomeMissionItem(mission, selectedDate, today)),
+    [missionsData, selectedDate, today],
+  );
+
+  const todayStats: TodayMissionStats = useMemo(() => {
+    if (summaryData) {
+      return {
+        totalCount: summaryData.total,
+        completedCount: summaryData.completed,
+        incompleteCount: summaryData.incomplete,
+      };
+    }
+    const completedCount = mappedMissions.filter((m) => m.progressStatus === 'SUCCESS').length;
+    return {
+      totalCount: mappedMissions.length,
+      completedCount,
+      incompleteCount: Math.max(0, mappedMissions.length - completedCount),
+    };
+  }, [mappedMissions, summaryData]);
+
+  const hasDateMissions = todayStats.totalCount > 0 || mappedMissions.length > 0;
+  const hasIncomingRequests = (proposedRequests?.length ?? 0) > 0;
+  const pendingReviewCount = pendingVerifications?.length ?? 0;
 
   const displayFilter: ParentHomeMissionFilter = missionFilter;
 
   function handleDateChange(date: dayjs.Dayjs) {
     setSelectedDate(date);
-    if (date.isBefore(today, 'day') && date.isSame(today.subtract(1, 'day'), 'day')) {
+    if (date.isBefore(today, 'day')) {
       setMissionFilter('ENDED');
     } else {
       setMissionFilter('ALL');
@@ -56,23 +112,13 @@ export default function ParentHomePage() {
   }
 
   const filteredMissions = useMemo(() => {
-    if (!hasDateMissions) {
-      return [];
-    }
-    if (isPastDate) {
-      if (missionFilter === 'ACTIVE') {
-        return [];
-      }
-      const dateLabel = selectedDate.format('MM.DD');
-      return MOCK_PARENT_HOME_MISSIONS.filter((mission) => mission.status === 'ENDED').map(
-        (mission) => ({ ...mission, badge: dateLabel }),
-      );
-    }
     if (missionFilter === 'ALL') {
-      return MOCK_PARENT_HOME_MISSIONS.filter((mission) => mission.status === 'ACTIVE');
+      return isPastDate
+        ? mappedMissions
+        : mappedMissions.filter((mission) => mission.status === 'ACTIVE');
     }
-    return MOCK_PARENT_HOME_MISSIONS.filter((mission) => mission.status === missionFilter);
-  }, [hasDateMissions, isPastDate, missionFilter, selectedDate]);
+    return mappedMissions.filter((mission) => mission.status === missionFilter);
+  }, [isPastDate, mappedMissions, missionFilter]);
 
   const showFloatingButton = isTodaySelected && hasDateMissions && missionFilter !== 'ENDED';
 
@@ -87,7 +133,7 @@ export default function ParentHomePage() {
       </div>
 
       {hasDateMissions ? (
-        <TodayMissionSummary stats={MOCK_TODAY_STATS} growth={MOCK_CHILD_GROWTH} />
+        <TodayMissionSummary stats={todayStats} growth={growthSummary} />
       ) : (
         <div className="-mx-5">
           <Empty
@@ -120,7 +166,21 @@ export default function ParentHomePage() {
           <HomeReviewBanner reviewCount={pendingReviewCount} />
         )}
 
-        {filteredMissions.length === 0 ? (
+        {isMissionsPending ? (
+          <div className="flex flex-col gap-3 py-2" aria-label="미션 목록을 불러오는 중">
+            <div className="bg-fill-alternative h-20 animate-pulse rounded-lg" />
+            <div className="bg-fill-alternative h-20 animate-pulse rounded-lg" />
+          </div>
+        ) : isMissionsError ? (
+          <div role="alert" className="-mx-5">
+            <Empty
+              title="미션을 불러오지 못했어요."
+              description={parseMissionError(missionsError).message}
+              actionLabel="다시 시도"
+              onAction={() => void refetchMissions()}
+            />
+          </div>
+        ) : filteredMissions.length === 0 ? (
           <div className="-mx-5">
             <Empty
               title={PARENT_HOME_MESSAGES.emptyTitle}
