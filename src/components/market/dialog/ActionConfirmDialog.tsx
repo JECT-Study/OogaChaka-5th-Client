@@ -12,7 +12,7 @@ export interface IActionConfirmDialogProps {
   secondaryLabel: string;
   /** 하단 강조 버튼 (예: '등록 그만두기', '계속 수정하기', '삭제하기') */
   primaryLabel: string;
-  primaryAppearance?: 'outlined' | 'filled';
+  primaryAppearance?: 'outlined' | 'filled' | 'secondary';
   secondaryTone?: 'neutral' | 'danger';
   loading?: boolean;
   onBackdropClose?: () => void;
@@ -52,6 +52,15 @@ const PRIMARY_OUTLINED_STYLE = {
   '--button-focused-text': 'var(--color-primary-normal)',
   '--button-focused-border': 'var(--color-primary-normal)',
   borderWidth: '1.5px',
+} as CSSProperties;
+
+const PRIMARY_SECONDARY_STYLE = {
+  '--button-bg': 'var(--color-secondary-rest)',
+  '--button-text': 'var(--color-static-white)',
+  '--button-pressed-bg': 'var(--color-secondary-pressed)',
+  '--button-pressed-text': 'var(--color-static-white)',
+  '--button-focused-bg': 'var(--color-secondary-focused)',
+  '--button-focused-text': 'var(--color-static-white)',
 } as CSSProperties;
 
 export default function ActionConfirmDialog({
@@ -108,11 +117,17 @@ export default function ActionConfirmDialog({
 
         <Button
           size="large"
-          variant="primary"
-          appearance={primaryAppearance}
+          variant={primaryAppearance === 'secondary' ? 'neutral' : 'primary'}
+          appearance={primaryAppearance === 'outlined' ? 'outlined' : 'filled'}
           width="100%"
           disabled={loading}
-          style={primaryAppearance === 'outlined' ? PRIMARY_OUTLINED_STYLE : undefined}
+          style={
+            primaryAppearance === 'outlined'
+              ? PRIMARY_OUTLINED_STYLE
+              : primaryAppearance === 'secondary'
+                ? PRIMARY_SECONDARY_STYLE
+                : undefined
+          }
           onClick={onPrimary}
         >
           {primaryLabel}

@@ -33,6 +33,38 @@ export const ROUTES = {
     marketEdit: (itemId: number) => `/parent/market/edit?itemId=${itemId}`,
     marketPurchases: '/parent/market/purchases',
     settings: '/parent/settings',
+    settingsProfile: '/parent/settings/profile',
+    settingsProfileEdit: (openImageSheet = false) =>
+      openImageSheet
+        ? '/parent/settings/profile/edit?openImageSheet=1'
+        : '/parent/settings/profile/edit',
+    settingsChildProfile: '/parent/settings/child-profile',
+    settingsChildProfileEdit: (openImageSheet = false) =>
+      openImageSheet
+        ? '/parent/settings/child-profile/edit?openImageSheet=1'
+        : '/parent/settings/child-profile/edit',
+    settingsAccount: '/parent/settings/account',
+    settingsAccountService: (provider: 'kakao' | 'naver' | 'google') =>
+      `/parent/settings/account/service?provider=${provider}`,
+    settingsAccountReset: (provider?: 'kakao' | 'naver' | 'google') =>
+      provider
+        ? `/parent/settings/account/reset?provider=${provider}`
+        : '/parent/settings/account/reset',
+    settingsFamily: '/parent/settings/family',
+    settingsFamilyConsent: '/parent/settings/family/consent',
+    settingsFamilyInvite: '/parent/settings/family/invite',
+    settingsWithdraw: '/parent/settings/withdraw',
+    settingsNotifications: '/parent/settings/notifications',
+    settingsNotices: '/parent/settings/notices',
+    settingsNoticeDetail: (noticeId: number) =>
+      `/parent/settings/notices/detail?noticeId=${noticeId}`,
+    settingsInquiry: '/parent/settings/inquiry',
+    settingsService: '/parent/settings/service',
+    settingsServiceAbout: '/parent/settings/service/about',
+    settingsServiceTerms: '/parent/settings/service/terms',
+    settingsServicePrivacy: '/parent/settings/service/privacy',
+    settingsServiceLicenses: '/parent/settings/service/licenses',
+    settingsAppInfo: '/parent/settings/app-info',
   },
   child: {
     home: '/child',

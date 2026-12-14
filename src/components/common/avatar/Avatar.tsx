@@ -67,7 +67,7 @@ export default function Avatar({
       ) : (
         <span
           aria-hidden="true"
-          className="bg-background-normal-alternative flex size-full items-center justify-center p-[15.2px] [&>svg]:size-full"
+          className="bg-background-normal-alternative flex size-full items-center justify-center p-[20%] [&>svg]:size-full"
         >
           {fallback ?? <AvatarDefault />}
         </span>
