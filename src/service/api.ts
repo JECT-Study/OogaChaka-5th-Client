@@ -1,4 +1,5 @@
 import axios, { type AxiosRequestConfig } from 'axios';
+import { installAuthInterceptors } from './auth/authInterceptors';
 
 export type ApiResponse<T> = { data: T; status: number };
 export type ApiError = { message: string; status: number };
@@ -10,6 +11,8 @@ export const api = axios.create({
   withCredentials: true,
   headers: { Accept: 'application/json' },
 });
+
+installAuthInterceptors(api);
 
 export async function fetchApi<T>(
   endpoint: string,
