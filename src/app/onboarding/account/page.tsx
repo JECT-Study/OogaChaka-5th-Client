@@ -2,16 +2,17 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Header } from '@/components';
 import {
-  AgreementCheckbox,
   BottomActionBar,
+  ConsentSheet,
+  DefaultProfileSheet,
   NicknameField,
-  OnboardingHeader,
   OnboardingHeading,
-  ProfileImageField,
+  ProfilePhotoSection,
   isValidNickname,
 } from '@/components/onboarding';
-import { ONBOARDING_MESSAGES, ONBOARDING_PROGRESS, ROUTES } from '@/constants';
+import { ONBOARDING_MESSAGES, ROUTES } from '@/constants';
 import { useRequireRole } from '@/hook/useRequireRole';
 import { useUpdateMyProfile } from '@/service/user';
 
@@ -22,27 +23,38 @@ export default function AccountSetupPage() {
   const allowed = useRequireRole('parent');
   const [image, setImage] = useState<File>();
   const [nickname, setNickname] = useState('');
-  const [termsAgreed, setTermsAgreed] = useState(false);
-  const [marketingAgreed, setMarketingAgreed] = useState(false);
+  const [defaultSheetOpen, setDefaultSheetOpen] = useState(false);
+  const [consentOpen, setConsentOpen] = useState(false);
 
   const updateProfile = useUpdateMyProfile({
-    onSuccess: () => router.replace(ROUTES.onboarding.childProfile),
+    onSuccess: () => {
+      setConsentOpen(false);
+      router.replace(ROUTES.onboarding.childProfile);
+    },
   });
 
   if (!allowed) return null;
 
   const pending = updateProfile.isPending;
-  const canSubmit = isValidNickname(nickname) && termsAgreed && !pending;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <OnboardingHeader progress={ONBOARDING_PROGRESS.account} />
+      <Header />
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-8 pb-10">
-        <OnboardingHeading title={account.title} align="left" />
+      <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto pt-5 pb-10">
+        <OnboardingHeading title={account.title} description={account.description} align="left" />
 
-        <div className="mt-6 flex flex-col gap-4">
-          <ProfileImageField onChange={setImage} disabled={pending} />
+        <div className="flex flex-col gap-6">
+          <ProfilePhotoSection
+            file={image}
+            onFileChange={setImage}
+            size={162}
+            editLabel={account.editPhoto}
+            actionLabel={account.defaultProfile}
+            onAction={() => setDefaultSheetOpen(true)}
+            photoAriaLabel={account.photoAriaLabel}
+            disabled={pending}
+          />
           <NicknameField
             value={nickname}
             onChange={setNickname}
@@ -50,31 +62,28 @@ export default function AccountSetupPage() {
             disabled={pending}
           />
         </div>
-
-        <div className="mt-8 flex flex-col gap-3 py-3">
-          <AgreementCheckbox
-            label={account.termsAgreement}
-            checked={termsAgreed}
-            onChange={setTermsAgreed}
-            disabled={pending}
-          />
-          <AgreementCheckbox
-            label={account.marketingAgreement}
-            checked={marketingAgreed}
-            onChange={setMarketingAgreed}
-            disabled={pending}
-          />
-        </div>
       </div>
 
-      <BottomActionBar
-        disabled={!canSubmit}
-        onClick={() =>
-          updateProfile.mutate({ request: { nickname, termsAgreed, marketingAgreed }, image })
-        }
-      >
+      <BottomActionBar disabled={!isValidNickname(nickname) || pending} onClick={() => setConsentOpen(true)}>
         {account.submit}
       </BottomActionBar>
+
+      <DefaultProfileSheet
+        open={defaultSheetOpen}
+        onClose={() => setDefaultSheetOpen(false)}
+        onSelect={setImage}
+      />
+      <ConsentSheet
+        open={consentOpen}
+        loading={pending}
+        onClose={() => setConsentOpen(false)}
+        onAgree={() =>
+          updateProfile.mutate({
+            request: { nickname, termsAgreed: true, marketingAgreed: false },
+            image,
+          })
+        }
+      />
     </div>
   );
 }

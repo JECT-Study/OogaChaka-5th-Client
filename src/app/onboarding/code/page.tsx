@@ -2,14 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
-import { LinkIcon, snackbar } from '@/components';
-import {
-  BottomActionBar,
-  CodeInput,
-  OnboardingHeader,
-  OnboardingHeading,
-} from '@/components/onboarding';
-import { ONBOARDING_MESSAGES, ONBOARDING_PROGRESS, ROUTES } from '@/constants';
+import { Header, LinkIcon, snackbar } from '@/components';
+import { BottomActionBar, CodeInput, OnboardingHeading } from '@/components/onboarding';
+import { FAMILY_ERROR_MESSAGES, ONBOARDING_MESSAGES, ROUTES } from '@/constants';
 import { useAcceptInvitation } from '@/service/family';
 import { INVITE_CODE_LENGTH } from '@/types/family/types';
 
@@ -25,28 +20,31 @@ export default function InviteCodePage() {
   const router = useRouter();
   const noticeId = useId();
   const [code, setCode] = useState(readCodeFromUrl);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [expired, setExpired] = useState(false);
 
   const acceptInvitation = useAcceptInvitation({
     onSuccess: () => {
       snackbar(inviteCode.success, { message: true, position: 'bottom-center' });
-      router.replace(ROUTES.child.home);
+      router.replace(ROUTES.onboarding.childNotification);
     },
-    onError: setErrorMessage,
+    onError: (message) => {
+      setExpired(message === FAMILY_ERROR_MESSAGES.INVITATION_EXPIRED);
+      snackbar(message, { message: false, position: 'bottom-center' });
+    },
   });
 
   function handleChange(next: string) {
     setCode(next);
-    if (errorMessage) setErrorMessage(null);
+    if (expired) setExpired(false);
   }
 
   const canSubmit = code.length === INVITE_CODE_LENGTH && !acceptInvitation.isPending;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <OnboardingHeader progress={ONBOARDING_PROGRESS.inviteCode} />
+      <Header />
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-8">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-5">
         <OnboardingHeading title={inviteCode.title} align="left" />
 
         <div className="flex flex-1 items-center justify-center pb-15">
@@ -60,7 +58,6 @@ export default function InviteCodePage() {
                 value={code}
                 onChange={handleChange}
                 length={INVITE_CODE_LENGTH}
-                error={errorMessage !== null}
                 disabled={acceptInvitation.isPending}
                 ariaLabel={inviteCode.inputAriaLabel}
                 describedBy={noticeId}
@@ -68,22 +65,15 @@ export default function InviteCodePage() {
             </div>
             <p
               id={noticeId}
-              role={errorMessage ? 'alert' : undefined}
-              className={`text-label-2 text-center tracking-[0.0325px] [font-feature-settings:'ss10'] ${
-                errorMessage ? 'text-status-foreground-danger' : 'text-neutral-60'
-              }`}
+              className="text-label-2 text-neutral-60 text-center tracking-[0.0325px] [font-feature-settings:'ss10']"
             >
-              {errorMessage ?? inviteCode.expiryNotice}
+              {expired ? inviteCode.expired : inviteCode.expiryNotice}
             </p>
           </section>
         </div>
       </div>
 
-      <BottomActionBar
-        variant="primary"
-        disabled={!canSubmit}
-        onClick={() => acceptInvitation.mutate({ code })}
-      >
+      <BottomActionBar disabled={!canSubmit} onClick={() => acceptInvitation.mutate({ code })}>
         {inviteCode.submit}
       </BottomActionBar>
     </div>

@@ -32,7 +32,10 @@ export const ONBOARDING_MESSAGES = {
     next: '다음',
   },
   account: {
-    title: '계정 설정',
+    title: '보호자 프로필을 만들어요',
+    description: '자녀 계정과 서비스를 공유하는 보호자 계정이에요.',
+    editPhoto: '사진 편집',
+    defaultProfile: '기본 프로필 선택',
     photoLabel: '프로필 사진',
     photoAriaLabel: '프로필 사진 선택',
     nicknameLabel: '닉네임',
@@ -43,8 +46,13 @@ export const ONBOARDING_MESSAGES = {
     submit: '다음',
   },
   childProfile: {
-    title: '자녀 프로필 생성',
-    nicknamePlaceholder: '자녀의 닉네임을 설정해주세요.',
+    title: '자녀 프로필을 만들어요',
+    description: '실명 대신 집에서 부르는 애칭을 사용해 주세요.',
+    changePhoto: '프로필 사진 변경',
+    nicknamePlaceholder: '2~8자 입력',
+    notice: '연결하면 해당 기기에서 자녀 프로필과 할 일 및 보상 기능을 이용할 수 있어요.',
+    connect: '연결하기',
+    cancel: '취소',
     notices: [
       '실명 대신 집에서 부르는 애칭이나 별명으로 입력해주세요.',
       '실명, 전화번호, 학교명 등 개인정보 입력은 금지됩니다.',
@@ -74,11 +82,57 @@ export const ONBOARDING_MESSAGES = {
     unsupported: 'JPEG, PNG, WebP 형식의 사진만 올릴 수 있어요.',
   },
   invite: {
+    codeLabel: '가족 초대 코드',
+    expiryNotice: '이 코드는 48시간 후에 만료됩니다.',
+    copied: '초대 코드가 복사되었어요! 자녀에게 코드를 공유해주세요.',
+    copyFailed: '초대 코드를 복사하지 못했어요.',
+    done: '완료',
     title: '자녀를 초대해 연결해요',
     description: '아직 자녀가 가입하지 않았어요. 자녀를 초대해\n할 일 관리를 시작해 보세요!',
     shareTitle: '우가차차 가족 초대',
     shareText: (code: string) => `우가차차에서 함께 미션을 시작해요! 초대 코드: ${code}`,
-    copied: '초대 링크를 복사했어요. 자녀에게 보내 주세요!',
+  },
+  consent: {
+    title: '약관을 확인해 주세요',
+    description: '서비스 이용에 필요한 내용을 확인해 주세요.',
+    items: [
+      {
+        key: 'terms',
+        title: '[필수] 서비스 이용약관',
+        body: '가입, 자녀 연결, 할 일·보상 이용, 이용 제한 및 탈퇴에 관한 약관입니다.',
+        href: 'https://ject.notion.site/oogachaka-terms-of-service',
+      },
+      {
+        key: 'privacy',
+        title: '[필수] 개인정보 수집·이용 동의',
+        body: '목적: 내 프로필, 기기 연결, 할 일과 보상 관리. 항목: 별명, 생년월일, 활동 기록, 직접 촬영 사진. 기간: 프로필 삭제 또는 부모 탈퇴 시까지(사진은 마감 후 30일). 동의를 거부할 수 있지만 이용이 제한될 수 있어요.',
+        href: 'https://ject.notion.site/oogachaka-privacy-policy',
+      },
+    ],
+    policyLink: '개인정보 처리방침 전문 보기',
+    policyHref: 'https://ject.notion.site/oogachaka-privacy-policy',
+    viewFull: '전문 보기',
+    notice:
+      '부모 계정의 기본 정보는 계약 이행에 필요한 범위에서 처리합니다. 선택 기능은 필요한 시점에 안내해요.',
+    submit: '동의하고 계속하기',
+  },
+  defaultProfile: {
+    title: '기본 프로필 선택',
+    optionAriaLabel: (index: number) => `기본 프로필 ${index + 1}`,
+    loadFailed: '기본 프로필을 불러오지 못했어요.',
+  },
+  notification: {
+    parent: {
+      title: '자녀 소식을 받아볼까요?',
+      description: '자녀의 미션 인증이나 요청이 오면 알려드려요.',
+    },
+    child: {
+      title: '할 일 소식을 받아볼까요?',
+      description: '새로운 할 일이나 인증 결과를 알려드려요.',
+    },
+    notice: '알림을 받지 않아도 우가차차의 모든 핵심 기능을 이용할 수 있어요.',
+    later: '나중에 설정하기',
+    submit: '알림 받기',
   },
   waiting: {
     title: '연결을 기다리는 중이에요',
@@ -95,7 +149,8 @@ export const ONBOARDING_MESSAGES = {
     title: '초대 코드 입력',
     label: '가족 초대 링크',
     inputAriaLabel: '6자리 초대 코드',
-    expiryNotice: '이 코드는 5분 후에 만료됩니다.',
+    expiryNotice: '이 코드는 48시간 후에 만료됩니다.',
+    expired: '초대 코드가 만료되었어요.',
     submit: '완료',
     success: '인증을 성공적으로 완료했어요!',
   },
@@ -113,8 +168,17 @@ export const ONBOARDING_MESSAGES = {
   },
 } as const;
 
+export const LOGIN_FAILED_MESSAGE = '로그인하지 못했어요. 다시 시도해 주세요.';
+
+export const DEFAULT_PROFILE_IMAGES = [
+  '/images/profile/default-1.png',
+  '/images/profile/default-2.png',
+  '/images/profile/default-3.png',
+  '/images/profile/default-4.png',
+] as const;
+
 export const AUTH_ERROR_MESSAGES: Record<string, string> = {
-  AUTH_SOCIAL_LOGIN_FAILED: '소셜 로그인에 실패했어요. 다시 시도해 주세요.',
+  AUTH_SOCIAL_LOGIN_FAILED: '로그인하지 못했어요. 다시 시도해 주세요.',
   INVALID_SOCIAL_LOGIN_REQUEST: '로그인 요청이 올바르지 않아요. 다시 시도해 주세요.',
   AUTH_TOKEN_EXPIRED: '로그인이 만료되었어요. 다시 로그인해 주세요.',
   AUTH_TOKEN_INVALID: '로그인 정보가 올바르지 않아요. 다시 로그인해 주세요.',
@@ -143,6 +207,6 @@ export const FAMILY_ERROR_MESSAGES: Record<string, string> = {
   INVALID_INVITE_CODE: '6자리 숫자 코드를 입력해 주세요.',
   INVALID_INVITATION_ID: '유효하지 않은 초대 정보예요.',
   INVITATION_NOT_FOUND: '존재하지 않는 초대 코드예요. 코드를 다시 확인해 주세요.',
-  INVITATION_EXPIRED: '만료된 초대 코드예요. 보호자에게 새 코드를 요청해 주세요.',
+  INVITATION_EXPIRED: '초대 코드가 만료되었어요. 부모님에게 새 코드를 요청해 주세요.',
   INVITATION_ALREADY_USED: '이미 사용된 초대 코드예요.',
 };

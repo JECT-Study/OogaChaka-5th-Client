@@ -24,7 +24,7 @@ export async function socialLogin(provider: SocialProvider, code: string, state:
 
 export async function fetchFamilyConnected() {
   try {
-    await api.get(`/api/v1/families/me`, NO_CREDENTIALS);
+    await api.get('/api/v1/families/me', NO_CREDENTIALS);
     return true;
   } catch {
     return false;

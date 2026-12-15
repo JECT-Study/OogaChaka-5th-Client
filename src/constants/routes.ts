@@ -6,10 +6,10 @@ export const ROUTES = {
     parentSignup: '/onboarding/parent',
     account: '/onboarding/account',
     childProfile: '/onboarding/child',
-    inviteShare: '/onboarding/invite/share',
     invite: '/onboarding/invite',
-    inviteWaiting: '/onboarding/invite/waiting',
     inviteCode: '/onboarding/code',
+    parentNotification: '/onboarding/notification',
+    childNotification: '/onboarding/notification/child',
   },
   parent: {
     home: '/parent',

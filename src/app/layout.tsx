@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Providers } from './providers';
 import { Toaster } from '@/components';
+import AuthSessionListener from '@/components/auth/AuthSessionListener';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ko">
       <body className="min-h-dvh">
         <Providers>
+          <AuthSessionListener />
           <div className="mx-auto flex h-dvh w-full flex-col overflow-hidden shadow-lg">{children}</div>
           <Toaster />
         </Providers>
