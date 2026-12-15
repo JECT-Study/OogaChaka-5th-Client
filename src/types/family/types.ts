@@ -1,61 +1,43 @@
-import type { AuthSession } from '@/types/auth/types';
+import type { LoginResult } from '@/service/auth/types';
 
-export type InvitationStatus = 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'CANCELED';
+export type FamilyRole = 'PARENT' | 'CHILD';
 
-export type ChildProfile = {
-  childId: number;
+export type FamilyMember = {
+  userId: number;
   nickname: string;
   profileImageUrl: string | null;
-  createdAt: string;
+  familyRole: FamilyRole;
+  connected: boolean;
 };
 
-export type ChildProfileRequest = {
-  nickname: string;
-};
-
-export type CreateChildInput = {
-  request: ChildProfileRequest;
-  image?: File;
-};
-
-export type UpdateChildInput = {
-  childId: number;
-  request: Partial<ChildProfileRequest>;
-  image?: File;
-};
-
-export type FamilyInvitation = {
-  invitationId: number;
-  childId: number | null;
-  code: string;
-  inviteUrl: string;
-  status: InvitationStatus;
-  expiresAt: string;
-  acceptedAt: string | null;
-  childNickname: string | null;
-};
-
-export type CreateInvitationRequest = {
-  childId: number;
-};
-
-export type AcceptInvitationRequest = {
-  code: string;
-};
-
-export type AcceptInvitationResult = AuthSession & {
+export type Family = {
   familyId: number;
+  inviteCode: string | null;
+  inviteCodeExpiresAt: string | null;
+  members: FamilyMember[];
 };
+
+export type InviteCode = {
+  inviteCode: string;
+  inviteCodeExpiresAt: string;
+};
+
+export type CreateFamilyInput = {
+  childNickname: string;
+  image?: File;
+};
+
+export type JoinFamilyRequest = {
+  inviteCode: string;
+};
+
+export type JoinFamilyResult = LoginResult;
 
 export type FamilyApiErrorCode =
-  | 'INVALID_INVITE_CODE'
-  | 'INVALID_INVITATION_ID'
-  | 'INVALID_CHILD_ID'
-  | 'INVALID_NICKNAME'
-  | 'CHILD_NOT_FOUND'
-  | 'INVITATION_NOT_FOUND'
-  | 'INVITATION_EXPIRED'
-  | 'INVITATION_ALREADY_USED'
+  | 'INVALID_REQUEST'
+  | 'FORBIDDEN'
+  | 'FAMILY_NOT_FOUND'
+  | 'FAMILY_INVITE_CODE_NOT_FOUND'
   | 'UNAUTHORIZED';
 
 export const INVITE_CODE_LENGTH = 6;

@@ -4,16 +4,16 @@ import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { Header, LinkIcon, snackbar } from '@/components';
 import { BottomActionBar, CodeInput, OnboardingHeading } from '@/components/onboarding';
-import { FAMILY_ERROR_MESSAGES, ONBOARDING_MESSAGES, ROUTES } from '@/constants';
-import { useAcceptInvitation } from '@/service/family';
+import { ONBOARDING_MESSAGES, ROUTES } from '@/constants';
+import { useJoinFamily } from '@/service/family';
 import { INVITE_CODE_LENGTH } from '@/types/family/types';
 
 const { inviteCode } = ONBOARDING_MESSAGES;
 
 function readCodeFromUrl() {
   if (typeof window === 'undefined') return '';
-  const code = new URLSearchParams(window.location.search).get('code') ?? '';
-  return /^\d+$/.test(code) ? code.slice(0, INVITE_CODE_LENGTH) : '';
+  const code = (new URLSearchParams(window.location.search).get('code') ?? '').trim().toUpperCase();
+  return /^[0-9A-Z]+$/.test(code) ? code.slice(0, INVITE_CODE_LENGTH) : '';
 }
 
 export default function InviteCodePage() {
@@ -22,13 +22,13 @@ export default function InviteCodePage() {
   const [code, setCode] = useState(readCodeFromUrl);
   const [expired, setExpired] = useState(false);
 
-  const acceptInvitation = useAcceptInvitation({
-    onSuccess: () => {
+  const acceptInvitation = useJoinFamily({
+    onSuccess: (result) => {
       snackbar(inviteCode.success, { message: true, position: 'bottom-center' });
-      router.replace(ROUTES.onboarding.childNotification);
+      router.replace(result.isNewUser ? ROUTES.onboarding.childGuide : ROUTES.child.home);
     },
-    onError: (message) => {
-      setExpired(message === FAMILY_ERROR_MESSAGES.INVITATION_EXPIRED);
+    onError: (message, errorCode) => {
+      setExpired(errorCode === 'FAMILY_INVITE_CODE_NOT_FOUND');
       snackbar(message, { message: false, position: 'bottom-center' });
     },
   });
@@ -73,7 +73,7 @@ export default function InviteCodePage() {
         </div>
       </div>
 
-      <BottomActionBar disabled={!canSubmit} onClick={() => acceptInvitation.mutate({ code })}>
+      <BottomActionBar disabled={!canSubmit} onClick={() => acceptInvitation.mutate({ inviteCode: code })}>
         {inviteCode.submit}
       </BottomActionBar>
     </div>

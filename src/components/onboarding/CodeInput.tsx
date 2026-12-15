@@ -28,7 +28,7 @@ export default function CodeInput({
   const cursorIndex = Math.min(value.length, length - 1);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    onChange(event.target.value.replace(/\D/g, '').slice(0, length));
+    onChange(event.target.value.replace(/[^0-9a-zA-Z]/g, '').toUpperCase().slice(0, length));
   }
 
   return (
@@ -60,8 +60,10 @@ export default function CodeInput({
         ref={inputRef}
         id={inputId}
         type="text"
-        inputMode="numeric"
-        pattern="[0-9]*"
+        inputMode="text"
+        autoCapitalize="characters"
+        autoCorrect="off"
+        spellCheck={false}
         autoComplete="one-time-code"
         maxLength={length}
         value={value}

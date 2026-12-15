@@ -1,5 +1,6 @@
 import { api } from '../api';
 import { tokenStore } from './tokenStore';
+import type { Family } from '@/types/family/types';
 import type { ApiEnvelope, AuthorizeResult, LoginResult, SocialProvider } from './types';
 
 const PREFIX = '/api/v1/auth';
@@ -22,12 +23,12 @@ export async function socialLogin(provider: SocialProvider, code: string, state:
   return data.data;
 }
 
-export async function fetchFamilyConnected() {
+export async function fetchMyFamily() {
   try {
-    await api.get('/api/v1/families/me', NO_CREDENTIALS);
-    return true;
+    const { data } = await api.get<ApiEnvelope<Family>>('/api/v1/families/me', NO_CREDENTIALS);
+    return data.data;
   } catch {
-    return false;
+    return null;
   }
 }
 

@@ -1,20 +1,16 @@
 import { create } from 'zustand';
-import type { ChildProfile, FamilyInvitation } from '@/types/family/types';
+import type { InviteCode } from '@/types/family/types';
 
 type OnboardingState = {
-  child: ChildProfile | null;
-  invitation: FamilyInvitation | null;
+  invite: InviteCode | null;
   justConnected: boolean;
-  setChild: (child: ChildProfile | null) => void;
-  setInvitation: (invitation: FamilyInvitation | null) => void;
+  setInvite: (invite: InviteCode | null) => void;
   setJustConnected: (value: boolean) => void;
 };
 
 export const useOnboardingStore = create<OnboardingState>()((set) => ({
-  child: null,
-  invitation: null,
+  invite: null,
   justConnected: false,
-  setChild: (child) => set({ child }),
-  setInvitation: (invitation) => set({ invitation }),
+  setInvite: (invite) => set({ invite }),
   setJustConnected: (justConnected) => set({ justConnected }),
 }));

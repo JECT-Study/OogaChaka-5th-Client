@@ -13,7 +13,7 @@ import {
 } from '@/components/onboarding';
 import { ONBOARDING_MESSAGES, ROUTES } from '@/constants';
 import { useRequireRole } from '@/hook/useRequireRole';
-import { useCreateChild, useCreateInvitation } from '@/service/family';
+import { useCreateFamily } from '@/service/family';
 
 const { childProfile } = ONBOARDING_MESSAGES;
 
@@ -23,16 +23,13 @@ export default function ChildProfilePage() {
   const [image, setImage] = useState<File>();
   const [nickname, setNickname] = useState('');
 
-  const createInvitation = useCreateInvitation({
+  const createFamily = useCreateFamily({
     onSuccess: () => router.push(ROUTES.onboarding.invite),
-  });
-  const createChild = useCreateChild({
-    onSuccess: (child) => createInvitation.mutate({ childId: child.childId }),
   });
 
   if (!allowed) return null;
 
-  const pending = createChild.isPending || createInvitation.isPending;
+  const pending = createFamily.isPending;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -75,7 +72,7 @@ export default function ChildProfilePage() {
         secondaryAction={{
           label: childProfile.connect,
           disabled: !isValidNickname(nickname) || pending,
-          onClick: () => createChild.mutate({ request: { nickname }, image }),
+          onClick: () => createFamily.mutate({ childNickname: nickname, image }),
         }}
       >
         {childProfile.cancel}

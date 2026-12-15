@@ -5,4 +5,5 @@ export type ProblemDetail = {
   detail?: string;
   instance?: string;
   code?: string;
+  message?: string;
 };

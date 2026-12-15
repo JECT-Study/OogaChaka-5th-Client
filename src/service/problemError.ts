@@ -12,7 +12,7 @@ export function parseProblemError(
     const problem = error.response?.data;
     const status = problem?.status ?? error.response?.status;
     const code = problem?.code;
-    const message = (code && messages[code]) || problem?.detail || FALLBACK_MESSAGE;
+    const message = (code && messages[code]) || problem?.detail || problem?.message || FALLBACK_MESSAGE;
     return { status, code, message };
   }
   return { message: NETWORK_MESSAGE };

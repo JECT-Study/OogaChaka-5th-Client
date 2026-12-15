@@ -83,7 +83,9 @@ export const ONBOARDING_MESSAGES = {
   },
   invite: {
     codeLabel: '가족 초대 코드',
-    expiryNotice: '이 코드는 48시간 후에 만료됩니다.',
+    expiryNotice: (remain: string) => `이 코드는 ${remain} 후에 만료됩니다.`,
+    expiredNotice: '코드가 만료되었어요. 새 코드를 받아 주세요.',
+    refresh: '새 코드 받기',
     copied: '초대 코드가 복사되었어요! 자녀에게 코드를 공유해주세요.',
     copyFailed: '초대 코드를 복사하지 못했어요.',
     done: '완료',
@@ -171,10 +173,10 @@ export const ONBOARDING_MESSAGES = {
 export const LOGIN_FAILED_MESSAGE = '로그인하지 못했어요. 다시 시도해 주세요.';
 
 export const DEFAULT_PROFILE_IMAGES = [
-  '/images/profile/default-1.png',
-  '/images/profile/default-2.png',
-  '/images/profile/default-3.png',
-  '/images/profile/default-4.png',
+  '/images/character/character-01-still.png',
+  '/images/character/character-02-still.png',
+  '/images/character/character-03-still.png',
+  '/images/character/character-04-still.png',
 ] as const;
 
 export const AUTH_ERROR_MESSAGES: Record<string, string> = {
@@ -202,11 +204,10 @@ export const FAMILY_ERROR_MESSAGES: Record<string, string> = {
   ...AUTH_ERROR_MESSAGES,
   ...IMAGE_ERROR_MESSAGES,
   INVALID_NICKNAME: '닉네임은 2~8자, 영어/한글/숫자만 가능합니다.',
-  INVALID_CHILD_ID: '자녀 프로필 정보가 올바르지 않아요.',
-  CHILD_NOT_FOUND: '자녀 프로필을 찾을 수 없어요. 다시 만들어 주세요.',
-  INVALID_INVITE_CODE: '6자리 숫자 코드를 입력해 주세요.',
-  INVALID_INVITATION_ID: '유효하지 않은 초대 정보예요.',
-  INVITATION_NOT_FOUND: '존재하지 않는 초대 코드예요. 코드를 다시 확인해 주세요.',
-  INVITATION_EXPIRED: '초대 코드가 만료되었어요. 부모님에게 새 코드를 요청해 주세요.',
-  INVITATION_ALREADY_USED: '이미 사용된 초대 코드예요.',
+  INVALID_REQUEST: '입력값을 다시 확인해 주세요.',
+  INVALID_INVITE_CODE: '6자리 초대 코드를 입력해 주세요.',
+  FAMILY_INVITE_CODE_NOT_FOUND: '없거나 만료된 코드예요. 보호자에게 새 코드를 받아 주세요.',
+  FAMILY_NOT_FOUND: '연결된 가족이 없어요.',
+  FORBIDDEN: '보호자만 초대 코드를 만들 수 있어요.',
+  ALREADY_IN_FAMILY: '이미 가족에 연결된 계정이에요.',
 };
