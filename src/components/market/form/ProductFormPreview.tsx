@@ -1,7 +1,6 @@
 'use client';
 
 import Button from '@/components/common/button/Button';
-import LeaveConfirmDialog from '../dialog/LeaveConfirmDialog';
 import MarketGuardianMessage from '../MarketGuardianMessage';
 import MarketHeader from '../MarketHeader';
 import MarketProductInfo from '../MarketProductInfo';
@@ -15,12 +14,9 @@ interface IProductFormPreviewProps {
   imageUrl: string | null;
   isSubmitting: boolean;
   submitError?: string | null;
-  leaveDialogOpen: boolean;
   onBack: () => void;
   onEdit: () => void;
-  onOpenLeaveDialog: () => void;
-  onCloseLeaveDialog: () => void;
-  onLeave: () => void;
+  onRequestLeave: () => void;
   onSubmit: () => void;
 }
 
@@ -31,12 +27,9 @@ export default function ProductFormPreview({
   imageUrl,
   isSubmitting,
   submitError,
-  leaveDialogOpen,
   onBack,
   onEdit,
-  onOpenLeaveDialog,
-  onCloseLeaveDialog,
-  onLeave,
+  onRequestLeave,
   onSubmit,
 }: IProductFormPreviewProps) {
   return (
@@ -45,7 +38,7 @@ export default function ProductFormPreview({
         title={name}
         onBack={onBack}
         deleteDisabled={isSubmitting}
-        onDelete={onOpenLeaveDialog}
+        onDelete={onRequestLeave}
         onEdit={onEdit}
       />
 
@@ -78,13 +71,6 @@ export default function ProductFormPreview({
           {isSubmitting ? '저장 중...' : '저장하기'}
         </Button>
       </div>
-
-      <LeaveConfirmDialog
-        open={leaveDialogOpen}
-        mode="create"
-        onClose={onCloseLeaveDialog}
-        onLeave={onLeave}
-      />
     </div>
   );
 }

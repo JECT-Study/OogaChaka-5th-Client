@@ -9,12 +9,12 @@ import {
   marketProductFormSchema,
   type MarketProductFormSchemaValues,
 } from '@/schemas/marketProductSchema';
+import { useOverlayStore } from '@/store/useOverlayStore';
 import type {
   ImageUploadState,
   MarketProductFormInitialValues,
   MarketProductFormValues,
 } from '@/types/market/types';
-import LeaveConfirmDialog from '../dialog/LeaveConfirmDialog';
 import ProductFormFields from './ProductFormFields';
 import ProductFormPreview from './ProductFormPreview';
 import ProductImageField from './ProductImageField';
@@ -62,7 +62,7 @@ export default function MarketProductForm({
     initialValues?.imageUrl ? 'ready' : 'empty',
   );
   const [isConfirmPreview, setIsConfirmPreview] = useState(false);
-  const [leaveDialogOpen, setLeaveDialogOpen] = useState(false);
+  const { openOverlay } = useOverlayStore();
 
   const submitting = isSubmitting || formIsSubmitting;
 
@@ -86,6 +86,14 @@ export default function MarketProductForm({
       ? submitting || imageState === 'loading' || !isValid || !isDirty
       : submitting || imageState === 'loading';
 
+  function openLeaveConfirm() {
+    openOverlay({
+      type: 'leave-dialog',
+      mode,
+      onLeave: onBack,
+    });
+  }
+
   function handleBackClick() {
     if (submitting) return;
     if (isConfirmPreview) {
@@ -93,7 +101,7 @@ export default function MarketProductForm({
       return;
     }
     if (isDirty) {
-      setLeaveDialogOpen(true);
+      openLeaveConfirm();
       return;
     }
     onBack();
@@ -127,12 +135,9 @@ export default function MarketProductForm({
         imageUrl={imageUrl || null}
         isSubmitting={submitting}
         submitError={submitError}
-        leaveDialogOpen={leaveDialogOpen}
         onBack={handleBackClick}
         onEdit={() => setIsConfirmPreview(false)}
-        onOpenLeaveDialog={() => setLeaveDialogOpen(true)}
-        onCloseLeaveDialog={() => setLeaveDialogOpen(false)}
-        onLeave={onBack}
+        onRequestLeave={openLeaveConfirm}
         onSubmit={() => void executeSubmit()}
       />
     );
@@ -224,13 +229,6 @@ export default function MarketProductForm({
           </Button>
         </div>
       </form>
-
-      <LeaveConfirmDialog
-        open={leaveDialogOpen}
-        mode={mode}
-        onClose={() => setLeaveDialogOpen(false)}
-        onLeave={onBack}
-      />
     </div>
   );
 }

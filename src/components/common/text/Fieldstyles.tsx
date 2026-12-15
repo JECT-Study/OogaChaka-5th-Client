@@ -9,7 +9,7 @@ export function setRef<T>(ref: Ref<T> | undefined, node: T | null) {
   else if (ref) (ref as { current: T | null }).current = node;
 }
 
-export const FIELD_BOX = 'rounded-md border-[1.5px] shadow-ds-xsmall transition-colors';
+export const FIELD_BOX = 'rounded-md border shadow-ds-xsmall transition-colors';
 export const FIELD_BOX_ENABLED = 'bg-transparent';
 export const FIELD_BOX_DISABLED = 'bg-interaction-disabled border-transparent';
 

@@ -31,7 +31,7 @@ export default function Toaster({ toastOptions, icons, ...props }: ToasterProps)
         ...toastOptions,
         classNames: {
           toast:
-            "!rounded-md data-[mounted=true]:!opacity-[0.84] !bg-cool-neutral-90 !text-static-white !border-transparent font-features-['ss10']",
+            "!rounded-md data-[mounted=true]:!opacity-[0.84] !bg-cool-neutral-90 !text-static-white !border-transparent [font-feature-settings:'ss10']",
           info: '[&>[data-icon]]:!text-primary-normal',
           ...toastOptions?.classNames,
         },
