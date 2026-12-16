@@ -1,5 +1,5 @@
-import axios, { AxiosHeaders, type AxiosRequestConfig } from 'axios';
-import { useAuthStore } from '@/store/useAuthStore';
+import axios, { type AxiosRequestConfig } from 'axios';
+import { installAuthInterceptors } from './auth/authInterceptors';
 
 export type ApiResponse<T> = { data: T; status: number };
 export type ApiEnvelope<T> = { code: string; message: string; data: T };
@@ -10,18 +10,6 @@ export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   ''
 ).replace(/\/+$/, '');
-
-function getAccessToken(): string | null {
-  const storeToken = useAuthStore.getState().accessToken;
-  if (storeToken) return storeToken;
-
-  if (typeof window !== 'undefined') {
-    const stored = window.localStorage.getItem('accessToken');
-    if (stored) return stored;
-  }
-
-  return process.env.NEXT_PUBLIC_DEV_ACCESS_TOKEN || null;
-}
 
 export function resolveApiAssetUrl(url: string | null | undefined): string {
   if (!url) return '';
@@ -57,17 +45,7 @@ export const api = axios.create({
   },
 });
 
-api.interceptors.request.use((config) => {
-  const token = getAccessToken();
-  if (token) {
-    const headers = AxiosHeaders.from(config.headers);
-    if (!headers.has('Authorization')) {
-      headers.set('Authorization', `Bearer ${token}`);
-    }
-    config.headers = headers;
-  }
-  return config;
-});
+installAuthInterceptors(api);
 
 export async function fetchApi<T>(
   endpoint: string,

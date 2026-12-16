@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import { http, HttpResponse } from 'msw';
-import type { FamilyResponse } from '@/types/family/types';
+import type { Family } from '@/types/family/types';
 import type {
   MissionCreateRequest,
   MissionDecisionRequest,
@@ -22,7 +22,7 @@ const CHILD_USER = {
   familyRole: 'CHILD' as const,
 };
 
-const MOCK_FAMILY: FamilyResponse = {
+const MOCK_FAMILY: Family = {
   familyId: 5,
   inviteCode: 'K7MP2Q',
   inviteCodeExpiresAt: dayjs().add(5, 'minute').toISOString(),

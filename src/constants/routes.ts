@@ -1,6 +1,17 @@
 export type Role = 'parent' | 'child';
 
 export const ROUTES = {
+  onboarding: {
+    start: '/onboarding',
+    parentSignup: '/onboarding/parent',
+    account: '/onboarding/account',
+    childProfile: '/onboarding/child',
+    invite: '/onboarding/invite',
+    inviteCode: '/onboarding/code',
+    parentNotification: '/onboarding/notification',
+    childNotification: '/onboarding/notification/child',
+    childGuide: '/onboarding/guide',
+  },
   parent: {
     home: '/parent',
     verify: '/parent/verify',
@@ -69,10 +80,22 @@ export const ROUTES = {
   child: {
     home: '/child',
     mission: '/child/mission',
+    missionDetail: (missionId: number) => `/child/mission/detail?missionId=${missionId}`,
+    missionRequest: '/child/mission/request',
+    missionVerify: (missionId: number, edit = false) =>
+      `/child/mission/verify?missionId=${missionId}${edit ? '&mode=edit' : ''}`,
+    missionResult: (missionId: number) => `/child/mission/result?missionId=${missionId}`,
+    missionRetry: (missionId: number) => `/child/mission/retry?missionId=${missionId}`,
+    missionChatList: (tab?: 'IN_PROGRESS' | 'REQUEST' | 'ENDED') =>
+      tab ? `/child/mission/chat?tab=${tab}` : '/child/mission/chat',
+    missionChat: (chatRoomId: number) => `/child/mission/chat/room?chatRoomId=${chatRoomId}`,
     character: '/child/character',
+    gacha: '/child/character/gacha',
     market: '/child/market',
     marketDetail: (itemId: number) => `/child/market/detail?itemId=${itemId}`,
     marketPurchases: '/child/market/purchases',
     settings: '/child/settings',
+    settingsAccount: '/child/settings/account',
+    settingsFamily: '/child/settings/family',
   },
 } as const;
