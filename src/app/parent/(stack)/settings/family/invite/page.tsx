@@ -56,7 +56,8 @@ export default function ParentFamilyInvitePage() {
   }
 
   function handleSaveCode() {
-    if (inviteCode && typeof navigator !== 'undefined' && navigator.clipboard) {
+    if (!inviteCode) return;
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(inviteCode).catch(() => {});
     }
     snackbar(copy.savedToast, {
@@ -102,6 +103,7 @@ export default function ParentFamilyInvitePage() {
           appearance="filled"
           width="100%"
           style={SETTINGS_SECONDARY_BUTTON_STYLE}
+          disabled={!inviteCode || refreshInviteCode.isPending}
           onClick={handleSaveCode}
         >
           {copy.saveLabel}
