@@ -12,6 +12,8 @@ import {
   SOCIAL_PROVIDERS,
   SOCIAL_PROVIDER_ORDER,
 } from '@/constants';
+import { logout } from '@/service/auth/authApi';
+import { useSessionStore } from '@/store/sessionStore';
 import { useOverlayStore } from '@/store/useOverlayStore';
 
 export default function ParentAccountSettingsPage() {
@@ -28,11 +30,15 @@ export default function ParentAccountSettingsPage() {
       primaryLabel: copy.logoutModal.confirmLabel,
       primaryAppearance: 'outlined',
       onPrimary: () => {
-        snackbar(copy.logoutModal.successToast, {
-          message: true,
-          position: 'bottom-center',
+        // 서버 refresh token 폐기 후 로컬 토큰·세션을 비우고 온보딩 첫 화면으로 보낸다.
+        void logout().finally(() => {
+          useSessionStore.getState().clearSession();
+          snackbar(copy.logoutModal.successToast, {
+            message: true,
+            position: 'bottom-center',
+          });
+          router.replace(ROUTES.onboarding.start);
         });
-        router.replace('/');
       },
     });
   }
