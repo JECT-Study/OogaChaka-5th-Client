@@ -4,16 +4,20 @@ import dayjs from 'dayjs';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useRef, useState, type FormEvent } from 'react';
-import { ChevronLeft, ChevronRight, cx, IconButton, snackbar } from '@/components';
+import { ChevronLeft, ChevronRight, cx, Empty, IconButton, snackbar } from '@/components';
 import ThumbnailDefault from '@/components/Icon/ThumbnailDefault';
+import { MISSION_CHAT_ROOM_MESSAGES, MOCK_CHILD_GROWTH, ROUTES } from '@/constants';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import {
-  MISSION_CHAT_ROOM_MESSAGES,
-  MOCK_CHILD_GROWTH,
-  MOCK_MISSION_CHAT_ROOMS,
-  MOCK_MISSION_REQUESTS,
-  MOCK_PARENT_HOME_MISSIONS,
-  ROUTES,
-} from '@/constants';
+  formatKoreanDateSeparator,
+  formatKoreanTime,
+  formatShortDate,
+  parseMissionError,
+  useDecideCompletion,
+  useDecideRegistration,
+  useGetMissionDetail,
+  useGetMissionHistories,
+} from '@/service/mission';
 import { useOverlayStore } from '@/store/useOverlayStore';
 
 interface SentMessage {
@@ -22,95 +26,196 @@ interface SentMessage {
   timestamp: string;
 }
 
-function formatKoreanTime(date: dayjs.Dayjs) {
-  const hour = date.hour();
-  const period = hour < 12 ? '오전' : '오후';
-  const displayHour = hour % 12 || 12;
-  return `${period} ${displayHour}:${String(date.minute()).padStart(2, '0')}`;
-}
-
 function ParentMissionChatContent() {
   const searchParams = useSearchParams();
 
-  const chatRoomIdParam = Number(searchParams.get('chatRoomId'));
   const missionIdParam = Number(searchParams.get('missionId'));
+  const chatRoomIdParam = Number(searchParams.get('chatRoomId'));
   const modeParam = searchParams.get('mode');
 
-  const room =
-    MOCK_MISSION_CHAT_ROOMS.find((item) => item.chatRoomId === chatRoomIdParam) ??
-    MOCK_MISSION_CHAT_ROOMS.find((item) => item.missionId === missionIdParam) ??
-    MOCK_MISSION_CHAT_ROOMS[0];
-
   const missionId =
-    Number.isInteger(missionIdParam) && missionIdParam > 0 ? missionIdParam : room.missionId;
+    Number.isInteger(missionIdParam) && missionIdParam > 0
+      ? missionIdParam
+      : Number.isInteger(chatRoomIdParam) && chatRoomIdParam > 0
+        ? chatRoomIdParam
+        : null;
 
-  const mode: 'verify' | 'proposal' =
-    modeParam === 'proposal' || (!modeParam && room.category === 'REQUEST') ? 'proposal' : 'verify';
+  const initialMode: 'verify' | 'proposal' = modeParam === 'proposal' ? 'proposal' : 'verify';
 
   return (
     <ParentMissionChatRoom
-      key={`${room.chatRoomId}-${missionId}-${mode}`}
-      room={room}
+      key={`${missionId ?? 'none'}-${initialMode}`}
       missionId={missionId}
-      mode={mode}
+      initialMode={initialMode}
     />
   );
 }
 
 interface IParentMissionChatRoomProps {
-  room: (typeof MOCK_MISSION_CHAT_ROOMS)[number];
-  missionId: number;
-  mode: 'verify' | 'proposal';
+  missionId: number | null;
+  initialMode: 'verify' | 'proposal';
 }
 
-function ParentMissionChatRoom({ room, missionId, mode }: IParentMissionChatRoomProps) {
+function ParentMissionChatRoom({ missionId, initialMode }: IParentMissionChatRoomProps) {
   const router = useRouter();
   const { openOverlay } = useOverlayStore();
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
 
-  const homeMission = MOCK_PARENT_HOME_MISSIONS.find((item) => item.missionId === missionId);
-  const requestMission = MOCK_MISSION_REQUESTS.find((item) => item.requestId === missionId);
+  const {
+    data: detail,
+    isPending: isDetailPending,
+    isError: isDetailError,
+    error: detailError,
+    refetch: refetchDetail,
+  } = useGetMissionDetail(missionId);
+  const { data: histories } = useGetMissionHistories(missionId);
+  const resolvedPhotoUrl = useProtectedImageUrl(detail?.completionImageUrl);
 
   const copy = MISSION_CHAT_ROOM_MESSAGES;
-  const isInitiallyApproved = room.status === 'APPROVED';
-
-  const [approved, setApproved] = useState(isInitiallyApproved);
   const [draft, setDraft] = useState('');
-  const [sentMessages, setSentMessages] = useState<SentMessage[]>([
-    {
-      id: 'initial-reply',
-      text: '위치로 의도를 고릅니다.',
-      timestamp: '오후 3:10',
-    },
-  ]);
+  const [sentMessages, setSentMessages] = useState<SentMessage[]>([]);
 
-  const contextTitle =
+  const mode: 'verify' | 'proposal' =
+    detail && (detail.status === 'PROPOSED' || detail.status === 'PROPOSAL_REJECTED')
+      ? 'proposal'
+      : initialMode;
+
+  const decideRegistration = useDecideRegistration({
+    onSuccess: () => {
+      snackbar(copy.proposalApproveSuccess, {
+        message: true,
+        position: 'bottom-center',
+      });
+      requestAnimationFrame(() => {
+        scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      });
+    },
+  });
+
+  const decideCompletion = useDecideCompletion({
+    onSuccess: () => {
+      snackbar(copy.approveSuccess, {
+        message: true,
+        position: 'bottom-center',
+      });
+      requestAnimationFrame(() => {
+        scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      });
+    },
+  });
+
+  const isDeciding = decideRegistration.isPending || decideCompletion.isPending;
+
+  if (missionId === null) {
+    return (
+      <div className="bg-common-0 flex min-h-0 flex-1 flex-col">
+        <header className="bg-common-0 pt-safe -mx-5 flex min-h-11 shrink-0 items-center px-5">
+          <IconButton
+            icon={ChevronLeft}
+            label="뒤로가기"
+            iconSize={16}
+            className="-ml-3"
+            onClick={() => router.back()}
+          />
+          <h1 className="text-heading-1 text-label-normal px-2 py-2 [font-feature-settings:'ss10']">
+            {copy.pageTitle}
+          </h1>
+        </header>
+        <div className="flex flex-1 items-center justify-center">
+          <Empty
+            title="유효하지 않은 미션 채팅이에요."
+            description="목록에서 미션을 다시 선택해 주세요."
+            actionLabel="목록으로 돌아가기"
+            onAction={() => router.replace(ROUTES.parent.verify)}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (isDetailPending) {
+    return (
+      <div className="bg-common-0 text-label-alternative flex min-h-0 flex-1 items-center justify-center text-sm">
+        미션 채팅을 불러오는 중이에요.
+      </div>
+    );
+  }
+
+  if (isDetailError || !detail) {
+    return (
+      <div className="bg-common-0 flex min-h-0 flex-1 flex-col">
+        <header className="bg-common-0 pt-safe -mx-5 flex min-h-11 shrink-0 items-center px-5">
+          <IconButton
+            icon={ChevronLeft}
+            label="뒤로가기"
+            iconSize={16}
+            className="-ml-3"
+            onClick={() => router.back()}
+          />
+          <h1 className="text-heading-1 text-label-normal px-2 py-2 [font-feature-settings:'ss10']">
+            {copy.pageTitle}
+          </h1>
+        </header>
+        <div role="alert" className="flex flex-1 items-center justify-center">
+          <Empty
+            title="미션 채팅을 불러오지 못했어요."
+            description={parseMissionError(detailError).message}
+            actionLabel="다시 시도"
+            onAction={() => void refetchDetail()}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const approved =
     mode === 'proposal'
-      ? (requestMission?.title ?? '강아지 산책 미션')
-      : (homeMission?.title ?? '내일 준비물 챙기기');
+      ? detail.status !== 'PROPOSED' && detail.status !== 'PROPOSAL_REJECTED'
+      : detail.status === 'COMPLETED';
+  const canApprove =
+    mode === 'proposal' ? detail.status === 'PROPOSED' : detail.status === 'VERIFICATION_REQUESTED';
+
+  const childName = detail.assignedChild.nickname || MOCK_CHILD_GROWTH.childName;
+  const dueDateLabel = `${formatShortDate(detail.endDate)}까지`;
+  const contextTitle = detail.title;
   const contextDescription =
-    mode === 'proposal'
-      ? (requestMission?.description ?? '설명 텍스트가 들어가는 자리로 미션 내용이 적혀있습니다.')
-      : (homeMission?.description ?? '준비물을 챙기고 사진으로 인증해요');
+    detail.content || `${detail.rewardPoint.toLocaleString()}P · ${dueDateLabel}`;
+
+  const latestChildHistory = [...(histories ?? [])]
+    .reverse()
+    .find((entry) => entry.actor.familyRole === 'CHILD' && entry.message);
+  const childBubbleMessage =
+    detail.completionMessage ?? latestChildHistory?.message ?? detail.content;
+  const childBubbleTimestamp = detail.completionRequestedAt
+    ? formatKoreanTime(detail.completionRequestedAt)
+    : latestChildHistory
+      ? formatKoreanTime(latestChildHistory.createdAt)
+      : '';
+  const dateSeparator = formatKoreanDateSeparator(
+    detail.completionRequestedAt ?? histories?.[0]?.createdAt ?? detail.startDate,
+  );
+  const parentHistories = (histories ?? []).filter(
+    (entry) => entry.actor.familyRole === 'PARENT' && entry.message,
+  );
 
   function handleContextCardClick() {
     if (mode === 'proposal') {
-      router.push(ROUTES.parent.missionProposalDetail(missionId));
+      router.push(ROUTES.parent.missionProposalDetail(detail!.missionId));
       return;
     }
-    router.push(ROUTES.parent.missionDetail(missionId));
+    router.push(ROUTES.parent.missionDetail(detail!.missionId));
   }
 
   function handleFeedbackClick() {
     if (mode === 'proposal') {
-      router.push(ROUTES.parent.missionProposalFeedback(missionId));
+      router.push(ROUTES.parent.missionProposalFeedback(detail!.missionId));
       return;
     }
-    router.push(ROUTES.parent.verifyRetry(missionId));
+    router.push(ROUTES.parent.verifyRetry(detail!.missionId));
   }
 
   function handleApproveClick() {
-    if (approved) return;
+    if (!canApprove || isDeciding) return;
 
     const modalCopy = mode === 'proposal' ? copy.proposalApproveModal : copy.approveModal;
 
@@ -122,15 +227,11 @@ function ParentMissionChatRoom({ room, missionId, mode }: IParentMissionChatRoom
       primaryLabel: modalCopy.confirmLabel,
       primaryAppearance: 'filled',
       onPrimary: () => {
-        // TODO: 미션 인증/제안 승인 API 연동 시 mutation 호출로 교체
-        setApproved(true);
-        snackbar(mode === 'proposal' ? copy.proposalApproveSuccess : copy.approveSuccess, {
-          message: true,
-          position: 'bottom-center',
-        });
-        requestAnimationFrame(() => {
-          scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-        });
+        if (mode === 'proposal') {
+          decideRegistration.mutate({ missionId: detail!.missionId, approved: true });
+        } else {
+          decideCompletion.mutate({ missionId: detail!.missionId, approved: true });
+        }
       },
     });
   }
@@ -173,7 +274,7 @@ function ParentMissionChatRoom({ room, missionId, mode }: IParentMissionChatRoom
 
         <div className="flex items-center justify-center gap-3">
           <span className="text-label-1-reading text-label-alternative [font-feature-settings:'ss10']">
-            {copy.dueDateLabel}
+            {dueDateLabel}
           </span>
           <span
             className={cx(
@@ -210,67 +311,80 @@ function ParentMissionChatRoom({ room, missionId, mode }: IParentMissionChatRoom
           </span>
         </button>
 
-        <div className="flex w-full shrink-0 items-center justify-center gap-2 py-1">
-          <span aria-hidden className="bg-line-normal-normal h-px flex-1" />
-          <span className="text-label-1-reading text-label-assistive [font-feature-settings:'ss10'] whitespace-nowrap">
-            {copy.dateSeparator}
-          </span>
-          <span aria-hidden className="bg-line-normal-normal h-px flex-1" />
-        </div>
+        {dateSeparator && (
+          <div className="flex w-full shrink-0 items-center justify-center gap-2 py-1">
+            <span aria-hidden className="bg-line-normal-normal h-px flex-1" />
+            <span className="text-label-1-reading text-label-assistive [font-feature-settings:'ss10'] whitespace-nowrap">
+              {dateSeparator}
+            </span>
+            <span aria-hidden className="bg-line-normal-normal h-px flex-1" />
+          </div>
+        )}
 
         <div className="flex w-full flex-col gap-5">
           <div className="flex items-center gap-2">
             <div className="bg-fill-normal flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md">
               <Image
                 src="/figma/chat-child-avatar.png"
-                alt={MOCK_CHILD_GROWTH.childName}
+                alt={childName}
                 width={40}
                 height={40}
                 className="size-10 object-cover"
               />
             </div>
             <span className="text-body-2-normal text-label-normal [font-feature-settings:'ss10']">
-              {MOCK_CHILD_GROWTH.childName}
+              {childName}
             </span>
           </div>
 
           <div className="flex w-full flex-col gap-3">
-            <div className="flex flex-col items-start gap-2">
-              <div className="bg-background-elevated-normal max-w-[80%] rounded-tr-[16px] rounded-br-[16px] rounded-bl-[16px] px-4 py-2.5">
-                <p className="text-body-1-reading text-label-normal [font-feature-settings:'ss10']">
-                  위치로 의도를 고릅니다.
-                </p>
+            {childBubbleMessage && (
+              <div className="flex flex-col items-start gap-2">
+                <div className="bg-background-elevated-normal max-w-[80%] rounded-tr-[16px] rounded-br-[16px] rounded-bl-[16px] px-4 py-2.5">
+                  <p className="text-body-1-reading text-label-normal [font-feature-settings:'ss10']">
+                    {childBubbleMessage}
+                  </p>
+                </div>
+                {childBubbleTimestamp && (
+                  <time className="text-body-2-reading text-label-alternative [font-feature-settings:'ss10']">
+                    {childBubbleTimestamp}
+                  </time>
+                )}
               </div>
-              <time className="text-body-2-reading text-label-alternative [font-feature-settings:'ss10']">
-                오후 3:10
-              </time>
-            </div>
+            )}
 
             <div className="flex w-full flex-col items-start gap-3">
               <p className="flex w-full items-center justify-center gap-1 text-center [font-feature-settings:'ss10'] text-[16px] leading-[1.5]">
                 <span className="text-label-neutral font-semibold tracking-[-0.352px]">
-                  {MOCK_CHILD_GROWTH.childName}
+                  {childName}
                 </span>
                 <span className="text-label-alternative font-normal">
                   {mode === 'proposal' ? copy.proposalNoticeSuffix : copy.verifyNoticeSuffix}
                 </span>
               </p>
 
-              {mode === 'verify' && (
+              {mode === 'verify' && detail.completionImageUrl && (
                 <button
                   type="button"
-                  onClick={() => router.push(ROUTES.parent.verifyDetail(missionId))}
+                  onClick={() => router.push(ROUTES.parent.verifyDetail(detail.missionId))}
                   aria-label="미션 인증 상세 보기"
                   className="border-line-normal-normal relative flex size-[228px] shrink-0 cursor-pointer items-end justify-end overflow-hidden rounded-md border p-3 transition-opacity active:opacity-90"
                 >
-                  <Image
-                    src="/figma/chat-mission-photo.png"
-                    alt="미션 인증 사진"
-                    fill
-                    priority
-                    sizes="228px"
-                    className="object-cover"
-                  />
+                  {resolvedPhotoUrl ? (
+                    <Image
+                      src={resolvedPhotoUrl}
+                      alt="미션 인증 사진"
+                      fill
+                      unoptimized
+                      priority
+                      sizes="228px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="bg-fill-alternative absolute inset-0 flex items-center justify-center">
+                      <ThumbnailDefault size={48} background="transparent" aria-hidden />
+                    </div>
+                  )}
                   <span className="border-line-solid-alternative text-static-white relative z-10 inline-flex items-center gap-1.5 rounded-full border bg-white/35 px-3 py-2 [font-feature-settings:'ss10'] text-[12px] leading-[1.333] font-semibold backdrop-blur-[4.3px]">
                     <Image src="/figma/chat-camera-badge.svg" width={12} height={12} alt="" />
                     <span>{copy.captureBadgeLabel}</span>
@@ -290,44 +404,59 @@ function ParentMissionChatRoom({ room, missionId, mode }: IParentMissionChatRoom
             <div className="mt-1 flex flex-col gap-[11px]">
               <button
                 type="button"
+                disabled={!canApprove || isDeciding}
                 onClick={handleFeedbackClick}
-                className="bg-background-normal-normal active:bg-background-normal-alternative text-label-neutral text-body-1-normal flex h-10 w-full cursor-pointer items-center justify-center rounded-sm px-4 py-2 [font-feature-settings:'ss10'] tracking-[-0.352px] transition-colors"
+                className="bg-background-normal-normal active:bg-background-normal-alternative text-label-neutral text-body-1-normal flex h-10 w-full cursor-pointer items-center justify-center rounded-sm px-4 py-2 [font-feature-settings:'ss10'] tracking-[-0.352px] transition-colors disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {copy.feedbackAction}
               </button>
               <button
                 type="button"
-                disabled={approved}
+                disabled={!canApprove || isDeciding}
                 onClick={handleApproveClick}
                 className={cx(
                   "text-body-1-normal flex h-10 w-full items-center justify-center rounded-sm border-[1.5px] px-4 py-2 [font-feature-settings:'ss10'] tracking-[-0.352px] transition-colors",
-                  approved
+                  approved || !canApprove
                     ? 'border-line-solid-alternative text-label-disabled cursor-not-allowed bg-transparent'
                     : 'bg-periwinkle-50 active:bg-periwinkle-100 border-line-normal-normal text-primary-strong cursor-pointer',
                 )}
               >
-                {approved ? copy.approvedAction : copy.approveAction}
+                {isDeciding ? '처리 중...' : approved ? copy.approvedAction : copy.approveAction}
               </button>
             </div>
           </div>
         </div>
 
-        <div className="flex w-full flex-col gap-3">
-          {sentMessages.map((msg) => (
-            <div key={msg.id} className="flex w-full flex-col items-end gap-2">
-              <div className="bg-primary-subtle max-w-[80%] rounded-tl-[16px] rounded-br-[16px] rounded-bl-[16px] px-4 py-2.5">
-                <p className="text-body-1-reading text-label-normal [font-feature-settings:'ss10'] break-words">
-                  {msg.text}
-                </p>
+        {(parentHistories.length > 0 || sentMessages.length > 0) && (
+          <div className="flex w-full flex-col gap-3">
+            {parentHistories.map((entry) => (
+              <div key={entry.historyId} className="flex w-full flex-col items-end gap-2">
+                <div className="bg-primary-subtle max-w-[80%] rounded-tl-[16px] rounded-br-[16px] rounded-bl-[16px] px-4 py-2.5">
+                  <p className="text-body-1-reading text-label-normal [font-feature-settings:'ss10'] break-words">
+                    {entry.message}
+                  </p>
+                </div>
+                <time className="text-body-2-reading text-label-alternative [font-feature-settings:'ss10']">
+                  {formatKoreanTime(entry.createdAt)}
+                </time>
               </div>
-              <time className="text-body-2-reading text-label-alternative [font-feature-settings:'ss10']">
-                {msg.timestamp}
-              </time>
-            </div>
-          ))}
-        </div>
+            ))}
+            {sentMessages.map((msg) => (
+              <div key={msg.id} className="flex w-full flex-col items-end gap-2">
+                <div className="bg-primary-subtle max-w-[80%] rounded-tl-[16px] rounded-br-[16px] rounded-bl-[16px] px-4 py-2.5">
+                  <p className="text-body-1-reading text-label-normal [font-feature-settings:'ss10'] break-words">
+                    {msg.text}
+                  </p>
+                </div>
+                <time className="text-body-2-reading text-label-alternative [font-feature-settings:'ss10']">
+                  {msg.timestamp}
+                </time>
+              </div>
+            ))}
+          </div>
+        )}
 
-        {approved && (
+        {approved && mode === 'verify' && (
           <div className="bg-static-white flex w-[224px] flex-col items-center gap-3 self-end rounded-md p-4">
             <div className="flex w-full flex-col items-center gap-2">
               <span aria-hidden className="py-4 text-[52px] leading-none">
@@ -346,7 +475,7 @@ function ParentMissionChatRoom({ room, missionId, mode }: IParentMissionChatRoom
                 P
               </span>
               <span className="text-caption-1 text-secondary-rest [font-feature-settings:'ss10']">
-                {copy.rewardCard.points} 획득
+                {detail.rewardPoint.toLocaleString()} 획득
               </span>
             </div>
           </div>

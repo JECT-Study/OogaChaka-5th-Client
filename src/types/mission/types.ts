@@ -84,3 +84,105 @@ export interface TodayMissionStats {
   completedCount: number;
   incompleteCount: number;
 }
+
+export type MissionStatus =
+  'PROPOSED' | 'PROPOSAL_REJECTED' | 'TODO' | 'VERIFICATION_REQUESTED' | 'REJECTED' | 'COMPLETED';
+
+export type MissionActionType =
+  | 'CREATED'
+  | 'REGISTRATION_REQUESTED'
+  | 'REGISTRATION_RESUBMITTED'
+  | 'REGISTRATION_APPROVED'
+  | 'REGISTRATION_REJECTED'
+  | 'COMPLETION_REQUESTED'
+  | 'COMPLETION_RETRIED'
+  | 'COMPLETION_APPROVED'
+  | 'COMPLETION_REJECTED';
+
+export interface MissionUser {
+  userId: number;
+  nickname: string;
+  familyRole: 'PARENT' | 'CHILD';
+}
+
+export interface MissionResponse {
+  missionId: number;
+  title: string;
+  rewardPoint: number;
+  status: MissionStatus;
+  startDate: string;
+  endDate: string;
+}
+
+export interface MissionDetailResponse {
+  missionId: number;
+  title: string;
+  content: string | null;
+  startDate: string;
+  endDate: string;
+  rewardPoint: number;
+  status: MissionStatus;
+  createdBy: MissionUser;
+  assignedChild: MissionUser;
+  completedAt: string | null;
+  completionImageUrl: string | null;
+  completionMessage: string | null;
+  completionRequestedAt: string | null;
+  rejectionReason: string | null;
+}
+
+export interface MissionSummaryResponse {
+  total: number;
+  completed: number;
+  incomplete: number;
+}
+
+export interface MissionHistoryResponse {
+  historyId: number;
+  actionType: MissionActionType;
+  actor: MissionUser;
+  message: string | null;
+  imageUrl: string | null;
+  createdAt: string;
+}
+
+export interface MissionCreateRequest {
+  title: string;
+  content?: string;
+  endDate: string;
+  rewardPoint: number;
+  assignedChildId: number;
+}
+
+export interface MissionDecisionRequest {
+  approved: boolean;
+  message?: string;
+}
+
+export interface MissionListParams {
+  date: string;
+  statuses?: MissionStatus[];
+}
+
+export interface MissionRequestsParams {
+  date?: string;
+  statuses?: MissionStatus[];
+}
+
+export type MissionApiErrorCode =
+  | 'INVALID_REQUEST'
+  | 'INVALID_SCHEDULE_TIME'
+  | 'FAMILY_NOT_FOUND'
+  | 'MISSION_NOT_FOUND'
+  | 'MISSION_INVALID_STATUS'
+  | 'RESOURCE_NOT_FOUND'
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'INTERNAL_SERVER_ERROR';
+
+export interface MissionErrorResponse {
+  code?: MissionApiErrorCode | string;
+  message?: string;
+  detail?: string;
+  status?: number;
+}

@@ -2,9 +2,15 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type CSSProperties, type FormEvent } from 'react';
-import { Button, ChevronLeft, IconButton, MissionTitle, snackbar } from '@/components';
+import { Button, ChevronLeft, Empty, IconButton, MissionTitle, snackbar } from '@/components';
 import TextArea from '@/components/common/text/TextArea';
-import { MISSION_VERIFY_RETRY_MESSAGES, MOCK_PARENT_HOME_MISSIONS, ROUTES } from '@/constants';
+import { MISSION_VERIFY_RETRY_MESSAGES, ROUTES } from '@/constants';
+import {
+  formatMissionDDay,
+  parseMissionError,
+  useDecideCompletion,
+  useGetMissionDetail,
+} from '@/service/mission';
 
 const SUBMIT_BUTTON_STYLE = {
   '--button-bg': 'var(--color-secondary-rest)',
@@ -20,31 +26,100 @@ function ParentVerifyRetryContent() {
   const searchParams = useSearchParams();
 
   const parsedId = Number(searchParams.get('verificationId'));
-  const verificationId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : 1;
+  const verificationId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
 
-  const mission =
-    MOCK_PARENT_HOME_MISSIONS.find((item) => item.missionId === verificationId) ??
-    MOCK_PARENT_HOME_MISSIONS[0];
-
+  const { data: detail, isPending, isError, error, refetch } = useGetMissionDetail(verificationId);
   const copy = MISSION_VERIFY_RETRY_MESSAGES;
 
   const [reason, setReason] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const decideCompletion = useDecideCompletion({
+    onSuccess: (updated) => {
+      snackbar(copy.submitSuccess, {
+        message: true,
+        position: 'bottom-center',
+      });
+      router.replace(ROUTES.parent.missionChat({ missionId: updated.missionId, mode: 'verify' }));
+    },
+  });
+
+  if (verificationId === null) {
+    return (
+      <div className="bg-common-0 flex min-h-0 flex-1 flex-col">
+        <header className="bg-common-0 pt-safe -mx-5 flex min-h-11 shrink-0 items-center px-5">
+          <IconButton
+            icon={ChevronLeft}
+            label="뒤로가기"
+            iconSize={16}
+            className="-ml-3"
+            onClick={() => router.back()}
+          />
+          <h1 className="text-heading-1 text-label-normal px-2 py-2 [font-feature-settings:'ss10']">
+            {copy.pageTitle}
+          </h1>
+        </header>
+        <div className="flex flex-1 items-center justify-center">
+          <Empty
+            title="유효하지 않은 미션이에요."
+            description="목록에서 미션을 다시 선택해 주세요."
+            actionLabel="목록으로 돌아가기"
+            onAction={() => router.replace(ROUTES.parent.verify)}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (isPending) {
+    return (
+      <div className="bg-common-0 text-label-alternative flex min-h-0 flex-1 items-center justify-center text-sm">
+        재도전 요청 화면을 불러오는 중이에요.
+      </div>
+    );
+  }
+
+  if (isError || !detail) {
+    return (
+      <div className="bg-common-0 flex min-h-0 flex-1 flex-col">
+        <header className="bg-common-0 pt-safe -mx-5 flex min-h-11 shrink-0 items-center px-5">
+          <IconButton
+            icon={ChevronLeft}
+            label="뒤로가기"
+            iconSize={16}
+            className="-ml-3"
+            onClick={() => router.back()}
+          />
+          <h1 className="text-heading-1 text-label-normal px-2 py-2 [font-feature-settings:'ss10']">
+            {copy.pageTitle}
+          </h1>
+        </header>
+        <div role="alert" className="flex flex-1 items-center justify-center">
+          <Empty
+            title="미션 정보를 불러오지 못했어요."
+            description={parseMissionError(error).message}
+            actionLabel="다시 시도"
+            onAction={() => void refetch()}
+          />
+        </div>
+      </div>
+    );
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (reason.trim().length === 0) {
+    const trimmed = reason.trim();
+    if (trimmed.length === 0) {
       setErrorMessage(copy.requiredError);
       return;
     }
 
     setErrorMessage(null);
-    // TODO: 재도전 요청 API 연동 시 mutation 호출로 교체
-    snackbar(copy.submitSuccess, {
-      message: true,
-      position: 'bottom-center',
+    decideCompletion.mutate({
+      missionId: detail!.missionId,
+      approved: false,
+      message: trimmed,
     });
-    router.replace(ROUTES.parent.missionChat({ missionId: verificationId, mode: 'verify' }));
   }
 
   return (
@@ -71,9 +146,9 @@ function ParentVerifyRetryContent() {
         </section>
 
         <section className="bg-neutral-5 flex flex-col gap-2 rounded-lg p-4">
-          <h2 className="text-headline-1-normal text-label-normal">{copy.panelTitle}</h2>
+          <h2 className="text-headline-1-normal text-label-normal">{detail.title}</h2>
           <p className="text-body-1-normal text-label-alternative [font-feature-settings:'ss10'] tracking-[-0.352px]">
-            400P · {mission.badge}
+            {detail.rewardPoint.toLocaleString()}P · {formatMissionDDay(detail.endDate)}
           </p>
         </section>
 
@@ -90,7 +165,7 @@ function ParentVerifyRetryContent() {
             }}
             placeholder={copy.placeholder}
             height={140}
-            maxLength={copy.maxLength}
+            maxLength={255}
             actionLabel={copy.clearAction}
             actionDisabled={reason.length === 0}
             onAction={() => {
@@ -110,9 +185,10 @@ function ParentVerifyRetryContent() {
           variant="neutral"
           appearance="filled"
           width="100%"
+          disabled={decideCompletion.isPending}
           style={SUBMIT_BUTTON_STYLE}
         >
-          {copy.submitAction}
+          {decideCompletion.isPending ? '전송 중...' : copy.submitAction}
         </Button>
       </div>
     </form>

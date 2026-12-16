@@ -3,8 +3,16 @@
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, type CSSProperties } from 'react';
-import { Button, ChevronLeft, IconButton, MissionTitle, snackbar } from '@/components';
-import { MISSION_VERIFY_DETAIL_MESSAGES, MOCK_CHILD_GROWTH, ROUTES } from '@/constants';
+import { Button, ChevronLeft, Empty, IconButton, MissionTitle, snackbar } from '@/components';
+import ThumbnailDefault from '@/components/Icon/ThumbnailDefault';
+import { MISSION_VERIFY_DETAIL_MESSAGES, ROUTES } from '@/constants';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
+import {
+  formatFullDotDate,
+  parseMissionError,
+  useDecideCompletion,
+  useGetMissionDetail,
+} from '@/service/mission';
 import { useOverlayStore } from '@/store/useOverlayStore';
 
 const RETRY_BUTTON_STYLE = {
@@ -35,11 +43,89 @@ function ParentVerifyDetailContent() {
   const { openOverlay } = useOverlayStore();
 
   const parsedId = Number(searchParams.get('verificationId'));
-  const verificationId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : 1;
+  const verificationId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
+
+  const { data: detail, isPending, isError, error, refetch } = useGetMissionDetail(verificationId);
+  const resolvedPhotoUrl = useProtectedImageUrl(detail?.completionImageUrl);
 
   const copy = MISSION_VERIFY_DETAIL_MESSAGES;
 
+  const decideCompletion = useDecideCompletion({
+    onSuccess: (updated) => {
+      snackbar(copy.approveSuccess, {
+        message: true,
+        position: 'bottom-center',
+      });
+      router.replace(ROUTES.parent.missionChat({ missionId: updated.missionId, mode: 'verify' }));
+    },
+  });
+
+  if (verificationId === null) {
+    return (
+      <div className="bg-common-0 flex min-h-0 flex-1 flex-col">
+        <header className="bg-common-0 pt-safe -mx-5 flex min-h-11 shrink-0 items-center px-5">
+          <IconButton
+            icon={ChevronLeft}
+            label="뒤로가기"
+            iconSize={16}
+            className="-ml-3"
+            onClick={() => router.back()}
+          />
+          <h1 className="text-heading-1 text-label-normal px-2 py-2 [font-feature-settings:'ss10']">
+            {copy.pageTitle}
+          </h1>
+        </header>
+        <div className="flex flex-1 items-center justify-center">
+          <Empty
+            title="유효하지 않은 인증 정보예요."
+            description="목록에서 미션을 다시 선택해 주세요."
+            actionLabel="목록으로 돌아가기"
+            onAction={() => router.replace(ROUTES.parent.verify)}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (isPending) {
+    return (
+      <div className="bg-common-0 text-label-alternative flex min-h-0 flex-1 items-center justify-center text-sm">
+        인증 상세 정보를 불러오는 중이에요.
+      </div>
+    );
+  }
+
+  if (isError || !detail) {
+    return (
+      <div className="bg-common-0 flex min-h-0 flex-1 flex-col">
+        <header className="bg-common-0 pt-safe -mx-5 flex min-h-11 shrink-0 items-center px-5">
+          <IconButton
+            icon={ChevronLeft}
+            label="뒤로가기"
+            iconSize={16}
+            className="-ml-3"
+            onClick={() => router.back()}
+          />
+          <h1 className="text-heading-1 text-label-normal px-2 py-2 [font-feature-settings:'ss10']">
+            {copy.pageTitle}
+          </h1>
+        </header>
+        <div role="alert" className="flex flex-1 items-center justify-center">
+          <Empty
+            title="인증 상세 정보를 불러오지 못했어요."
+            description={parseMissionError(error).message}
+            actionLabel="다시 시도"
+            onAction={() => void refetch()}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const canDecide = detail.status === 'VERIFICATION_REQUESTED';
+
   function handleApproveClick() {
+    if (!canDecide || decideCompletion.isPending) return;
     openOverlay({
       type: 'confirm-dialog',
       title: copy.approveModal.title,
@@ -48,12 +134,7 @@ function ParentVerifyDetailContent() {
       primaryLabel: copy.approveModal.confirmLabel,
       primaryAppearance: 'filled',
       onPrimary: () => {
-        // TODO: 미션 인증 승인 API 연동 시 mutation 호출로 교체
-        snackbar(copy.approveSuccess, {
-          message: true,
-          position: 'bottom-center',
-        });
-        router.replace(ROUTES.parent.missionChat({ missionId: verificationId, mode: 'verify' }));
+        decideCompletion.mutate({ missionId: detail!.missionId, approved: true });
       },
     });
   }
@@ -83,21 +164,28 @@ function ParentVerifyDetailContent() {
 
         <section className="flex flex-col gap-3">
           <h2 className="text-headline-1-normal text-label-normal">{copy.photoSectionTitle}</h2>
-          <div className="relative aspect-square w-full overflow-hidden rounded-lg">
-            <Image
-              src="/figma/chat-mission-photo.png"
-              alt="미션 인증 사진"
-              fill
-              sizes="(max-width: 375px) 100vw, 335px"
-              className="object-cover"
-            />
+          <div className="bg-fill-alternative relative aspect-square w-full overflow-hidden rounded-lg">
+            {resolvedPhotoUrl ? (
+              <Image
+                src={resolvedPhotoUrl}
+                alt="미션 인증 사진"
+                fill
+                unoptimized
+                sizes="(max-width: 375px) 100vw, 335px"
+                className="object-cover"
+              />
+            ) : (
+              <div className="flex size-full items-center justify-center">
+                <ThumbnailDefault size={56} background="transparent" aria-hidden />
+              </div>
+            )}
           </div>
         </section>
 
         <section className="flex flex-col gap-2">
           <h2 className="text-headline-1-normal text-label-normal">{copy.dateSectionTitle}</h2>
           <p className="text-body-1-reading text-label-neutral [font-feature-settings:'ss10']">
-            {copy.defaultDate}
+            {formatFullDotDate(detail.completionRequestedAt ?? detail.endDate)}
           </p>
         </section>
 
@@ -105,11 +193,11 @@ function ParentVerifyDetailContent() {
           <h2 className="text-headline-1-normal text-label-normal">{copy.messageSectionTitle}</h2>
           <div className="bg-neutral-5 flex items-center gap-2.5 rounded-md px-4 py-4">
             <span className="text-body-1-normal text-label-neutral shrink-0 [font-feature-settings:'ss10'] tracking-[-0.352px]">
-              {MOCK_CHILD_GROWTH.childName}
+              {detail.assignedChild.nickname}
             </span>
             <span aria-hidden className="bg-line-solid-normal h-5 w-[1.5px] shrink-0" />
             <p className="text-body-1-reading text-label-neutral [font-feature-settings:'ss10'] text-pretty">
-              {copy.defaultChildMessage}
+              {detail.completionMessage || '전달된 메시지가 없어요.'}
             </p>
           </div>
         </section>
@@ -121,8 +209,9 @@ function ParentVerifyDetailContent() {
           variant="primary"
           appearance="outlined"
           width="100%"
+          disabled={!canDecide || decideCompletion.isPending}
           style={RETRY_BUTTON_STYLE}
-          onClick={() => router.push(ROUTES.parent.verifyRetry(verificationId))}
+          onClick={() => router.push(ROUTES.parent.verifyRetry(detail.missionId))}
         >
           {copy.retryAction}
         </Button>
@@ -131,10 +220,11 @@ function ParentVerifyDetailContent() {
           variant="neutral"
           appearance="filled"
           width="100%"
+          disabled={!canDecide || decideCompletion.isPending}
           style={APPROVE_BUTTON_STYLE}
           onClick={handleApproveClick}
         >
-          {copy.approveAction}
+          {decideCompletion.isPending ? '승인 중...' : copy.approveAction}
         </Button>
       </div>
     </div>
