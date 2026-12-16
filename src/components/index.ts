@@ -34,6 +34,11 @@ export { default as MissionRequestHeader } from './common/mission/MissionRequest
 export { default as RequiredSectionTitle } from './common/mission/RequiredSectionTitle';
 export { default as MissionListHeader } from './common/mission/MissionListHeader';
 export { default as MissionCheck } from './Icon/MissionCheck';
+export { default as Users } from './Icon/Users';
+export { default as LinkIcon } from './Icon/Link';
+export { default as StepCheck } from './Icon/StepCheck';
+export { default as CopyIcon } from './Icon/Copy';
+export { default as EditIcon } from './Icon/Edit';
 export { default as Toaster } from './common/Toaster';
 export { default as Tooltip } from './common/feedback/Tooltip';
 export { default as Overlay } from './common/feedback/Overlay';

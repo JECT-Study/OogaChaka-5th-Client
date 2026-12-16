@@ -2,9 +2,15 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type CSSProperties, type FormEvent } from 'react';
-import { Button, ChevronLeft, cx, IconButton, MissionTitle, snackbar } from '@/components';
+import { Button, ChevronLeft, cx, Empty, IconButton, MissionTitle, snackbar } from '@/components';
 import TextArea from '@/components/common/text/TextArea';
-import { MISSION_PROPOSAL_MESSAGES, MOCK_MISSION_PROPOSAL_DETAIL, ROUTES } from '@/constants';
+import { MISSION_PROPOSAL_MESSAGES, ROUTES } from '@/constants';
+import {
+  formatMissionDDay,
+  parseMissionError,
+  useDecideRegistration,
+  useGetMissionDetail,
+} from '@/service/mission';
 import type { ProposalFeedbackAction } from '@/types/mission/types';
 
 const SUBMIT_BUTTON_STYLE = {
@@ -20,9 +26,9 @@ function MissionProposalFeedbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const parsedId = Number(searchParams.get('requestId'));
-  const requestId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : 1;
+  const requestId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
 
-  const proposal = { ...MOCK_MISSION_PROPOSAL_DETAIL, requestId };
+  const { data: proposal, isPending, isError, error, refetch } = useGetMissionDetail(requestId);
   const copy = MISSION_PROPOSAL_MESSAGES.feedback;
 
   const [action, setAction] = useState<ProposalFeedbackAction>('REQUEST_REVISION');
@@ -30,6 +36,78 @@ function MissionProposalFeedbackContent() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isReject = action === 'REJECT';
+
+  const decideRegistration = useDecideRegistration({
+    onSuccess: () => {
+      snackbar(isReject ? copy.rejectSuccess : copy.requestRevisionSuccess, {
+        message: true,
+        position: 'bottom-center',
+      });
+      router.replace(ROUTES.parent.verify);
+    },
+  });
+
+  if (requestId === null) {
+    return (
+      <div className="bg-common-0 flex min-h-0 flex-1 flex-col">
+        <header className="bg-common-0 pt-safe -mx-5 flex min-h-11 shrink-0 items-center px-5">
+          <IconButton
+            icon={ChevronLeft}
+            label="뒤로가기"
+            iconSize={16}
+            className="-ml-3"
+            onClick={() => router.back()}
+          />
+          <h1 className="text-heading-1 text-label-normal px-2 py-2 [font-feature-settings:'ss10']">
+            {copy.pageTitle}
+          </h1>
+        </header>
+        <div className="flex flex-1 items-center justify-center">
+          <Empty
+            title="유효하지 않은 미션 제안이에요."
+            description="목록에서 미션을 다시 선택해 주세요."
+            actionLabel="목록으로 돌아가기"
+            onAction={() => router.replace(ROUTES.parent.verify)}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (isPending) {
+    return (
+      <div className="bg-common-0 text-label-alternative flex min-h-0 flex-1 items-center justify-center text-sm">
+        {copy.loading}
+      </div>
+    );
+  }
+
+  if (isError || !proposal) {
+    return (
+      <div className="bg-common-0 flex min-h-0 flex-1 flex-col">
+        <header className="bg-common-0 pt-safe -mx-5 flex min-h-11 shrink-0 items-center px-5">
+          <IconButton
+            icon={ChevronLeft}
+            label="뒤로가기"
+            iconSize={16}
+            className="-ml-3"
+            onClick={() => router.back()}
+          />
+          <h1 className="text-heading-1 text-label-normal px-2 py-2 [font-feature-settings:'ss10']">
+            {copy.pageTitle}
+          </h1>
+        </header>
+        <div role="alert" className="flex flex-1 items-center justify-center">
+          <Empty
+            title="미션 제안을 불러오지 못했어요."
+            description={parseMissionError(error).message}
+            actionLabel="다시 시도"
+            onAction={() => void refetch()}
+          />
+        </div>
+      </div>
+    );
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,12 +118,11 @@ function MissionProposalFeedbackContent() {
     }
 
     setErrorMessage(null);
-    // TODO: 미션 제안 피드백 API 연동 시 mutation 호출로 교체
-    snackbar(isReject ? copy.rejectSuccess : copy.requestRevisionSuccess, {
-      message: true,
-      position: 'bottom-center',
+    decideRegistration.mutate({
+      missionId: proposal!.missionId,
+      approved: false,
+      message: trimmed,
     });
-    router.replace(ROUTES.parent.verify);
   }
 
   return (
@@ -113,9 +190,9 @@ function MissionProposalFeedbackContent() {
         </section>
 
         <section className="bg-neutral-5 flex flex-col gap-2 rounded-lg p-4">
-          <h2 className="text-headline-1-normal text-label-normal">{copy.panelTitle}</h2>
+          <h2 className="text-headline-1-normal text-label-normal">{proposal.title}</h2>
           <p className="text-body-1-normal text-label-alternative [font-feature-settings:'ss10'] tracking-[-0.352px]">
-            {proposal.points.toLocaleString()}P · {proposal.dDayLabel}
+            {proposal.rewardPoint.toLocaleString()}P · {formatMissionDDay(proposal.endDate)}
           </p>
         </section>
 
@@ -135,7 +212,7 @@ function MissionProposalFeedbackContent() {
             }}
             placeholder={copy.placeholder}
             height={140}
-            maxLength={copy.maxLength}
+            maxLength={255}
             actionLabel={copy.clearAction}
             actionDisabled={feedback.length === 0}
             onAction={() => {
@@ -155,9 +232,10 @@ function MissionProposalFeedbackContent() {
           variant="neutral"
           appearance="filled"
           width="100%"
+          disabled={decideRegistration.isPending}
           style={SUBMIT_BUTTON_STYLE}
         >
-          {copy.submitAction}
+          {decideRegistration.isPending ? '전송 중...' : copy.submitAction}
         </Button>
       </div>
     </form>

@@ -2,8 +2,15 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, type CSSProperties } from 'react';
-import { Button, ChevronLeft, IconButton, MarketPointBadge, snackbar } from '@/components';
-import { MISSION_PROPOSAL_MESSAGES, MOCK_MISSION_PROPOSAL_DETAIL, ROUTES } from '@/constants';
+import { Button, ChevronLeft, Empty, IconButton, MarketPointBadge, snackbar } from '@/components';
+import { MISSION_PROPOSAL_MESSAGES, ROUTES } from '@/constants';
+import {
+  formatMissionDDay,
+  formatShortDate,
+  parseMissionError,
+  useDecideRegistration,
+  useGetMissionDetail,
+} from '@/service/mission';
 import { useOverlayStore } from '@/store/useOverlayStore';
 
 const REJECT_BUTTON_STYLE = {
@@ -34,16 +41,93 @@ function MissionProposalDetailContent() {
   const { openOverlay } = useOverlayStore();
 
   const parsedId = Number(searchParams.get('requestId'));
-  const requestId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : 1;
+  const requestId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
 
-  const proposal = { ...MOCK_MISSION_PROPOSAL_DETAIL, requestId };
+  const { data: proposal, isPending, isError, error, refetch } = useGetMissionDetail(requestId);
   const copy = MISSION_PROPOSAL_MESSAGES.detail;
 
+  const decideRegistration = useDecideRegistration({
+    onSuccess: () => {
+      snackbar(copy.acceptSuccess, {
+        message: true,
+        position: 'bottom-center',
+      });
+      router.replace(ROUTES.parent.verify);
+    },
+  });
+
+  if (requestId === null) {
+    return (
+      <div className="bg-common-0 flex min-h-0 flex-1 flex-col">
+        <header className="bg-common-0 pt-safe -mx-5 flex min-h-11 shrink-0 items-center px-5">
+          <IconButton
+            icon={ChevronLeft}
+            label="뒤로가기"
+            iconSize={16}
+            className="-ml-3"
+            onClick={() => router.back()}
+          />
+          <h1 className="text-heading-1 text-label-normal px-2 py-2 [font-feature-settings:'ss10']">
+            {copy.pageTitle}
+          </h1>
+        </header>
+        <div className="flex flex-1 items-center justify-center">
+          <Empty
+            title="유효하지 않은 미션 제안이에요."
+            description="목록에서 미션을 다시 선택해 주세요."
+            actionLabel="목록으로 돌아가기"
+            onAction={() => router.replace(ROUTES.parent.verify)}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (isPending) {
+    return (
+      <div className="bg-common-0 text-label-alternative flex min-h-0 flex-1 items-center justify-center text-sm">
+        {copy.loading}
+      </div>
+    );
+  }
+
+  if (isError || !proposal) {
+    return (
+      <div className="bg-common-0 flex min-h-0 flex-1 flex-col">
+        <header className="bg-common-0 pt-safe -mx-5 flex min-h-11 shrink-0 items-center px-5">
+          <IconButton
+            icon={ChevronLeft}
+            label="뒤로가기"
+            iconSize={16}
+            className="-ml-3"
+            onClick={() => router.back()}
+          />
+          <h1 className="text-heading-1 text-label-normal px-2 py-2 [font-feature-settings:'ss10']">
+            {copy.pageTitle}
+          </h1>
+        </header>
+        <div role="alert" className="flex flex-1 items-center justify-center">
+          <Empty
+            title="미션 제안을 불러오지 못했어요."
+            description={parseMissionError(error).message}
+            actionLabel="다시 시도"
+            onAction={() => void refetch()}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const canDecide = proposal.status === 'PROPOSED';
+  const dDayLabel = formatMissionDDay(proposal.endDate);
+  const periodCaption = `${formatShortDate(proposal.startDate)} ~ ${formatShortDate(proposal.endDate)} · ${proposal.assignedChild.nickname}`;
+
   function goToFeedback() {
-    router.push(ROUTES.parent.missionProposalFeedback(proposal.requestId));
+    router.push(ROUTES.parent.missionProposalFeedback(proposal!.missionId));
   }
 
   function handleApproveClick() {
+    if (!canDecide || decideRegistration.isPending) return;
     openOverlay({
       type: 'confirm-dialog',
       title: copy.approveModal.title,
@@ -52,12 +136,7 @@ function MissionProposalDetailContent() {
       primaryLabel: copy.approveModal.confirmLabel,
       primaryAppearance: 'filled',
       onPrimary: () => {
-        // TODO: 미션 제안 승인 API 연동 시 mutation 호출로 교체
-        snackbar(copy.acceptSuccess, {
-          message: true,
-          position: 'bottom-center',
-        });
-        router.replace(ROUTES.parent.verify);
+        decideRegistration.mutate({ missionId: proposal!.missionId, approved: true });
       },
     });
   }
@@ -82,23 +161,25 @@ function MissionProposalDetailContent() {
           <h2 className="text-heading-1 text-label-normal py-3 text-center [font-feature-settings:'ss10']">
             {proposal.title}
           </h2>
-          <MarketPointBadge points={proposal.points} size="md" />
+          <MarketPointBadge points={proposal.rewardPoint} size="md" />
         </section>
 
         <section className="bg-space-indigo-50 flex flex-col gap-2 rounded-lg p-4">
           <div className="flex flex-col gap-1">
             <span className="text-space-indigo-600 py-0.5 [font-feature-settings:'ss10'] text-[14px] leading-[1.429] font-medium tracking-[0.028px]">
-              {proposal.dDayLabel}
+              {dDayLabel}
             </span>
             <h3 className="text-body-1-normal text-label-neutral [font-feature-settings:'ss10'] tracking-[-0.352px]">
               {proposal.title}
             </h3>
-            <p className="text-body-1-reading text-label-neutral [font-feature-settings:'ss10'] leading-[1.5] text-pretty whitespace-pre-line">
-              {proposal.description}
-            </p>
+            {proposal.content && (
+              <p className="text-body-1-reading text-label-neutral [font-feature-settings:'ss10'] leading-[1.5] text-pretty whitespace-pre-line">
+                {proposal.content}
+              </p>
+            )}
           </div>
           <p className="text-label-2 text-label-alternative [font-feature-settings:'ss10']">
-            {proposal.caption}
+            {periodCaption}
           </p>
         </section>
 
@@ -108,11 +189,11 @@ function MissionProposalDetailContent() {
           </h3>
           <div className="bg-neutral-5 flex items-center gap-2.5 rounded-md px-4 py-4">
             <span className="text-body-1-normal text-label-neutral shrink-0 [font-feature-settings:'ss10'] tracking-[-0.352px]">
-              {proposal.childName}
+              {proposal.assignedChild.nickname}
             </span>
             <span aria-hidden className="bg-line-solid-normal h-5 w-[1.5px] shrink-0" />
             <p className="text-body-1-reading text-label-neutral [font-feature-settings:'ss10'] leading-[1.5] text-pretty">
-              {proposal.childMessage}
+              {proposal.content || '자녀가 미션 등록을 요청했어요.'}
             </p>
           </div>
         </section>
@@ -124,6 +205,7 @@ function MissionProposalDetailContent() {
           variant="primary"
           appearance="outlined"
           width="100%"
+          disabled={!canDecide || decideRegistration.isPending}
           style={REJECT_BUTTON_STYLE}
           onClick={goToFeedback}
         >
@@ -134,10 +216,11 @@ function MissionProposalDetailContent() {
           variant="neutral"
           appearance="filled"
           width="100%"
+          disabled={!canDecide || decideRegistration.isPending}
           style={APPROVE_BUTTON_STYLE}
           onClick={handleApproveClick}
         >
-          {copy.approveAction}
+          {decideRegistration.isPending ? '승인 중...' : copy.approveAction}
         </Button>
       </div>
     </div>
