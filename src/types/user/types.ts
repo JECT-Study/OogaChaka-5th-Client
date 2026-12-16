@@ -38,3 +38,8 @@ export type UpdateMyAccountProfileInput = {
   nickname: string;
   image?: File;
 };
+
+/** GET·PUT /api/v1/users/me/push-preference */
+export type PushPreference = {
+  enabled: boolean;
+};

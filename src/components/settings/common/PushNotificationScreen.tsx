@@ -7,12 +7,14 @@ import SettingsHeader from '@/components/settings/SettingsHeader';
 import SettingsInfoCard from '@/components/settings/SettingsInfoCard';
 import ToggleSwitch from '@/components/settings/ToggleSwitch';
 import { COMMON_SETTINGS_MESSAGES } from '@/constants';
-import { useParentSettingsStore } from '@/store/useParentSettingsStore';
+import { useGetPushPreference, useUpdatePushPreference } from '@/service/user';
 
 export default function PushNotificationScreen() {
   const searchParams = useSearchParams();
-  const pushEnabled = useParentSettingsStore((state) => state.pushEnabled);
-  const setPushEnabled = useParentSettingsStore((state) => state.setPushEnabled);
+  const { data: preference } = useGetPushPreference();
+  const updatePreference = useUpdatePushPreference();
+  // 서버 기본값은 true이며, 응답 전에는 토글을 막는다.
+  const pushEnabled = preference?.enabled ?? true;
 
   const copy = COMMON_SETTINGS_MESSAGES.notifications;
   const devicePermissionParam = searchParams.get('devicePermission');
@@ -36,8 +38,9 @@ export default function PushNotificationScreen() {
           </span>
           <ToggleSwitch
             checked={pushEnabled}
-            onChange={setPushEnabled}
+            onChange={(next) => updatePreference.mutate(next)}
             ariaLabel={copy.pushLabel}
+            disabled={!preference || updatePreference.isPending}
           />
         </div>
 
