@@ -15,15 +15,14 @@ import {
 import { MARKET_MESSAGES, ROUTES } from '@/constants';
 import { useMarketItemId } from '@/hook/useMarketItemId';
 import { parseMarketError, useGetProductDetail } from '@/service/market';
+import { useGetPointBalance } from '@/service/point';
 import { useOverlayStore } from '@/store/useOverlayStore';
-
-// TODO: 자녀 보유 포인트 조회 API 연동 시 실제 포인트로 교체
-const CHILD_POINTS_PLACEHOLDER = 400;
 
 function ChildMarketDetailContent() {
   const router = useRouter();
   const itemId = useMarketItemId();
 
+  const { data: pointBalance } = useGetPointBalance();
   const { data: item, isPending, isError, error, refetch } = useGetProductDetail(itemId);
   const { openOverlay } = useOverlayStore();
 
@@ -34,7 +33,7 @@ function ChildMarketDetailContent() {
   function handleSelectClick() {
     if (!item) return;
 
-    if (CHILD_POINTS_PLACEHOLDER < item.price) {
+    if (pointBalance !== undefined && pointBalance.balance < item.price) {
       snackbar(MARKET_MESSAGES.toast.insufficientPoints, {
         message: false,
         position: 'bottom-center',

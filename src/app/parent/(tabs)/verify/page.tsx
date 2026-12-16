@@ -1,5 +1,6 @@
 'use client';
 
+import dayjs from 'dayjs';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Fragment, useMemo, useState } from 'react';
@@ -17,6 +18,7 @@ import {
   toMissionChatRoomItem,
   toMissionRequestItem,
   useGetCompletionRequests,
+  useGetMissions,
   useGetRegistrationRequests,
 } from '@/service/mission';
 import type {
@@ -56,13 +58,27 @@ export default function ParentMissionChatListPage() {
     refetch: refetchRegistrations,
   } = useGetRegistrationRequests();
 
+  // 인증 요청 전(TODO) 미션은 completion-requests에 내려오지 않아 오늘 진행 중인 미션을 따로 받는다.
+  const [today] = useState(() => dayjs().format('YYYY-MM-DD'));
+  const {
+    data: todoMissions,
+    isPending: isTodoPending,
+    isError: isTodoError,
+    error: todoError,
+    refetch: refetchTodos,
+  } = useGetMissions({ date: today, statuses: ['TODO'] });
+
   const chatRooms = useMemo(() => {
+    const completionIds = new Set((completionMissions ?? []).map((mission) => mission.missionId));
+    const todoRooms = (todoMissions ?? [])
+      .filter((mission) => mission.status === 'TODO' && !completionIds.has(mission.missionId))
+      .map(toMissionChatRoomItem);
     const completionRooms = (completionMissions ?? []).map(toMissionChatRoomItem);
     const proposalRooms = (registrationMissions ?? [])
       .filter((mission) => mission.status === 'PROPOSED' || mission.status === 'PROPOSAL_REJECTED')
       .map(toMissionChatRoomItem);
-    return [...completionRooms, ...proposalRooms];
-  }, [completionMissions, registrationMissions]);
+    return [...todoRooms, ...completionRooms, ...proposalRooms];
+  }, [completionMissions, registrationMissions, todoMissions]);
 
   const missionRequests = useMemo(
     () => (registrationMissions ?? []).map(toMissionRequestItem),
@@ -116,17 +132,21 @@ export default function ParentMissionChatListPage() {
   }
 
   function handleReviewBannerClick() {
-    const firstPending = chatRooms.find(
-      (room) => room.category === 'IN_PROGRESS' && room.status === 'PENDING',
+    // TODO 미션도 PENDING으로 표시되므로, 실제 인증 요청이 온 미션을 골라 연다.
+    const firstRequested = (completionMissions ?? []).find(
+      (mission) => mission.status === 'VERIFICATION_REQUESTED',
     );
-    if (firstPending) {
-      handleSelectChatRoom(firstPending);
+    if (firstRequested) {
+      handleSelectChatRoom(toMissionChatRoomItem(firstRequested));
     }
   }
 
-  const isChatPending = activeChip === 'REQUEST' ? isRegistrationPending : isCompletionPending;
-  const isChatError = activeChip === 'REQUEST' ? isRegistrationError : isCompletionError;
-  const chatError = activeChip === 'REQUEST' ? registrationError : completionError;
+  const isRequestChip = activeChip === 'REQUEST';
+  const isChatPending = isRequestChip
+    ? isRegistrationPending
+    : isCompletionPending || isTodoPending;
+  const isChatError = isRequestChip ? isRegistrationError : isCompletionError || isTodoError;
+  const chatError = isRequestChip ? registrationError : (completionError ?? todoError);
 
   return (
     <div className="bg-common-0 flex flex-1 flex-col pb-8">
@@ -210,6 +230,7 @@ export default function ParentMissionChatListPage() {
                 onAction={() => {
                   void refetchCompletions();
                   void refetchRegistrations();
+                  void refetchTodos();
                 }}
               />
             </div>

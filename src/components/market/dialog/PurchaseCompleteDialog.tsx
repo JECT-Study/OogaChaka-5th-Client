@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, Thumbnail } from '@/components';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import { MARKET_MESSAGES } from '@/constants/market';
 import ConfirmDialogShell from './ConfirmDialogShell';
 
@@ -25,6 +26,8 @@ export default function PurchaseCompleteDialog({
   onBackdropClose,
   onAction,
 }: IPurchaseCompleteDialogProps) {
+  const imageSrc = useProtectedImageUrl(thumbnailSrc);
+
   return (
     <ConfirmDialogShell
       open={open}
@@ -34,7 +37,7 @@ export default function PurchaseCompleteDialog({
       className="items-center gap-5 overflow-hidden rounded-[20px] p-5"
     >
       <Thumbnail
-        src={thumbnailSrc}
+        src={imageSrc}
         alt={thumbnailAlt}
         width="100%"
         height={195}

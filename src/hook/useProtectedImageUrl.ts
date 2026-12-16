@@ -1,19 +1,27 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { api } from '@/service/api';
+import { API_BASE_URL, api } from '@/service/api';
 
-function isProtectedImagePath(url: string): boolean {
-  return url.startsWith('/api/v1/images/') && !url.startsWith('/api/v1/images/market-');
+const PROTECTED_IMAGE_PREFIX = '/api/v1/images/';
+
+/** 인증이 필요한 이미지면 API 경로를, 아니면 null을 돌려준다. 절대 URL(API_BASE_URL 포함)도 처리한다. */
+function toProtectedImagePath(url: string): string | null {
+  const path = API_BASE_URL && url.startsWith(API_BASE_URL) ? url.slice(API_BASE_URL.length) : url;
+  return path.startsWith(PROTECTED_IMAGE_PREFIX) ? path : null;
 }
 
+/**
+ * `/api/v1/images/**` 이미지는 Bearer 토큰이 있어야 내려와서 `<img src>`로 바로 쓸 수 없다.
+ * 토큰을 붙여 blob으로 받아 object URL을 돌려주고, 그 밖의 URL(blob:, 정적 파일 등)은 그대로 돌려준다.
+ */
 export function useProtectedImageUrl(imageUrl: string | null | undefined): string | null {
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
 
-  const isProtected = Boolean(imageUrl && isProtectedImagePath(imageUrl));
+  const protectedPath = imageUrl ? toProtectedImagePath(imageUrl) : null;
 
   useEffect(() => {
-    if (!imageUrl || !isProtected) {
+    if (!protectedPath) {
       return;
     }
 
@@ -21,7 +29,7 @@ export function useProtectedImageUrl(imageUrl: string | null | undefined): strin
     let createdUrl: string | null = null;
 
     api
-      .get<Blob>(imageUrl, { responseType: 'blob' })
+      .get<Blob>(protectedPath, { responseType: 'blob' })
       .then((response) => {
         if (revoked) return;
         createdUrl = URL.createObjectURL(response.data);
@@ -38,8 +46,8 @@ export function useProtectedImageUrl(imageUrl: string | null | undefined): strin
       }
       setObjectUrl(null);
     };
-  }, [imageUrl, isProtected]);
+  }, [protectedPath]);
 
   if (!imageUrl) return null;
-  return isProtected ? objectUrl : imageUrl;
+  return protectedPath ? objectUrl : imageUrl;
 }

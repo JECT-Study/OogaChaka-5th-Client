@@ -1,7 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchApi } from '@/service/api';
+import { fetchApi, resolveApiAssetUrl, type ApiEnvelope } from '@/service/api';
 import type { MarketItem, MarketItemsPage, MarketItemsParams } from '@/types/market/types';
 import { marketKeys } from './marketKeys';
+
+function normalizeMarketItem(item: MarketItem): MarketItem {
+  return {
+    ...item,
+    imageUrl: resolveApiAssetUrl(item.imageUrl),
+  };
+}
 
 export function useGetProduct(params: MarketItemsParams = {}) {
   const { page = 0, size = 20, isActive = true } = params;
@@ -9,12 +16,15 @@ export function useGetProduct(params: MarketItemsParams = {}) {
   return useQuery({
     queryKey: marketKeys.list({ page, size, isActive }),
     queryFn: async () => {
-      const response = await fetchApi<{ data: MarketItemsPage }>('/api/v1/market/items', {
+      const response = await fetchApi<ApiEnvelope<MarketItemsPage>>('/api/v1/market/items', {
         method: 'GET',
-        headers: { Accept: 'application/json' },
         params: { page, size, isActive },
       });
-      return response.data.data;
+      const data = response.data.data;
+      return {
+        ...data,
+        items: data.items.map(normalizeMarketItem),
+      };
     },
   });
 }
@@ -23,10 +33,10 @@ export function useGetProductDetail(itemId: number | null) {
   return useQuery({
     queryKey: itemId !== null ? marketKeys.detail(itemId) : ['marketItem', 'invalid'],
     queryFn: async () => {
-      const response = await fetchApi<{ data: MarketItem }>(`/api/v1/market/items/${itemId}`, {
+      const response = await fetchApi<ApiEnvelope<MarketItem>>(`/api/v1/market/items/${itemId}`, {
         method: 'GET',
       });
-      return response.data.data;
+      return normalizeMarketItem(response.data.data);
     },
     enabled: itemId !== null && Number.isInteger(itemId) && itemId >= 1,
     retry: false,

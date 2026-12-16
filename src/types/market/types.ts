@@ -143,11 +143,14 @@ export type MarketApiErrorCode =
   | 'ITEM_NOT_FOR_SALE'
   | 'PRICE_CHANGED'
   | 'INSUFFICIENT_POINTS'
+  | 'ALREADY_PURCHASED'
   | 'IDEMPOTENCY_KEY_CONFLICT'
   | 'MAX_ITEMS_EXCEEDED'
   | 'INVALID_ORDER_ID'
   | 'MARKET_ORDER_NOT_FOUND'
   | 'ORDER_NOT_FULFILLABLE'
+  | 'FAMILY_NOT_FOUND'
+  | 'UNAUTHORIZED'
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
   | 'INTERNAL_SERVER_ERROR';
@@ -157,6 +160,7 @@ export type MarketProblemDetail = {
   title?: string;
   status?: number;
   detail?: string;
+  message?: string;
   instance?: string;
   code?: MarketApiErrorCode | string;
 };
