@@ -21,6 +21,9 @@ import {
   MOCK_CHILD_GROWTH,
   ROUTES,
 } from '@/constants';
+import { useGetMyFamily } from '@/service/family';
+import { useCreateMission } from '@/service/mission';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useOverlayStore } from '@/store/useOverlayStore';
 
 export interface IParentMissionFormInitialValues {
@@ -52,6 +55,18 @@ export default function ParentMissionForm({
 }: IParentMissionFormProps) {
   const router = useRouter();
   const { openOverlay } = useOverlayStore();
+  const selectedChildId = useAuthStore((state) => state.selectedChildId);
+  const { data: family } = useGetMyFamily();
+  const childMember = family?.members.find((member) => member.familyRole === 'CHILD');
+  const assignedChildId = selectedChildId ?? childMember?.userId ?? null;
+  const childName = childMember?.nickname ?? MOCK_CHILD_GROWTH.childName;
+
+  const createMission = useCreateMission({
+    onSuccess: () => {
+      router.replace(redirectTo);
+    },
+  });
+
   const isEdit = mode === 'edit';
 
   const registerCopy = MISSION_REGISTER_MESSAGES;
@@ -124,12 +139,29 @@ export default function ParentMissionForm({
       return;
     }
 
-    // TODO: 미션 등록/수정 API 연동 시 mutation 호출로 교체
-    snackbar(isEdit ? editCopy.submitSuccess : registerCopy.submitSuccess, {
-      message: true,
-      position: 'bottom-center',
+    if (isEdit) {
+      snackbar('미션 수정 API가 아직 준비 중이에요.', {
+        message: false,
+        position: 'bottom-center',
+      });
+      return;
+    }
+
+    if (assignedChildId === null) {
+      snackbar('담당 자녀 정보를 불러오지 못했어요. 가족 연결 상태를 확인해 주세요.', {
+        message: false,
+        position: 'bottom-center',
+      });
+      return;
+    }
+
+    createMission.mutate({
+      title: trimmedTitle,
+      content: message.trim() || undefined,
+      endDate: dueDate.format('YYYY-MM-DD'),
+      rewardPoint: Number(trimmedPoints),
+      assignedChildId,
     });
-    router.replace(redirectTo);
   }
 
   return (
@@ -151,8 +183,7 @@ export default function ParentMissionForm({
         <section className="flex flex-col gap-2">
           <MissionTitle title={isEdit ? editCopy.title : registerCopy.title} />
           <p className="text-label-1-reading text-label-alternative [font-feature-settings:'ss10']">
-            <strong className="font-bold">{MOCK_CHILD_GROWTH.childName}</strong>{' '}
-            {registerCopy.descriptionSuffix}
+            <strong className="font-bold">{childName}</strong> {registerCopy.descriptionSuffix}
           </p>
         </section>
 
@@ -245,9 +276,14 @@ export default function ParentMissionForm({
           variant="neutral"
           appearance="filled"
           width="100%"
+          disabled={createMission.isPending}
           style={SUBMIT_BUTTON_STYLE}
         >
-          {isEdit ? editCopy.submitAction : registerCopy.submitAction}
+          {createMission.isPending
+            ? '등록 중...'
+            : isEdit
+              ? editCopy.submitAction
+              : registerCopy.submitAction}
         </Button>
       </div>
     </form>

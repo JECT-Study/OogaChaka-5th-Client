@@ -16,3 +16,6 @@ next-env.d.ts
 xcuserdata/
 *.xcuserstate
 .vercel
+
+# Playwright MCP artifacts
+.playwright-mcp/
