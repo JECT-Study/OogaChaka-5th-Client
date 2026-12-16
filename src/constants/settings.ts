@@ -164,6 +164,7 @@ export const PARENT_SETTINGS_MESSAGES = {
     saveLabel: '저장',
     newCodeToast: '새 초대 코드를 발급했어요.',
     savedToast: '초대 코드를 저장했어요.',
+    expiresAt: (time: string) => `${time}까지 사용할 수 있어요.`,
   },
   withdraw: {
     title: '회원 탈퇴',
