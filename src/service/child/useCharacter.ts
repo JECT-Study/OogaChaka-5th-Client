@@ -1,44 +1,62 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchApi } from '@/service/api';
-import type { ChildCharacter, GachaResult } from '@/types/child/character';
-import { childKeys } from './useGetChildHome';
+import type { ApiEnvelope } from '@/service/auth/types';
+import type {
+  CharacterDetailResponse,
+  EquipSlot,
+  GachaResult,
+  InventoryPage,
+} from '@/types/child/character';
+import { toChildCharacter } from './childMappers';
+import { childKeys } from './childKeys';
 
-const BASE = '/api/v1/children/me/character';
+const CHARACTER = '/api/v1/characters/me';
+const INVENTORY_SIZE = 100;
+
+export async function fetchChildCharacter() {
+  const [character, inventory] = await Promise.all([
+    fetchApi<ApiEnvelope<CharacterDetailResponse>>(CHARACTER),
+    fetchApi<ApiEnvelope<InventoryPage>>(`${CHARACTER}/inventory`, {
+      params: { page: 0, size: INVENTORY_SIZE },
+    }),
+  ]);
+  return toChildCharacter(character.data.data, inventory.data.data.items);
+}
 
 export function useGetCharacter() {
   return useQuery({
     queryKey: childKeys.character(),
-    queryFn: async () => (await fetchApi<{ data: ChildCharacter }>(BASE)).data.data,
+    queryFn: fetchChildCharacter,
   });
 }
 
-function useCharacterMutation<TVariables, TResult>(
-  request: (variables: TVariables) => Promise<TResult>,
-) {
+function useInvalidateChild() {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: request,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: childKeys.all });
-    },
-  });
+  return () => queryClient.invalidateQueries({ queryKey: childKeys.all });
 }
 
 export function useEquipAccessory() {
-  return useCharacterMutation(async (accessoryId: number | null) => {
-    await fetchApi(`${BASE}/accessory`, { method: 'PUT', data: { accessoryId } });
-  });
-}
-
-export function useEvolveCharacter() {
-  return useCharacterMutation(async () => {
-    await fetchApi(`${BASE}/evolve`, { method: 'POST' });
+  const invalidate = useInvalidateChild();
+  return useMutation({
+    mutationFn: async ({ slot, inventoryId }: { slot: EquipSlot | string; inventoryId: number | null }) => {
+      await fetchApi(`${CHARACTER}/equipment/${slot}`, {
+        method: 'PUT',
+        data: { inventoryId },
+      });
+    },
+    onSuccess: () => void invalidate(),
   });
 }
 
 export function useDrawGacha() {
-  return useCharacterMutation(
-    async () =>
-      (await fetchApi<{ data: GachaResult }>(`${BASE}/gacha`, { method: 'POST' })).data.data,
-  );
+  const invalidate = useInvalidateChild();
+  return useMutation({
+    mutationFn: async () =>
+      (
+        await fetchApi<{ data: GachaResult }>('/api/v1/children/me/character/gacha', {
+          method: 'POST',
+        })
+      ).data.data,
+    onSuccess: () => void invalidate(),
+  });
 }

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { snackbar } from '@/components';
 import { MARKET_MESSAGES } from '@/constants/market';
-import { fetchApi } from '@/service/api';
+import { fetchApi, resolveApiAssetUrl, type ApiEnvelope } from '@/service/api';
 import type { CreateMarketItemInput, MarketItem } from '@/types/market/types';
 import { parseMarketError } from './marketError';
 import { marketKeys } from './marketKeys';
@@ -27,11 +27,15 @@ export function useCreateProduct(options?: IUseCreateProductOptions) {
       body.append('request', new Blob([JSON.stringify(normalized)], { type: 'application/json' }));
       body.append('image', image);
 
-      const response = await fetchApi<{ data: MarketItem }>('/api/v1/market/items', {
+      const response = await fetchApi<ApiEnvelope<MarketItem>>('/api/v1/market/items', {
         method: 'POST',
         data: body,
       });
-      return response.data.data;
+      const created = response.data.data;
+      return {
+        ...created,
+        imageUrl: resolveApiAssetUrl(created.imageUrl),
+      };
     },
     onSuccess: (created) => {
       queryClient.setQueryData(marketKeys.detail(created.itemId), created);

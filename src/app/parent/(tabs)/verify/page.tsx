@@ -1,5 +1,6 @@
 'use client';
 
+import dayjs from 'dayjs';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Fragment, useMemo, useState } from 'react';
@@ -10,10 +11,16 @@ import {
   MISSION_CHAT_MESSAGES,
   MISSION_CHAT_REQUEST_FILTERS,
   MISSION_CHAT_SORT_OPTIONS,
-  MOCK_MISSION_CHAT_ROOMS,
-  MOCK_MISSION_REQUESTS,
   ROUTES,
 } from '@/constants';
+import {
+  parseMissionError,
+  toMissionChatRoomItem,
+  toMissionRequestItem,
+  useGetCompletionRequests,
+  useGetMissions,
+  useGetRegistrationRequests,
+} from '@/service/mission';
 import type {
   MissionChatChipFilter,
   MissionChatRoomItem,
@@ -35,35 +42,75 @@ export default function ParentMissionChatListPage() {
   const [sortOrder, setSortOrder] = useState<MissionChatSortOrder>('REGISTERED');
   const [requestFilter, setRequestFilter] = useState<MissionRequestStatusFilter>('PENDING');
 
+  const {
+    data: completionMissions,
+    isPending: isCompletionPending,
+    isError: isCompletionError,
+    error: completionError,
+    refetch: refetchCompletions,
+  } = useGetCompletionRequests();
+
+  const {
+    data: registrationMissions,
+    isPending: isRegistrationPending,
+    isError: isRegistrationError,
+    error: registrationError,
+    refetch: refetchRegistrations,
+  } = useGetRegistrationRequests();
+
+  // 인증 요청 전(TODO) 미션은 completion-requests에 내려오지 않아 오늘 진행 중인 미션을 따로 받는다.
+  const [today] = useState(() => dayjs().format('YYYY-MM-DD'));
+  const {
+    data: todoMissions,
+    isPending: isTodoPending,
+    isError: isTodoError,
+    error: todoError,
+    refetch: refetchTodos,
+  } = useGetMissions({ date: today, statuses: ['TODO'] });
+
+  const chatRooms = useMemo(() => {
+    const completionIds = new Set((completionMissions ?? []).map((mission) => mission.missionId));
+    const todoRooms = (todoMissions ?? [])
+      .filter((mission) => mission.status === 'TODO' && !completionIds.has(mission.missionId))
+      .map(toMissionChatRoomItem);
+    const completionRooms = (completionMissions ?? []).map(toMissionChatRoomItem);
+    const proposalRooms = (registrationMissions ?? [])
+      .filter((mission) => mission.status === 'PROPOSED' || mission.status === 'PROPOSAL_REJECTED')
+      .map(toMissionChatRoomItem);
+    return [...todoRooms, ...completionRooms, ...proposalRooms];
+  }, [completionMissions, registrationMissions, todoMissions]);
+
+  const missionRequests = useMemo(
+    () => (registrationMissions ?? []).map(toMissionRequestItem),
+    [registrationMissions],
+  );
+
   const requestBadgeCount = useMemo(
-    () =>
-      MOCK_MISSION_CHAT_ROOMS.filter((room) => room.category === 'REQUEST' && room.unreadCount > 0)
-        .length,
-    [],
+    () => (registrationMissions ?? []).filter((mission) => mission.status === 'PROPOSED').length,
+    [registrationMissions],
   );
 
   const pendingReviewCount = useMemo(
     () =>
-      MOCK_MISSION_CHAT_ROOMS.filter(
-        (room) => room.category === 'IN_PROGRESS' && room.status === 'PENDING',
-      ).length,
-    [],
+      (completionMissions ?? []).filter((mission) => mission.status === 'VERIFICATION_REQUESTED')
+        .length,
+    [completionMissions],
   );
 
   const filteredRooms = useMemo(() => {
-    const rooms = MOCK_MISSION_CHAT_ROOMS.filter((room) => room.category === activeChip);
+    const rooms = chatRooms.filter((room) => room.category === activeChip);
     if (sortOrder === 'LATEST') {
       return [...rooms].reverse();
     }
     return rooms;
-  }, [activeChip, sortOrder]);
+  }, [activeChip, chatRooms, sortOrder]);
 
   const filteredRequests = useMemo(() => {
     if (requestFilter === 'ALL') {
-      return MOCK_MISSION_REQUESTS;
+      return missionRequests;
     }
-    return MOCK_MISSION_REQUESTS.filter((item) => item.status === requestFilter);
-  }, [requestFilter]);
+    return missionRequests.filter((item) => item.status === requestFilter);
+  }, [missionRequests, requestFilter]);
 
   function handleSelectChatRoom(room: MissionChatRoomItem) {
     router.push(
@@ -85,13 +132,21 @@ export default function ParentMissionChatListPage() {
   }
 
   function handleReviewBannerClick() {
-    const firstPending = MOCK_MISSION_CHAT_ROOMS.find(
-      (room) => room.category === 'IN_PROGRESS' && room.status === 'PENDING',
+    // TODO 미션도 PENDING으로 표시되므로, 실제 인증 요청이 온 미션을 골라 연다.
+    const firstRequested = (completionMissions ?? []).find(
+      (mission) => mission.status === 'VERIFICATION_REQUESTED',
     );
-    if (firstPending) {
-      handleSelectChatRoom(firstPending);
+    if (firstRequested) {
+      handleSelectChatRoom(toMissionChatRoomItem(firstRequested));
     }
   }
+
+  const isRequestChip = activeChip === 'REQUEST';
+  const isChatPending = isRequestChip
+    ? isRegistrationPending
+    : isCompletionPending || isTodoPending;
+  const isChatError = isRequestChip ? isRegistrationError : isCompletionError || isTodoError;
+  const chatError = isRequestChip ? registrationError : (completionError ?? todoError);
 
   return (
     <div className="bg-common-0 flex flex-1 flex-col pb-8">
@@ -161,7 +216,25 @@ export default function ParentMissionChatListPage() {
             </button>
           )}
 
-          {filteredRooms.length === 0 ? (
+          {isChatPending ? (
+            <div className="flex flex-col gap-3 py-4" aria-label="미션 채팅 목록을 불러오는 중">
+              <div className="bg-fill-alternative h-20 animate-pulse rounded-md" />
+              <div className="bg-fill-alternative h-20 animate-pulse rounded-md" />
+            </div>
+          ) : isChatError ? (
+            <div role="alert" className="py-6">
+              <Empty
+                title="미션 채팅을 불러오지 못했어요."
+                description={parseMissionError(chatError).message}
+                actionLabel="다시 시도"
+                onAction={() => {
+                  void refetchCompletions();
+                  void refetchRegistrations();
+                  void refetchTodos();
+                }}
+              />
+            </div>
+          ) : filteredRooms.length === 0 ? (
             <div className="py-6">
               <Empty
                 title={MISSION_CHAT_MESSAGES.emptyChatTitle}
@@ -256,7 +329,20 @@ export default function ParentMissionChatListPage() {
           />
         </div>
 
-        {filteredRequests.length === 0 ? (
+        {isRegistrationPending ? (
+          <div className="flex flex-col gap-3 py-4" aria-label="요청 미션을 불러오는 중">
+            <div className="bg-fill-alternative h-16 animate-pulse rounded-md" />
+          </div>
+        ) : isRegistrationError ? (
+          <div role="alert" className="py-6">
+            <Empty
+              title="요청 미션을 불러오지 못했어요."
+              description={parseMissionError(registrationError).message}
+              actionLabel="다시 시도"
+              onAction={() => void refetchRegistrations()}
+            />
+          </div>
+        ) : filteredRequests.length === 0 ? (
           <div className="py-6">
             <Empty
               title={MISSION_CHAT_MESSAGES.emptyRequestTitle}

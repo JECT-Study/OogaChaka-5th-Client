@@ -68,7 +68,7 @@ export default function GachaPage() {
 
   function handleTryOn() {
     if (!result) return;
-    equip.mutate(result.accessoryId, {
+    equip.mutate({ slot: result.equipSlot, inventoryId: result.accessoryId }, {
       onSettled: () => router.push(ROUTES.child.character),
     });
   }

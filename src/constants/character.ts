@@ -38,6 +38,34 @@ export const ACCESSORY_ON_CHARACTER: Record<AccessoryKind, { top: string; width:
     FLOWER: { top: '12%', width: '46%', rotate: 0 },
   };
 
+export const DEFAULT_ACCESSORY_PLACEMENT = { top: '4%', width: '34%', rotate: 0 };
+
+export const CHARACTER_STAGE_BY_GROWTH: Record<string, CharacterStage> = {
+  EGG: 1,
+  BABY: 2,
+  JUNIOR: 3,
+  ADULT: 4,
+};
+
+export const CHARACTER_STAGE_NAMES: Record<CharacterStage, string> = {
+  1: '알 보리꼬리',
+  2: '아가 보리꼬리',
+  3: '주니어 보리꼬리',
+  4: '어른 보리꼬리',
+};
+
+export const ACCESSORY_KIND_BY_NAME: Record<string, AccessoryKind> = {
+  산타모자: 'SANTA',
+  유치원모자: 'KINDERGARTEN',
+  파티모자: 'PARTY',
+  고깔모자: 'PARTY',
+  선글라스: 'SUNGLASSES',
+  꽃왕관: 'FLOWER',
+  화관: 'FLOWER',
+};
+
+export const CHARACTER_SEEN_STAGE_KEY = 'oogachaka:character-seen-stage';
+
 export const GACHA_LOTTIE_PATH = '/lottie/gacha-draw.json';
 
 export const CHARACTER_MESSAGES = {

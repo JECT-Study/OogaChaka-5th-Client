@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Thumbnail } from '@/components';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import Button from '@/components/common/button/Button';
 import { marketImageFileSchema } from '@/schemas/marketProductSchema';
 import type { ImageUploadState } from '@/types/market/types';
@@ -45,6 +46,7 @@ export default function ProductImageField({
   const [lastAttemptedFile, setLastAttemptedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
+  const imageSrc = useProtectedImageUrl(imageUrl);
 
   useEffect(() => {
     return () => {
@@ -129,7 +131,7 @@ export default function ProductImageField({
         }`}
       >
         <Thumbnail
-          src={imageState === 'empty' || !imageUrl ? null : imageUrl}
+          src={imageState === 'empty' || !imageUrl ? null : imageSrc}
           loading="eager"
           alt={productName.trim() || '상품 사진'}
           className="size-full rounded-md"

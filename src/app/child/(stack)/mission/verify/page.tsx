@@ -10,6 +10,7 @@ import VerificationSummary from '@/components/child/VerificationSummary';
 import TextArea from '@/components/common/text/TextArea';
 import { BottomActionBar } from '@/components/onboarding';
 import { CHILD_MISSION_DETAIL_MESSAGES, CHILD_VERIFY_MESSAGES as M, ROUTES } from '@/constants';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import { useRequireRole } from '@/hook/useRequireRole';
 import { useGetMissionDetail, useSubmitVerification } from '@/service/child';
 import type { ChildMissionDetail } from '@/types/child/mission';
@@ -19,6 +20,7 @@ const formatDate = (value: string) => dayjs(value).format('YY.MM.DD');
 function VerificationView({ mission }: { mission: ChildMissionDetail }) {
   const router = useRouter();
   const verification = mission.verification;
+  const photo = useProtectedImageUrl(verification?.photoUrl);
   if (!verification) return null;
 
   return (
@@ -29,7 +31,7 @@ function VerificationView({ mission }: { mission: ChildMissionDetail }) {
           <RequiredSectionTitle title={M.photoLabel} required={false} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={verification.photoUrl}
+            src={photo ?? undefined}
             alt={M.photoLabel}
             className="aspect-[335/315] w-full rounded-[16px] object-cover"
           />
@@ -62,7 +64,9 @@ function VerificationForm({ mission, mode }: { mission: ChildMissionDetail; mode
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState(mode === 'edit' ? (mission.verification?.message ?? '') : '');
   const [done, setDone] = useState(false);
-  const existingPhoto = mode === 'edit' ? (mission.verification?.photoUrl ?? null) : null;
+  const existingPhoto = useProtectedImageUrl(
+    mode === 'edit' ? (mission.verification?.photoUrl ?? null) : null,
+  );
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

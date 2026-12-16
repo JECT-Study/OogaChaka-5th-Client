@@ -48,7 +48,7 @@ export default function GachaResultModal({
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={ACCESSORY_IMAGE[accessory.kind]}
+              src={accessory.kind ? ACCESSORY_IMAGE[accessory.kind] : (accessory.imageUrl ?? '')}
               alt={accessory.name}
               onError={() => setBroken(true)}
               className="max-h-[150px] max-w-[200px] object-contain"

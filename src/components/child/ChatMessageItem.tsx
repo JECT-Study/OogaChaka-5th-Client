@@ -1,8 +1,18 @@
+'use client';
+
 import dayjs from 'dayjs';
 import Button from '@/components/common/button/Button';
 import { cx } from '@/components/common/text/Fieldstyles';
 import { CHILD_CHAT_MESSAGES as M } from '@/constants/childMission';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import type { ChildChatMessage } from '@/types/child/mission';
+
+function ProtectedImage({ src, className }: { src: string; className: string }) {
+  const resolved = useProtectedImageUrl(src);
+  if (!resolved) return <div className={`bg-neutral-10 ${className}`} />;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={resolved} alt="" className={className} />;
+}
 
 const time = (iso: string) => dayjs(iso).format('A h:mm').replace('AM', '오전').replace('PM', '오후');
 
@@ -44,8 +54,7 @@ export default function ChatMessageItem({ message, onRetry }: ChatMessageItemPro
       return (
         <div className="flex flex-col items-end gap-1">
           <div className="relative w-[70%] overflow-hidden rounded-[16px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={message.photoUrl} alt="" className="aspect-square w-full object-cover" />
+            <ProtectedImage src={message.photoUrl} className="aspect-square w-full object-cover" />
             <span className="bg-common-100/40 text-caption-2 text-static-white absolute right-3 bottom-3 rounded-full px-2.5 py-1">
               {M.directPhoto}
             </span>
@@ -61,8 +70,10 @@ export default function ChatMessageItem({ message, onRetry }: ChatMessageItemPro
             <p className="text-label-1-normal text-label-normal">{M.retryCardTitle}</p>
             <p className="text-caption-2 text-label-alternative">{message.reason}</p>
             {message.photoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={message.photoUrl} alt="" className="aspect-[192/96] w-full rounded-[8px] object-cover" />
+              <ProtectedImage
+                src={message.photoUrl}
+                className="aspect-[192/96] w-full rounded-[8px] object-cover"
+              />
             )}
             <Button size="small" appearance="outlined" variant="neutral" width="100%" onClick={onRetry}>
               {M.retryCardAction}

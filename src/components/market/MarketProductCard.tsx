@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Close, Thumbnail } from '@/components';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import type { MarketItem } from '@/types/market/types';
 import MarketPointBadge from './MarketPointBadge';
 
@@ -20,12 +21,13 @@ export default function MarketProductCard({
   isDeleteMode = false,
   onRequestDelete,
 }: IMarketProductCardProps) {
+  const imageSrc = useProtectedImageUrl(product.imageUrl);
   const cardBody = (
     <article className="relative min-w-0 text-left">
       <div className="relative">
         <div className="relative overflow-hidden rounded-md">
           <Thumbnail
-            src={product.imageUrl}
+            src={imageSrc}
             alt={product.name}
             loading={eager ? 'eager' : undefined}
             className="w-full rounded-none"

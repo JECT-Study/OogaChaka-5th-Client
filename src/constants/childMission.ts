@@ -154,6 +154,8 @@ export const CHILD_CHAT_MESSAGES = {
   retryCardTitle: '재도전 요청',
   retryCardAction: '다시 인증하기',
   verifiedNotice: '가 미션을 인증했어요',
+  proposedNotice: '가 미션을 제안했어요',
+  retryNotice: '미션 재도전 요청이 들어왔어요',
   rewardTitle: '미션을 완료했어요!',
   rewardDescription: '포인트와 경험치가 지급됐어요.',
   rewardAmount: (points: number) => `${points} 획득`,

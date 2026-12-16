@@ -215,6 +215,7 @@ export const MISSION_CHAT_ROOM_MESSAGES = {
   dueDateLabel: '12.28까지',
   statusPending: '확인 대기',
   statusApproved: '완료함',
+  statusInProgress: '진행 중',
   dateSeparator: '12월 3일 목요일',
   verifyNoticeSuffix: '가 미션을 인증했어요',
   proposalNoticeSuffix: '가 미션을 제안했어요',
