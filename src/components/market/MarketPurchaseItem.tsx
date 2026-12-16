@@ -1,4 +1,7 @@
+'use client';
+
 import { Thumbnail, cx } from '@/components';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import type { MarketOrder } from '@/types/market/types';
 
 interface IMarketPurchaseItemProps {
@@ -32,6 +35,7 @@ export default function MarketPurchaseItem({
   actionDisabled = false,
   eager = false,
 }: IMarketPurchaseItemProps) {
+  const imageSrc = useProtectedImageUrl(purchase.productImageUrl);
   const statusClassName = cx(
     STATUS_BASE,
     highlighted
@@ -51,7 +55,7 @@ export default function MarketPurchaseItem({
       <div className="flex items-center gap-3">
         <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg">
           <Thumbnail
-            src={purchase.productImageUrl}
+            src={imageSrc}
             alt={purchase.productName}
             loading={eager ? 'eager' : undefined}
             width="100%"
