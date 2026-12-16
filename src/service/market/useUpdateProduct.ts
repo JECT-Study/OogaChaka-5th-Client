@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { snackbar } from '@/components';
 import { MARKET_MESSAGES } from '@/constants/market';
-import { fetchApi } from '@/service/api';
+import { fetchApi, resolveApiAssetUrl, type ApiEnvelope } from '@/service/api';
 import type { MarketItem, UpdateMarketItemInput } from '@/types/market/types';
 import { parseMarketError } from './marketError';
 import { marketKeys } from './marketKeys';
@@ -26,17 +26,24 @@ export function useUpdateProduct(options?: IUseUpdateProductOptions) {
         payload.purchaseMessage =
           request.purchaseMessage === null ? null : request.purchaseMessage.trim() || null;
       }
+      if (request.isActive !== undefined) {
+        payload.isActive = request.isActive;
+      }
 
       body.append('request', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
       if (image) {
         body.append('image', image);
       }
 
-      const response = await fetchApi<{ data: MarketItem }>(`/api/v1/market/items/${itemId}`, {
+      const response = await fetchApi<ApiEnvelope<MarketItem>>(`/api/v1/market/items/${itemId}`, {
         method: 'PATCH',
         data: body,
       });
-      return response.data.data;
+      const updated = response.data.data;
+      return {
+        ...updated,
+        imageUrl: resolveApiAssetUrl(updated.imageUrl),
+      };
     },
     onSuccess: (updated) => {
       queryClient.setQueryData(marketKeys.detail(updated.itemId), updated);

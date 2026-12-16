@@ -10,8 +10,8 @@ import {
   MarketProductCard,
 } from '@/components';
 import { MARKET_MESSAGES, ROUTES } from '@/constants';
-import { useGetProduct } from '@/service/market/useGetProduct';
-import { parseMarketError } from '@/service/market';
+import { parseMarketError, useGetProduct } from '@/service/market';
+import { useGetPointBalance } from '@/service/point';
 
 const HEADER_PURCHASE_LIST_STYLE = {
   '--button-bg': 'var(--color-lavender-grey-900)',
@@ -19,11 +19,9 @@ const HEADER_PURCHASE_LIST_STYLE = {
   '--button-focused-bg': 'var(--color-lavender-grey-800)',
 } as CSSProperties;
 
-// TODO: 자녀 보유 포인트 조회 API 연동 시 실제 포인트로 교체
-const CHILD_POINTS_PLACEHOLDER = 400;
-
 export default function ChildMarketPage() {
   const router = useRouter();
+  const { data: pointBalance } = useGetPointBalance();
   const { data, isPending, isError, error, refetch } = useGetProduct({
     page: 0,
     size: 20,
@@ -84,7 +82,9 @@ export default function ChildMarketPage() {
             <h1 className="text-label-strong py-2 text-[22px] leading-[1.364] font-semibold tracking-[-0.0946px] whitespace-nowrap">
               포인트 마켓
             </h1>
-            <MarketPointBadge points={CHILD_POINTS_PLACEHOLDER} size="sm" />
+            {pointBalance !== undefined && (
+              <MarketPointBadge points={pointBalance.balance} size="sm" />
+            )}
           </div>
           <Button
             size="small"

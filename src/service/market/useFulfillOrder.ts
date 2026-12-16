@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { snackbar } from '@/components';
 import { MARKET_MESSAGES } from '@/constants/market';
-import { fetchApi } from '@/service/api';
+import { fetchApi, type ApiEnvelope } from '@/service/api';
 import type { MarketOrderFulfillment } from '@/types/market/types';
 import { parseMarketError } from './marketError';
 import { marketKeys } from './marketKeys';
@@ -12,9 +12,9 @@ export function useFulfillOrder() {
 
   return useMutation({
     mutationFn: async (orderId: number) => {
-      const response = await fetchApi<{ data: MarketOrderFulfillment }>(
+      const response = await fetchApi<ApiEnvelope<MarketOrderFulfillment>>(
         `/api/v1/market/orders/${orderId}/fulfill`,
-        { method: 'POST', headers: { Accept: 'application/json' } },
+        { method: 'POST' },
       );
       return response.data.data;
     },

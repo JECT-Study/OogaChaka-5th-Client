@@ -210,7 +210,7 @@ function problemResponse(
   detail: string,
 ) {
   return HttpResponse.json(
-    { type: 'about:blank', title, status, detail, instance: pathname, code },
+    { type: 'about:blank', title, status, detail, message: detail, instance: pathname, code },
     { status, headers: { 'Content-Type': 'application/problem+json' } },
   );
 }
@@ -805,6 +805,47 @@ export const marketHandlers = [
       response: created,
     });
 
-    return HttpResponse.json({ data: created }, { status: 201 });
+    return HttpResponse.json({ code: 'SUCCESS', message: 'OK', data: created }, { status: 201 });
+  }),
+
+  http.get('*/api/v1/points/me', () => {
+    return HttpResponse.json({
+      code: 'SUCCESS',
+      message: 'OK',
+      data: {
+        balance: childPoints,
+      },
+    });
+  }),
+
+  http.get('*/api/v1/points/me/history', ({ request }) => {
+    const url = new URL(request.url);
+    const page = Number(url.searchParams.get('page') ?? '0');
+    const size = Number(url.searchParams.get('size') ?? '20');
+    const type = url.searchParams.get('type') ?? 'ALL';
+
+    const historyItems = orders
+      .filter(() => type === 'ALL' || type === 'SPEND')
+      .map((order) => ({
+        pointHistoryId: order.orderId,
+        amount: -order.spentPoints,
+        reason: order.productName,
+        referenceType: 'MARKET',
+        referenceId: order.orderId,
+        afterPoint: childPoints,
+        createdAt: order.purchasedAt,
+      }));
+
+    return HttpResponse.json({
+      code: 'SUCCESS',
+      message: 'OK',
+      data: {
+        balance: childPoints,
+        items: historyItems.slice(page * size, (page + 1) * size),
+        page,
+        size,
+        totalElements: historyItems.length,
+      },
+    });
   }),
 ];
