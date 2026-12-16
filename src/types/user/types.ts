@@ -22,3 +22,13 @@ export const PROFILE_IMAGE_CONSTRAINTS = {
   MAX_BYTES: 5 * 1024 * 1024,
   ACCEPTED_MIME_TYPES: ['image/jpeg', 'image/png', 'image/webp'] as const,
 };
+
+export type FamilyRoleType = 'PARENT' | 'CHILD';
+
+/** GET /api/v1/users/me 응답. 가족이 없으면 familyRole은 null이다. */
+export type UserProfile = {
+  userId: number;
+  nickname: string;
+  profileImageUrl: string | null;
+  familyRole: FamilyRoleType | null;
+};

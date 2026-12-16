@@ -4,13 +4,17 @@ import { useRouter } from 'next/navigation';
 import SettingsMenuItem from '@/components/settings/SettingsMenuItem';
 import SettingsProfileCard from '@/components/settings/SettingsProfileCard';
 import { PARENT_SETTINGS_MESSAGES, ROUTES } from '@/constants';
-import { useParentSettingsStore } from '@/store/useParentSettingsStore';
+import { useGetMyFamily } from '@/service/family';
+import { useGetMyProfile } from '@/service/user';
 
 export default function ParentSettingsPage() {
   const router = useRouter();
-  const guardianProfile = useParentSettingsStore((state) => state.guardianProfile);
-  const childProfile = useParentSettingsStore((state) => state.childProfile);
-  const isFamilyConnected = useParentSettingsStore((state) => state.isFamilyConnected);
+  const { data: myProfile } = useGetMyProfile();
+  // 가족이 없으면 404 FAMILY_NOT_FOUND라 자녀 카드만 숨긴다.
+  const { data: family } = useGetMyFamily();
+  const connectedChild = family?.members.find(
+    (member) => member.familyRole === 'CHILD' && member.connected,
+  );
 
   const copy = PARENT_SETTINGS_MESSAGES.main;
 
@@ -33,18 +37,20 @@ export default function ParentSettingsPage() {
 
       <div className="flex flex-col gap-8 pt-6 pb-4">
         <section aria-label="프로필" className="flex flex-col gap-3">
-          <SettingsProfileCard
-            name={guardianProfile.nickname}
-            subtitle={copy.myProfileSubtitle}
-            avatarUrl={guardianProfile.avatarUrl}
-            onClick={() => router.push(ROUTES.parent.settingsProfile)}
-          />
-
-          {isFamilyConnected && childProfile && (
+          {myProfile && (
             <SettingsProfileCard
-              name={childProfile.nickname}
+              name={myProfile.nickname}
+              subtitle={copy.myProfileSubtitle}
+              avatarUrl={myProfile.profileImageUrl}
+              onClick={() => router.push(ROUTES.parent.settingsProfile)}
+            />
+          )}
+
+          {connectedChild && (
+            <SettingsProfileCard
+              name={connectedChild.nickname}
               subtitle={copy.childProfileSubtitle}
-              avatarUrl={childProfile.avatarUrl}
+              avatarUrl={connectedChild.profileImageUrl}
               onClick={() => router.push(ROUTES.parent.settingsChildProfile)}
             />
           )}
