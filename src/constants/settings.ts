@@ -65,6 +65,11 @@ export const PARENT_SETTINGS_MESSAGES = {
     editSaveLabel: '저장하기',
     editConfirmLabel: '확인',
     savedToast: '변경 사항을 저장했어요',
+    imageTypeError: 'JPEG, PNG 형식의 사진만 올릴 수 있어요.',
+    imageSizeError: '사진 용량은 최대 5MB까지 올릴 수 있어요.',
+    imageResetUnsupported: '기본 이미지로 초기화는 아직 지원하지 않아요.',
+    loadFailed: '프로필을 불러오지 못했어요.',
+    retry: '다시 시도',
     menuDelete: '삭제하기',
     menuEdit: '수정하기',
     imageSheet: {

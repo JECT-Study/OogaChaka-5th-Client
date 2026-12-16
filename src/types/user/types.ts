@@ -32,3 +32,9 @@ export type UserProfile = {
   profileImageUrl: string | null;
   familyRole: FamilyRoleType | null;
 };
+
+/** PATCH /api/v1/users/me 입력. image가 있으면 multipart, 없으면 JSON으로 보낸다. */
+export type UpdateMyAccountProfileInput = {
+  nickname: string;
+  image?: File;
+};

@@ -6,6 +6,7 @@ import Button from '@/components/common/button/Button';
 import Input from '@/components/common/text/Input';
 import CheckCircle from '@/components/Icon/input/Check';
 import { PARENT_SETTINGS_MESSAGES } from '@/constants/settings';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import { SETTINGS_ASSISTIVE_BUTTON_STYLE } from './buttonStyles';
 import ProfileImageSheet from './ProfileImageSheet';
 import SettingsHeader from './SettingsHeader';
@@ -16,7 +17,12 @@ interface IProfileEditScreenProps {
   initialAvatarUrl: string | null;
   accountTypeBody: string;
   defaultImageSheetOpen?: boolean;
-  onSave: (next: { nickname: string; avatarUrl: string | null }) => void;
+  /** Promise를 돌려주면 성공한 뒤에만 저장 완료로 표시하고, 실패(reject)하면 편집 상태를 유지한다. */
+  onSave: (next: {
+    nickname: string;
+    avatarUrl: string | null;
+    imageFile: File | null;
+  }) => void | Promise<void>;
   onConfirmComplete: () => void;
 }
 
@@ -31,13 +37,16 @@ export default function ProfileEditScreen({
   const copy = PARENT_SETTINGS_MESSAGES.profile;
   const [nickname, setNickname] = useState(initialNickname);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(initialAvatarUrl);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const avatarSrc = useProtectedImageUrl(avatarUrl);
   const [imageSheetOpen, setImageSheetOpen] = useState(defaultImageSheetOpen);
   const [isSaved, setIsSaved] = useState(false);
 
   const trimmedNickname = nickname.trim();
   const isEmpty = trimmedNickname.length === 0;
   const hasChanges = trimmedNickname !== initialNickname.trim() || avatarUrl !== initialAvatarUrl;
-  const canSave = !isEmpty && hasChanges;
+  const canSave = !isEmpty && hasChanges && !saving;
 
   function handleNicknameChange(nextValue: string) {
     setNickname(nextValue);
@@ -46,8 +55,9 @@ export default function ProfileEditScreen({
     }
   }
 
-  function handleSelectImage(nextUrl: string) {
+  function handleSelectImage(nextUrl: string, file: File) {
     setAvatarUrl(nextUrl);
+    setImageFile(file);
     if (isSaved) {
       setIsSaved(false);
     }
@@ -55,12 +65,13 @@ export default function ProfileEditScreen({
 
   function handleResetImage() {
     setAvatarUrl(null);
+    setImageFile(null);
     if (isSaved) {
       setIsSaved(false);
     }
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
     if (isSaved) {
       onConfirmComplete();
       return;
@@ -68,8 +79,15 @@ export default function ProfileEditScreen({
 
     if (!canSave) return;
 
-    onSave({ nickname: trimmedNickname, avatarUrl });
-    setIsSaved(true);
+    setSaving(true);
+    try {
+      await onSave({ nickname: trimmedNickname, avatarUrl, imageFile });
+      setIsSaved(true);
+    } catch {
+      // 실패 안내는 onSave 쪽에서 한다.
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -81,7 +99,7 @@ export default function ProfileEditScreen({
           <Avatar
             width={76}
             height={76}
-            src={avatarUrl ?? undefined}
+            src={avatarSrc ?? undefined}
             alt={`${trimmedNickname || initialNickname} 프로필 이미지`}
           />
           <Button
@@ -147,7 +165,7 @@ export default function ProfileEditScreen({
           width="100%"
           height={48}
           disabled={!isSaved && !canSave}
-          onClick={handleSubmit}
+          onClick={() => void handleSubmit()}
         >
           {isSaved ? copy.editConfirmLabel : copy.editSaveLabel}
         </Button>
