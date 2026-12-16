@@ -174,6 +174,8 @@ function ParentMissionChatRoom({ missionId, initialMode }: IParentMissionChatRoo
       : detail.status === 'COMPLETED';
   const canApprove =
     mode === 'proposal' ? detail.status === 'PROPOSED' : detail.status === 'VERIFICATION_REQUESTED';
+  // 자녀가 아직 인증을 보내지 않은 진행 중 미션
+  const awaitingVerification = mode === 'verify' && detail.status === 'TODO';
 
   const childName = detail.assignedChild.nickname || MOCK_CHILD_GROWTH.childName;
   const dueDateLabel = `${formatShortDate(detail.endDate)}까지`;
@@ -184,8 +186,19 @@ function ParentMissionChatRoom({ missionId, initialMode }: IParentMissionChatRoo
   const latestChildHistory = [...(histories ?? [])]
     .reverse()
     .find((entry) => entry.actor.familyRole === 'CHILD' && entry.message);
+  // 제안 미션은 자녀가 쓴 내용이라 미션 내용을 자녀 말풍선으로 보여 준다.
   const childBubbleMessage =
-    detail.completionMessage ?? latestChildHistory?.message ?? detail.content;
+    detail.completionMessage ??
+    latestChildHistory?.message ??
+    (mode === 'proposal' ? detail.content : null);
+
+  // 부모가 만든 미션은 등록 내용을 부모(내) 말풍선으로 보여 준다.
+  const createdHistory = histories?.find((entry) => entry.actionType === 'CREATED');
+  const parentCreatedMessage =
+    mode === 'verify' && detail.createdBy.familyRole === 'PARENT'
+      ? detail.content || detail.title
+      : null;
+  const parentCreatedTime = createdHistory ? formatKoreanTime(createdHistory.createdAt) : '';
   const childBubbleTimestamp = detail.completionRequestedAt
     ? formatKoreanTime(detail.completionRequestedAt)
     : latestChildHistory
@@ -284,7 +297,11 @@ function ParentMissionChatRoom({ missionId, initialMode }: IParentMissionChatRoo
                 : 'bg-status-background-warning text-status-foreground-warning',
             )}
           >
-            {approved ? copy.statusApproved : copy.statusPending}
+            {approved
+              ? copy.statusApproved
+              : awaitingVerification
+                ? copy.statusInProgress
+                : copy.statusPending}
           </span>
         </div>
       </header>
@@ -321,111 +338,128 @@ function ParentMissionChatRoom({ missionId, initialMode }: IParentMissionChatRoo
           </div>
         )}
 
-        <div className="flex w-full flex-col gap-5">
-          <div className="flex items-center gap-2">
-            <div className="bg-fill-normal flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md">
-              <Image
-                src="/figma/chat-child-avatar.png"
-                alt={childName}
-                width={40}
-                height={40}
-                className="size-10 object-cover"
-              />
+        {parentCreatedMessage && (
+          <div className="flex w-full flex-col items-end gap-2">
+            <div className="bg-primary-subtle max-w-[80%] rounded-tl-[16px] rounded-br-[16px] rounded-bl-[16px] px-4 py-2.5">
+              <p className="text-body-1-reading text-label-normal [font-feature-settings:'ss10'] break-words">
+                {parentCreatedMessage}
+              </p>
             </div>
-            <span className="text-body-2-normal text-label-normal [font-feature-settings:'ss10']">
-              {childName}
-            </span>
+            {parentCreatedTime && (
+              <time className="text-body-2-reading text-label-alternative [font-feature-settings:'ss10']">
+                {parentCreatedTime}
+              </time>
+            )}
           </div>
+        )}
 
-          <div className="flex w-full flex-col gap-3">
-            {childBubbleMessage && (
-              <div className="flex flex-col items-start gap-2">
-                <div className="bg-background-elevated-normal max-w-[80%] rounded-tr-[16px] rounded-br-[16px] rounded-bl-[16px] px-4 py-2.5">
-                  <p className="text-body-1-reading text-label-normal [font-feature-settings:'ss10']">
-                    {childBubbleMessage}
-                  </p>
+        {!awaitingVerification && (
+          <div className="flex w-full flex-col gap-5">
+            <div className="flex items-center gap-2">
+              <div className="bg-fill-normal flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md">
+                <Image
+                  src="/figma/chat-child-avatar.png"
+                  alt={childName}
+                  width={40}
+                  height={40}
+                  className="size-10 object-cover"
+                />
+              </div>
+              <span className="text-body-2-normal text-label-normal [font-feature-settings:'ss10']">
+                {childName}
+              </span>
+            </div>
+
+            <div className="flex w-full flex-col gap-3">
+              {childBubbleMessage && (
+                <div className="flex flex-col items-start gap-2">
+                  <div className="bg-background-elevated-normal max-w-[80%] rounded-tr-[16px] rounded-br-[16px] rounded-bl-[16px] px-4 py-2.5">
+                    <p className="text-body-1-reading text-label-normal [font-feature-settings:'ss10']">
+                      {childBubbleMessage}
+                    </p>
+                  </div>
+                  {childBubbleTimestamp && (
+                    <time className="text-body-2-reading text-label-alternative [font-feature-settings:'ss10']">
+                      {childBubbleTimestamp}
+                    </time>
+                  )}
                 </div>
-                {childBubbleTimestamp && (
-                  <time className="text-body-2-reading text-label-alternative [font-feature-settings:'ss10']">
-                    {childBubbleTimestamp}
-                  </time>
+              )}
+
+              <div className="flex w-full flex-col items-start gap-3">
+                <p className="flex w-full items-center justify-center gap-1 text-center [font-feature-settings:'ss10'] text-[16px] leading-[1.5]">
+                  <span className="text-label-neutral font-semibold tracking-[-0.352px]">
+                    {childName}
+                  </span>
+                  <span className="text-label-alternative font-normal">
+                    {mode === 'proposal' ? copy.proposalNoticeSuffix : copy.verifyNoticeSuffix}
+                  </span>
+                </p>
+
+                {mode === 'verify' && detail.completionImageUrl && (
+                  <button
+                    type="button"
+                    onClick={() => router.push(ROUTES.parent.verifyDetail(detail.missionId))}
+                    aria-label="미션 인증 상세 보기"
+                    className="border-line-normal-normal relative flex size-[228px] shrink-0 cursor-pointer items-end justify-end overflow-hidden rounded-md border p-3 transition-opacity active:opacity-90"
+                  >
+                    {resolvedPhotoUrl ? (
+                      <Image
+                        src={resolvedPhotoUrl}
+                        alt="미션 인증 사진"
+                        fill
+                        unoptimized
+                        priority
+                        sizes="228px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="bg-fill-alternative absolute inset-0 flex items-center justify-center">
+                        <ThumbnailDefault size={48} background="transparent" aria-hidden />
+                      </div>
+                    )}
+                    <span className="border-line-solid-alternative text-static-white relative z-10 inline-flex items-center gap-1.5 rounded-full border bg-white/35 px-3 py-2 [font-feature-settings:'ss10'] text-[12px] leading-[1.333] font-semibold backdrop-blur-[4.3px]">
+                      <Image src="/figma/chat-camera-badge.svg" width={12} height={12} alt="" />
+                      <span>{copy.captureBadgeLabel}</span>
+                    </span>
+                  </button>
                 )}
               </div>
-            )}
+            </div>
 
-            <div className="flex w-full flex-col items-start gap-3">
-              <p className="flex w-full items-center justify-center gap-1 text-center [font-feature-settings:'ss10'] text-[16px] leading-[1.5]">
-                <span className="text-label-neutral font-semibold tracking-[-0.352px]">
-                  {childName}
-                </span>
-                <span className="text-label-alternative font-normal">
-                  {mode === 'proposal' ? copy.proposalNoticeSuffix : copy.verifyNoticeSuffix}
-                </span>
+            <div className="bg-static-white flex w-[223px] flex-col gap-2 rounded-md p-4">
+              <h2 className="text-body-1-normal text-label-neutral text-center [font-feature-settings:'ss10'] tracking-[-0.352px]">
+                {mode === 'proposal' ? copy.proposalCard.title : copy.verifyCard.title}
+              </h2>
+              <p className="text-caption-2 text-label-alternative [font-feature-settings:'ss10'] break-keep">
+                {mode === 'proposal' ? copy.proposalCard.description : copy.verifyCard.description}
               </p>
-
-              {mode === 'verify' && detail.completionImageUrl && (
+              <div className="mt-1 flex flex-col gap-[11px]">
                 <button
                   type="button"
-                  onClick={() => router.push(ROUTES.parent.verifyDetail(detail.missionId))}
-                  aria-label="미션 인증 상세 보기"
-                  className="border-line-normal-normal relative flex size-[228px] shrink-0 cursor-pointer items-end justify-end overflow-hidden rounded-md border p-3 transition-opacity active:opacity-90"
+                  disabled={!canApprove || isDeciding}
+                  onClick={handleFeedbackClick}
+                  className="bg-background-normal-normal active:bg-background-normal-alternative text-label-neutral text-body-1-normal flex h-10 w-full cursor-pointer items-center justify-center rounded-sm px-4 py-2 [font-feature-settings:'ss10'] tracking-[-0.352px] transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {resolvedPhotoUrl ? (
-                    <Image
-                      src={resolvedPhotoUrl}
-                      alt="미션 인증 사진"
-                      fill
-                      unoptimized
-                      priority
-                      sizes="228px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="bg-fill-alternative absolute inset-0 flex items-center justify-center">
-                      <ThumbnailDefault size={48} background="transparent" aria-hidden />
-                    </div>
-                  )}
-                  <span className="border-line-solid-alternative text-static-white relative z-10 inline-flex items-center gap-1.5 rounded-full border bg-white/35 px-3 py-2 [font-feature-settings:'ss10'] text-[12px] leading-[1.333] font-semibold backdrop-blur-[4.3px]">
-                    <Image src="/figma/chat-camera-badge.svg" width={12} height={12} alt="" />
-                    <span>{copy.captureBadgeLabel}</span>
-                  </span>
+                  {copy.feedbackAction}
                 </button>
-              )}
+                <button
+                  type="button"
+                  disabled={!canApprove || isDeciding}
+                  onClick={handleApproveClick}
+                  className={cx(
+                    "text-body-1-normal flex h-10 w-full items-center justify-center rounded-sm border-[1.5px] px-4 py-2 [font-feature-settings:'ss10'] tracking-[-0.352px] transition-colors",
+                    approved || !canApprove
+                      ? 'border-line-solid-alternative text-label-disabled cursor-not-allowed bg-transparent'
+                      : 'bg-periwinkle-50 active:bg-periwinkle-100 border-line-normal-normal text-primary-strong cursor-pointer',
+                  )}
+                >
+                  {isDeciding ? '처리 중...' : approved ? copy.approvedAction : copy.approveAction}
+                </button>
+              </div>
             </div>
           </div>
-
-          <div className="bg-static-white flex w-[223px] flex-col gap-2 rounded-md p-4">
-            <h2 className="text-body-1-normal text-label-neutral text-center [font-feature-settings:'ss10'] tracking-[-0.352px]">
-              {mode === 'proposal' ? copy.proposalCard.title : copy.verifyCard.title}
-            </h2>
-            <p className="text-caption-2 text-label-alternative [font-feature-settings:'ss10'] break-keep">
-              {mode === 'proposal' ? copy.proposalCard.description : copy.verifyCard.description}
-            </p>
-            <div className="mt-1 flex flex-col gap-[11px]">
-              <button
-                type="button"
-                disabled={!canApprove || isDeciding}
-                onClick={handleFeedbackClick}
-                className="bg-background-normal-normal active:bg-background-normal-alternative text-label-neutral text-body-1-normal flex h-10 w-full cursor-pointer items-center justify-center rounded-sm px-4 py-2 [font-feature-settings:'ss10'] tracking-[-0.352px] transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {copy.feedbackAction}
-              </button>
-              <button
-                type="button"
-                disabled={!canApprove || isDeciding}
-                onClick={handleApproveClick}
-                className={cx(
-                  "text-body-1-normal flex h-10 w-full items-center justify-center rounded-sm border-[1.5px] px-4 py-2 [font-feature-settings:'ss10'] tracking-[-0.352px] transition-colors",
-                  approved || !canApprove
-                    ? 'border-line-solid-alternative text-label-disabled cursor-not-allowed bg-transparent'
-                    : 'bg-periwinkle-50 active:bg-periwinkle-100 border-line-normal-normal text-primary-strong cursor-pointer',
-                )}
-              >
-                {isDeciding ? '처리 중...' : approved ? copy.approvedAction : copy.approveAction}
-              </button>
-            </div>
-          </div>
-        </div>
+        )}
 
         {(parentHistories.length > 0 || sentMessages.length > 0) && (
           <div className="flex w-full flex-col gap-3">
