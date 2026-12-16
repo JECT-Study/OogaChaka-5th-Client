@@ -64,6 +64,8 @@ export const ACCESSORY_KIND_BY_NAME: Record<string, AccessoryKind> = {
   화관: 'FLOWER',
 };
 
+export const AVERAGE_XP_PER_MISSION = 10;
+
 export const CHARACTER_SEEN_STAGE_KEY = 'oogachaka:character-seen-stage';
 
 export const GACHA_LOTTIE_PATH = '/lottie/gacha-draw.json';

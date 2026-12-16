@@ -3,7 +3,7 @@ import type { Accessory, CharacterDetailResponse, InventoryItemResponse } from '
 import { hasBearerToken, problemResponse, readJsonBody } from '../utils';
 
 const GROWTH_STAGES = ['EGG', 'BABY', 'JUNIOR', 'ADULT'] as const;
-const STAGE_START_EXP = [0, 100, 300, 600, 1000];
+const STAGE_START_EXP = [0, 60, 260, 600, 600];
 
 const CATALOG: Accessory[] = [
   { accessoryId: 1, kind: 'SANTA', name: '산타모자', description: '포근한 겨울 느낌을 더해 주는 빨간 모자예요.', imageUrl: null, equipSlot: 'HEAD' },
@@ -15,14 +15,14 @@ const CATALOG: Accessory[] = [
 
 const state = {
   name: '해이니',
-  exp: 220,
+  exp: 230,
   ownedIds: [2, 3] as number[],
   equipped: {} as Record<string, number>,
   drawnToday: false,
 };
 
 function stageIndex() {
-  const index = STAGE_START_EXP.findIndex((start, i) => state.exp < STAGE_START_EXP[i + 1] && state.exp >= start);
+  const index = STAGE_START_EXP.slice(0, GROWTH_STAGES.length).filter((start) => state.exp >= start).length - 1;
   return Math.min(Math.max(index, 0), GROWTH_STAGES.length - 1);
 }
 
@@ -56,7 +56,7 @@ function character(): CharacterDetailResponse {
     growth: {
       stageStartExp: start,
       nextStageExp: next,
-      progressPercent: Math.round(((state.exp - start) / (next - start)) * 100),
+      progressPercent: isMaxStage ? 100 : Math.round(((state.exp - start) / (next - start)) * 100),
       isMaxStage,
     },
     equipment: Object.entries(state.equipped).map(([equipSlot, inventoryId]) => {

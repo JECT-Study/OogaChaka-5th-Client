@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import {
   ACCESSORY_KIND_BY_NAME,
+  AVERAGE_XP_PER_MISSION,
   CHARACTER_STAGE_BY_GROWTH,
   CHARACTER_STAGE_NAMES,
 } from '@/constants/character';
@@ -116,7 +117,9 @@ export function toChildCharacter(
     currentXp,
     targetXp,
     nextLevel: next ?? stage,
-    remainingMissions: null,
+    remainingMissions: next
+      ? Math.max(1, Math.ceil(Math.max(nextStageExp - character.exp, 0) / AVERAGE_XP_PER_MISSION))
+      : null,
     equippedAccessoryId: character.equipment[0]?.inventoryId ?? null,
     accessories: inventory.map(toAccessory),
     canDrawGacha: true,
