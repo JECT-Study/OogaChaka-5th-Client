@@ -63,7 +63,8 @@ export const CHILD_MISSION_REQUEST_MESSAGES = {
   submit: '요청하기',
   submitFailed: '미션 요청을 보내지 못했어요. 다시 시도해 주세요.',
   sentTitle: '미션 요청을 보냈어요!',
-  sentDescription: '미션 요청을 무사히 전달하고 왔어요. 보호자가 함께 정해줄 때까지 잠시만 기다려주세요.',
+  sentDescription:
+    '미션 요청을 무사히 전달하고 왔어요. 보호자가 함께 정해줄 때까지 잠시만 기다려주세요.',
   sentAction: '미션 채팅으로',
 } as const;
 
@@ -103,7 +104,8 @@ export const CHILD_VERIFY_MESSAGES = {
     howTo: '브라우저 주소창 옆 자물쇠 아이콘에서 카메라 권한을 허용해 주세요.',
   },
   doneTitle: '인증 완료했어요!',
-  doneDescription: '보호자가 확인하고 있어요. 보호자 승인 후 포인트를 모을 수 있어요. 조금만 기다려주세요!',
+  doneDescription:
+    '보호자가 확인하고 있어요. 보호자 승인 후 포인트를 모을 수 있어요. 조금만 기다려주세요!',
   doneAction: '미션 목록으로',
 } as const;
 
@@ -197,6 +199,7 @@ export const CHILD_SETTINGS_MESSAGES = {
   },
   familyTitle: '가족 연결 관리',
   guardianProfile: (name: string, relation: string) => `${name} · ${relation}`,
+  guardianRelation: '보호자',
   viewProfile: '프로필 보기',
   familyConnectTitle: '가족 연결',
   familyConnectDescription: '연결된 가족과 미션과 보상을 함께 관리해요.',

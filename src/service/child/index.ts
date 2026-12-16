@@ -12,4 +12,3 @@ export {
   useRequestMission,
   useSubmitVerification,
 } from './useMissions';
-export { useGetChildSettings } from './useSettings';
