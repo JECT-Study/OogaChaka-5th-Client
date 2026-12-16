@@ -38,7 +38,8 @@ export function serializeQueryParams(params: Record<string, unknown>): string {
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
-  withCredentials: true,
+  // 인증은 Bearer 헤더로 처리하며, 서버 CORS가 Allow-Credentials를 내려주지 않아 쿠키 전송을 끈다.
+  withCredentials: false,
   headers: { Accept: 'application/json' },
   paramsSerializer: {
     serialize: serializeQueryParams,
