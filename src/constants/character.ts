@@ -29,16 +29,47 @@ export const ACCESSORY_IMAGE: Record<AccessoryKind, string> = {
   FLOWER: '/images/accessories/flower-crown.png',
 };
 
-export const ACCESSORY_ON_CHARACTER: Record<AccessoryKind, { top: string; width: string; rotate: number }> =
-  {
-    SANTA: { top: '4%', width: '34%', rotate: -8 },
-    KINDERGARTEN: { top: '6%', width: '38%', rotate: -6 },
-    PARTY: { top: '-2%', width: '26%', rotate: -10 },
-    SUNGLASSES: { top: '36%', width: '40%', rotate: 0 },
-    FLOWER: { top: '12%', width: '46%', rotate: 0 },
-  };
+export type AccessoryPlacement = { top: string; width: string; rotate: number };
 
-export const DEFAULT_ACCESSORY_PLACEMENT = { top: '4%', width: '34%', rotate: 0 };
+export const ACCESSORY_ON_CHARACTER: Record<AccessoryKind, Record<CharacterStage, AccessoryPlacement>> = {
+  SANTA: {
+    1: { top: '12%', width: '34%', rotate: -8 },
+    2: { top: '9%', width: '34%', rotate: -8 },
+    3: { top: '4.8%', width: '34%', rotate: -8 },
+    4: { top: '3.5%', width: '34%', rotate: -8 },
+  },
+  KINDERGARTEN: {
+    1: { top: '14%', width: '38%', rotate: -6 },
+    2: { top: '11%', width: '38%', rotate: -6 },
+    3: { top: '6.8%', width: '38%', rotate: -6 },
+    4: { top: '5.5%', width: '38%', rotate: -6 },
+  },
+  PARTY: {
+    1: { top: '5.6%', width: '32%', rotate: -10 },
+    2: { top: '2.6%', width: '32%', rotate: -10 },
+    3: { top: '-1.6%', width: '32%', rotate: -10 },
+    4: { top: '-2.9%', width: '32%', rotate: -10 },
+  },
+  SUNGLASSES: {
+    1: { top: '36%', width: '40%', rotate: 0 },
+    2: { top: '40%', width: '40%', rotate: 0 },
+    3: { top: '36.5%', width: '40%', rotate: 0 },
+    4: { top: '38%', width: '40%', rotate: 0 },
+  },
+  FLOWER: {
+    1: { top: '23%', width: '46%', rotate: 0 },
+    2: { top: '20%', width: '46%', rotate: 0 },
+    3: { top: '15.8%', width: '46%', rotate: 0 },
+    4: { top: '14.5%', width: '46%', rotate: 0 },
+  },
+};
+
+export const DEFAULT_ACCESSORY_PLACEMENT: Record<CharacterStage, AccessoryPlacement> = {
+  1: { top: '12%', width: '34%', rotate: 0 },
+  2: { top: '9%', width: '34%', rotate: 0 },
+  3: { top: '4.8%', width: '34%', rotate: 0 },
+  4: { top: '3.5%', width: '34%', rotate: 0 },
+};
 
 export const CHARACTER_STAGE_BY_GROWTH: Record<string, CharacterStage> = {
   EGG: 1,
@@ -65,6 +96,8 @@ export const ACCESSORY_KIND_BY_NAME: Record<string, AccessoryKind> = {
 };
 
 export const AVERAGE_XP_PER_MISSION = 10;
+
+export const FIRST_STAGE_TARGET_XP = 60;
 
 export const CHARACTER_SEEN_STAGE_KEY = 'oogachaka:character-seen-stage';
 

@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import {
   ACCESSORY_KIND_BY_NAME,
   AVERAGE_XP_PER_MISSION,
+  FIRST_STAGE_TARGET_XP,
   CHARACTER_STAGE_BY_GROWTH,
   CHARACTER_STAGE_NAMES,
 } from '@/constants/character';
@@ -139,5 +140,21 @@ export function toGrowth(character: ChildCharacter): ChildGrowth {
     targetXp: character.targetXp,
     nextLevel: character.nextLevel,
     remainingMissions: character.remainingMissions,
+  };
+}
+
+export function defaultChildCharacter(nickname?: string | null): ChildCharacter {
+  return {
+    nickname: nickname?.trim() || CHARACTER_STAGE_NAMES[1],
+    stage: 1,
+    stageName: CHARACTER_STAGE_NAMES[1],
+    nextStageName: CHARACTER_STAGE_NAMES[2],
+    currentXp: 0,
+    targetXp: FIRST_STAGE_TARGET_XP,
+    nextLevel: 2,
+    remainingMissions: Math.ceil(FIRST_STAGE_TARGET_XP / AVERAGE_XP_PER_MISSION),
+    equippedAccessoryId: null,
+    accessories: [],
+    canDrawGacha: true,
   };
 }

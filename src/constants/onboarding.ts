@@ -134,6 +134,11 @@ export const ONBOARDING_MESSAGES = {
     },
     notice: '알림을 받지 않아도 우가차차의 모든 핵심 기능을 이용할 수 있어요.',
     later: '나중에 설정하기',
+    options: [
+      { id: 'ALL', label: '모든 알림 받기' },
+      { id: 'IMPORTANT', label: '중요한 알림만 받기' },
+      { id: 'LATER', label: '나중에 설정하기' },
+    ] as const,
     submit: '알림 받기',
   },
   waiting: {

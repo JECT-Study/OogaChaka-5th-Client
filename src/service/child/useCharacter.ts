@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
 import { fetchApi } from '@/service/api';
 import type { ApiEnvelope } from '@/service/auth/types';
 import type {
@@ -7,20 +8,60 @@ import type {
   GachaResult,
   InventoryPage,
 } from '@/types/child/character';
-import { toChildCharacter } from './childMappers';
+import { useSessionStore } from '@/store/sessionStore';
+import { defaultChildCharacter, toChildCharacter } from './childMappers';
 import { childKeys } from './childKeys';
 
 const CHARACTER = '/api/v1/characters/me';
 const INVENTORY_SIZE = 100;
+const DEFAULT_CHARACTER_NAME = '보리꼬리';
+
+function isCharacterNotFound(error: unknown) {
+  return (
+    axios.isAxiosError(error) &&
+    error.response?.status === 404 &&
+    (error.response.data as { code?: string } | undefined)?.code === 'CHARACTER_NOT_FOUND'
+  );
+}
+
+async function createCharacter() {
+  const profile = await fetchApi<ApiEnvelope<{ nickname: string }>>('/api/v1/users/me');
+  const name = profile.data.data.nickname.trim().slice(0, 30) || DEFAULT_CHARACTER_NAME;
+  try {
+    await fetchApi('/api/v1/characters', { method: 'POST', data: { name } });
+  } catch (error) {
+    if (!(axios.isAxiosError(error) && error.response?.status === 409)) throw error;
+  }
+}
+
+async function fetchCharacterDetail() {
+  try {
+    return (await fetchApi<ApiEnvelope<CharacterDetailResponse>>(CHARACTER)).data.data;
+  } catch (error) {
+    if (!isCharacterNotFound(error)) throw error;
+    await createCharacter();
+    return (await fetchApi<ApiEnvelope<CharacterDetailResponse>>(CHARACTER)).data.data;
+  }
+}
+
+async function fetchInventory() {
+  try {
+    const inventory = await fetchApi<ApiEnvelope<InventoryPage>>(`${CHARACTER}/inventory`, {
+      params: { page: 0, size: INVENTORY_SIZE },
+    });
+    return inventory.data.data.items;
+  } catch {
+    return [];
+  }
+}
 
 export async function fetchChildCharacter() {
-  const [character, inventory] = await Promise.all([
-    fetchApi<ApiEnvelope<CharacterDetailResponse>>(CHARACTER),
-    fetchApi<ApiEnvelope<InventoryPage>>(`${CHARACTER}/inventory`, {
-      params: { page: 0, size: INVENTORY_SIZE },
-    }),
-  ]);
-  return toChildCharacter(character.data.data, inventory.data.data.items);
+  try {
+    const character = await fetchCharacterDetail();
+    return toChildCharacter(character, await fetchInventory());
+  } catch {
+    return defaultChildCharacter(useSessionStore.getState().nickname);
+  }
 }
 
 export function useGetCharacter() {

@@ -64,7 +64,9 @@ const CharacterAvatar = forwardRef<CharacterAvatarHandle, CharacterAvatarProps>(
       void play(idle.src, idle.durationMs).catch(() => undefined);
     }
 
-    const placement = accessoryKind ? ACCESSORY_ON_CHARACTER[accessoryKind] : DEFAULT_ACCESSORY_PLACEMENT;
+    const placement = accessoryKind
+      ? ACCESSORY_ON_CHARACTER[accessoryKind][stage]
+      : DEFAULT_ACCESSORY_PLACEMENT[stage];
     const showAccessory = accessorySrc && !evolving && !accessoryBroken;
 
     return (
