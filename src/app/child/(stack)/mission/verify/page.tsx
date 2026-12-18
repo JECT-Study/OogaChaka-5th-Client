@@ -89,7 +89,7 @@ function VerificationForm({
     }
     if (mode === 'edit') {
       snackbar(M.saved, { message: true, position: 'bottom-center' });
-      router.replace(ROUTES.child.missionChat(mission.chatRoomId));
+      router.replace(ROUTES.child.missionVerify(mission.missionId));
       return;
     }
     submit.mutate(
@@ -164,8 +164,8 @@ function VerificationForm({
         description={M.doneDescription}
         actionLabel={M.doneAction}
         appearance="filled"
-        onAction={() => router.replace(ROUTES.child.missionChat(mission.chatRoomId))}
-        onClose={() => router.replace(ROUTES.child.missionChat(mission.chatRoomId))}
+        onAction={() => router.replace(ROUTES.child.mission)}
+        onClose={() => router.replace(ROUTES.child.mission)}
       />
     </form>
   );
@@ -178,6 +178,8 @@ function VerifyContent() {
   const missionId = Number.isSafeInteger(raw) && raw > 0 ? raw : null;
   const editRequested = params.get('mode') === 'edit';
   const { data, isError } = useGetMissionDetail(missionId);
+  const [creating, setCreating] = useState(false);
+  if (data?.canVerify && !creating) setCreating(true);
 
   if (!allowed) return null;
 
@@ -189,7 +191,7 @@ function VerifyContent() {
       </div>
     );
   } else if (data) {
-    if (data.canVerify) {
+    if (creating) {
       body = <VerificationForm mission={data} mode="create" />;
     } else if (data.verification && editRequested && data.status === 'PENDING_APPROVAL') {
       body = <VerificationForm mission={data} mode="edit" />;
