@@ -6,6 +6,7 @@ export type EquipSlot = 'HEAD' | 'BODY' | 'ACCESSORY';
 
 export interface Accessory {
   accessoryId: number;
+  itemId?: number;
   kind: AccessoryKind | null;
   name: string;
   description: string;
@@ -52,6 +53,17 @@ export interface InventoryItemResponse {
   isActive: boolean;
   isEquipped: boolean;
   acquiredAt: string;
+}
+
+export interface CharacterItemResponse {
+  itemId: number;
+  name: string;
+  description: string | null;
+  imageUrl: string | null;
+  price: number;
+  equipSlot: EquipSlot | string;
+  isActive: boolean;
+  isOwned: boolean;
 }
 
 export interface InventoryPage {

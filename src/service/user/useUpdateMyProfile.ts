@@ -4,6 +4,7 @@ import { USER_ERROR_MESSAGES } from '@/constants/onboarding';
 import { fetchApi } from '@/service/api';
 import type { ApiEnvelope } from '@/service/auth/types';
 import { parseProblemError } from '@/service/problemError';
+import { toUploadImage } from '@/lib/toUploadImage';
 import { useSessionStore } from '@/store/sessionStore';
 import type { MyProfile, UpdateMyProfileInput } from '@/types/user/types';
 
@@ -11,12 +12,12 @@ interface IUseUpdateMyProfileOptions {
   onSuccess?: (profile: MyProfile) => void;
 }
 
-function toBody({ nickname, image }: UpdateMyProfileInput) {
+async function toBody({ nickname, image }: UpdateMyProfileInput) {
   const request = { nickname: nickname.trim() };
   if (!image) return request;
   const body = new FormData();
   body.append('request', new Blob([JSON.stringify(request)], { type: 'application/json' }));
-  body.append('file', image);
+  body.append('file', await toUploadImage(image));
   return body;
 }
 
@@ -27,7 +28,7 @@ export function useUpdateMyProfile(options?: IUseUpdateMyProfileOptions) {
     mutationFn: async (input: UpdateMyProfileInput) => {
       const response = await fetchApi<ApiEnvelope<MyProfile>>('/api/v1/users/me', {
         method: 'PATCH',
-        data: toBody(input),
+        data: await toBody(input),
       });
       return response.data.data;
     },

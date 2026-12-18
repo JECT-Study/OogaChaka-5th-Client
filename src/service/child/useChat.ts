@@ -20,6 +20,7 @@ import type {
 import { childKeys } from './childKeys';
 import { today } from './childMappers';
 import { fetchMissions } from './useGetChildHome';
+import { toUploadImage } from '@/lib/toUploadImage';
 
 const BASE = '/api/v1/missions';
 
@@ -207,7 +208,7 @@ export function useSendChatMessage(missionId: number | null) {
       if (!payload.image) return;
       const body = new FormData();
       body.append('request', new Blob([JSON.stringify({ message: null })], { type: 'application/json' }));
-      body.append('file', payload.image);
+      body.append('file', await toUploadImage(payload.image));
       await fetchApi(`${BASE}/${missionId}/completion-requests`, { method: 'POST', data: body });
     },
     onSuccess: (_, payload) => {

@@ -156,7 +156,7 @@ export const ONBOARDING_MESSAGES = {
     title: '초대 코드 입력',
     label: '가족 초대 링크',
     inputAriaLabel: '6자리 초대 코드',
-    expiryNotice: '이 코드는 48시간 후에 만료됩니다.',
+    expiryNotice: '이 코드는 5분 후에 만료됩니다.',
     expired: '초대 코드가 만료되었어요.',
     submit: '완료',
     success: '인증을 성공적으로 완료했어요!',

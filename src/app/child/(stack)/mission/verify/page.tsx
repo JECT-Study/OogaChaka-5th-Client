@@ -11,6 +11,7 @@ import TextArea from '@/components/common/text/TextArea';
 import { BottomActionBar } from '@/components/onboarding';
 import { CHILD_MISSION_DETAIL_MESSAGES, CHILD_VERIFY_MESSAGES as M, ROUTES } from '@/constants';
 import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
+import { parseProblemError } from '@/service/problemError';
 import { useRequireRole } from '@/hook/useRequireRole';
 import { useGetMissionDetail, useSubmitVerification } from '@/service/child';
 import type { ChildMissionDetail } from '@/types/child/mission';
@@ -85,7 +86,14 @@ function VerificationForm({ mission, mode }: { mission: ChildMissionDetail; mode
           snackbar(M.saved, { message: true, position: 'bottom-center' });
           router.replace(ROUTES.child.missionVerify(mission.missionId));
         },
-        onError: () => snackbar(M.uploadFailed, { message: false, position: 'bottom-center' }),
+        onError: (error) => {
+          const { status, code } = parseProblemError(error, {});
+          console.error('[mission verification]', status, code, error);
+          snackbar(status ? `${M.uploadFailed} (${status}${code ? ` ${code}` : ''})` : M.uploadFailed, {
+            message: false,
+            position: 'bottom-center',
+          });
+        },
       },
     );
   }
@@ -143,8 +151,8 @@ function VerificationForm({ mission, mode }: { mission: ChildMissionDetail; mode
         description={M.doneDescription}
         actionLabel={M.doneAction}
         appearance="filled"
-        onAction={() => router.replace(ROUTES.child.mission)}
-        onClose={() => router.replace(ROUTES.child.mission)}
+        onAction={() => router.replace(ROUTES.child.missionChat(mission.chatRoomId))}
+        onClose={() => router.replace(ROUTES.child.missionChat(mission.chatRoomId))}
       />
     </form>
   );
@@ -168,13 +176,18 @@ function VerifyContent() {
       </div>
     );
   } else if (data) {
-    const submitted = data.verification !== null && data.status !== 'RETRY';
-    if (submitted && editRequested && data.status === 'PENDING_APPROVAL') {
+    if (data.canVerify) {
+      body = <VerificationForm mission={data} mode="create" />;
+    } else if (data.verification && editRequested && data.status === 'PENDING_APPROVAL') {
       body = <VerificationForm mission={data} mode="edit" />;
-    } else if (submitted) {
+    } else if (data.verification) {
       body = <VerificationView mission={data} />;
     } else {
-      body = <VerificationForm mission={data} mode="create" />;
+      body = (
+        <div className="-mx-5 flex flex-1 items-center">
+          <Empty title={CHILD_MISSION_DETAIL_MESSAGES.notFound} />
+        </div>
+      );
     }
   }
 

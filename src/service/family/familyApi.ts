@@ -7,6 +7,7 @@ import type {
   JoinFamilyRequest,
   JoinFamilyResult,
 } from '@/types/family/types';
+import { toUploadImage } from '@/lib/toUploadImage';
 
 const PREFIX = '/api/v1/families';
 const DEFAULT_CHILD_IMAGE = '/images/character/character-01-still.png';
@@ -25,7 +26,7 @@ export async function createFamily({ childNickname, image }: CreateFamilyInput) 
       type: 'application/json',
     }),
   );
-  body.append('file', image ?? (await loadDefaultImage()));
+  body.append('file', await toUploadImage(image ?? (await loadDefaultImage())));
   const { data } = await api.post<ApiEnvelope<Family>>(PREFIX, body);
   return data.data;
 }

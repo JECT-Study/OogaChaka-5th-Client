@@ -18,7 +18,6 @@ const state = {
   exp: 230,
   ownedIds: [2, 3] as number[],
   equipped: {} as Record<string, number>,
-  drawnToday: false,
 };
 
 function stageIndex() {
@@ -99,21 +98,5 @@ export const characterApiHandlers = [
     state.equipped = { [slot]: inventoryId };
     const item = CATALOG.find((entry) => entry.accessoryId === inventoryId)!;
     return ok({ equipSlot: slot, inventoryId, itemId: inventoryId, name: item.name, imageUrl: null });
-  }),
-];
-
-export const gachaHandlers = [
-  http.post('*/api/v1/children/me/character/gacha', ({ request }) => {
-    const { pathname } = new URL(request.url);
-    if (!hasBearerToken(request)) return unauthorized(pathname);
-    if (state.drawnToday) {
-      return problemResponse(pathname, 409, 'GACHA_ALREADY_DRAWN', 'Conflict', '오늘 이미 뽑음');
-    }
-    const candidates = CATALOG.filter((item) => !state.ownedIds.includes(item.accessoryId));
-    const pool = candidates.length > 0 ? candidates : CATALOG;
-    const accessory = pool[Math.floor(Math.random() * pool.length)];
-    if (!state.ownedIds.includes(accessory.accessoryId)) state.ownedIds.push(accessory.accessoryId);
-    state.drawnToday = true;
-    return HttpResponse.json({ data: { accessory } });
   }),
 ];

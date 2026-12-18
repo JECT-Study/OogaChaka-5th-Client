@@ -21,6 +21,7 @@ import {
   toTodayItem,
 } from './childMappers';
 import { fetchMissions } from './useGetChildHome';
+import { toUploadImage } from '@/lib/toUploadImage';
 
 const BASE = '/api/v1/missions';
 
@@ -106,7 +107,7 @@ export function useSubmitVerification(mode: 'create' | 'edit') {
           type: 'application/json',
         }),
       );
-      body.append('file', image);
+      body.append('file', await toUploadImage(image));
       await fetchApi(`${BASE}/${missionId}/completion-requests`, { method: 'POST', data: body });
     },
     onSuccess: () => void invalidate(),

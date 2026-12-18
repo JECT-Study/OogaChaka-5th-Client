@@ -9,6 +9,7 @@ import {
 import type {
   Accessory,
   CharacterDetailResponse,
+  CharacterItemResponse,
   CharacterStage,
   ChildCharacter,
   InventoryItemResponse,
@@ -78,6 +79,8 @@ export function toMissionDetail(mission: MissionDetailResponse): ChildMissionDet
         }
       : null,
     retryReason: status === 'RETRY' ? mission.rejectionReason : null,
+    canVerify: mission.status === 'TODO' || mission.status === 'REJECTED',
+    requested: mission.status === 'PROPOSED' || mission.status === 'PROPOSAL_REJECTED',
   };
 }
 
@@ -92,6 +95,19 @@ function toAccessoryKind(name: string) {
 export function toAccessory(item: InventoryItemResponse): Accessory {
   return {
     accessoryId: item.inventoryId,
+    itemId: item.itemId,
+    kind: toAccessoryKind(item.name),
+    name: item.name,
+    description: item.description ?? '',
+    imageUrl: item.imageUrl,
+    equipSlot: item.equipSlot,
+  };
+}
+
+export function toGachaAccessory(item: CharacterItemResponse): Accessory {
+  return {
+    accessoryId: item.itemId,
+    itemId: item.itemId,
     kind: toAccessoryKind(item.name),
     name: item.name,
     description: item.description ?? '',

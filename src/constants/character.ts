@@ -99,6 +99,14 @@ export const AVERAGE_XP_PER_MISSION = 10;
 
 export const FIRST_STAGE_TARGET_XP = 60;
 
+export const GACHA_LOCAL_POOL: { kind: AccessoryKind; name: string; equipSlot: string }[] = [
+  { kind: 'SANTA', name: '산타 모자', equipSlot: 'HEAD' },
+  { kind: 'KINDERGARTEN', name: '유치원 모자', equipSlot: 'HEAD' },
+  { kind: 'PARTY', name: '파티 모자', equipSlot: 'HEAD' },
+  { kind: 'SUNGLASSES', name: '선글라스', equipSlot: 'ACCESSORY' },
+  { kind: 'FLOWER', name: '꽃 왕관', equipSlot: 'HEAD' },
+];
+
 export const CHARACTER_SEEN_STAGE_KEY = 'oogachaka:character-seen-stage';
 
 export const GACHA_LOTTIE_PATH = '/lottie/gacha-draw.json';

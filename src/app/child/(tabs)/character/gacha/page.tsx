@@ -68,9 +68,17 @@ export default function GachaPage() {
 
   function handleTryOn() {
     if (!result) return;
-    equip.mutate({ slot: result.equipSlot, inventoryId: result.accessoryId }, {
-      onSettled: () => router.push(ROUTES.child.character),
-    });
+    const owned = data?.accessories.find(
+      (item) => result.itemId !== undefined && item.itemId === result.itemId,
+    );
+    if (!owned) {
+      router.push(ROUTES.child.character);
+      return;
+    }
+    equip.mutate(
+      { slot: owned.equipSlot, inventoryId: owned.accessoryId },
+      { onSettled: () => router.push(ROUTES.child.character) },
+    );
   }
 
   return (

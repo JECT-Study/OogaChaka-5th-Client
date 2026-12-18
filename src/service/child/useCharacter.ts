@@ -2,14 +2,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { fetchApi } from '@/service/api';
 import type { ApiEnvelope } from '@/service/auth/types';
+import { GACHA_LOCAL_POOL } from '@/constants/character';
 import type {
+  Accessory,
   CharacterDetailResponse,
+  CharacterItemResponse,
   EquipSlot,
   GachaResult,
   InventoryPage,
 } from '@/types/child/character';
 import { useSessionStore } from '@/store/sessionStore';
-import { defaultChildCharacter, toChildCharacter } from './childMappers';
+import { defaultChildCharacter, toChildCharacter, toGachaAccessory } from './childMappers';
 import { childKeys } from './childKeys';
 
 const CHARACTER = '/api/v1/characters/me';
@@ -89,15 +92,35 @@ export function useEquipAccessory() {
   });
 }
 
+async function fetchGachaPool() {
+  try {
+    const response = await fetchApi<ApiEnvelope<{ items: CharacterItemResponse[] }>>(
+      '/api/v1/character-items',
+      { params: { page: 0, size: INVENTORY_SIZE } },
+    );
+    return response.data.data.items.filter((item) => item.isActive !== false).map(toGachaAccessory);
+  } catch {
+    return [];
+  }
+}
+
+function localGachaPool(): Accessory[] {
+  return GACHA_LOCAL_POOL.map((item, index) => ({
+    accessoryId: -(index + 1),
+    kind: item.kind,
+    name: item.name,
+    description: '',
+    imageUrl: null,
+    equipSlot: item.equipSlot,
+  }));
+}
+
 export function useDrawGacha() {
-  const invalidate = useInvalidateChild();
   return useMutation({
-    mutationFn: async () =>
-      (
-        await fetchApi<{ data: GachaResult }>('/api/v1/children/me/character/gacha', {
-          method: 'POST',
-        })
-      ).data.data,
-    onSuccess: () => void invalidate(),
+    mutationFn: async (): Promise<GachaResult> => {
+      const remote = await fetchGachaPool();
+      const pool = remote.length > 0 ? remote : localGachaPool();
+      return { accessory: pool[Math.floor(Math.random() * pool.length)] };
+    },
   });
 }
