@@ -1,4 +1,4 @@
-import type { AccessoryKind, CharacterStage } from './character';
+import type { CharacterStage, EquippedAccessory } from './character';
 
 export type ChildMissionFilter = 'ACTIVE' | 'ALL' | 'ENDED';
 
@@ -18,11 +18,11 @@ export interface ChildGrowth {
   nickname: string;
   stage: CharacterStage;
   stageName: string;
-  equippedAccessory: AccessoryKind | null;
+  equippedAccessory: EquippedAccessory | null;
   currentXp: number;
   targetXp: number;
   nextLevel: number;
-  remainingMissions: number;
+  remainingMissions: number | null;
 }
 
 export interface ChildTodaySummary {

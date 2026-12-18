@@ -35,7 +35,9 @@ export default function ChildGuidePage() {
                     className={cx('text-label-alternative transition-transform', open && 'rotate-180')}
                   />
                 </button>
-                {open && <p className="text-body-2-reading text-label-alternative">{item.body}</p>}
+                {open && item.body && (
+                  <p className="text-body-2-reading text-label-alternative">{item.body}</p>
+                )}
               </li>
             );
           })}

@@ -46,7 +46,7 @@ export default function ResultModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="child-result-title"
-        className="bg-common-0 flex w-full flex-col gap-6 rounded-[24px] p-5 [font-feature-settings:'ss10']"
+        className="bg-common-0 flex max-h-[calc(100dvh-40px)] w-full max-w-[335px] flex-col gap-6 overflow-y-auto rounded-[24px] p-5 [font-feature-settings:'ss10']"
       >
         <Thumbnail src={imageSrc} alt="" width="100%" className="aspect-[293/195] rounded-[16px]" />
         <div className="flex flex-col gap-3 text-center">

@@ -1,11 +1,7 @@
-export type UpdateMyProfileRequest = {
-  nickname: string;
-  termsAgreed: boolean;
-  marketingAgreed: boolean;
-};
+export type FamilyRole = 'PARENT' | 'CHILD';
 
 export type UpdateMyProfileInput = {
-  request: UpdateMyProfileRequest;
+  nickname: string;
   image?: File;
 };
 
@@ -13,12 +9,16 @@ export type MyProfile = {
   userId: number;
   nickname: string;
   profileImageUrl: string | null;
-  marketingAgreed: boolean;
+  familyRole: FamilyRole | null;
+};
+
+export type PushPreference = {
+  enabled: boolean;
 };
 
 export const NICKNAME_PATTERN = /^[A-Za-z0-9가-힣]{2,8}$/;
 
 export const PROFILE_IMAGE_CONSTRAINTS = {
   MAX_BYTES: 5 * 1024 * 1024,
-  ACCEPTED_MIME_TYPES: ['image/jpeg', 'image/png', 'image/webp'] as const,
+  ACCEPTED_MIME_TYPES: ['image/jpeg', 'image/png'] as const,
 };
