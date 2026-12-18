@@ -164,8 +164,8 @@ function VerificationForm({
         description={M.doneDescription}
         actionLabel={M.doneAction}
         appearance="filled"
-        onAction={() => router.replace(ROUTES.child.mission)}
-        onClose={() => router.replace(ROUTES.child.mission)}
+        onAction={() => router.replace(ROUTES.child.missionChat(mission.chatRoomId))}
+        onClose={() => router.replace(ROUTES.child.missionChat(mission.chatRoomId))}
       />
     </form>
   );

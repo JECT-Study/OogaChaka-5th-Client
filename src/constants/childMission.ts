@@ -104,7 +104,7 @@ export const CHILD_VERIFY_MESSAGES = {
   },
   doneTitle: '인증 완료했어요!',
   doneDescription: '보호자가 확인하고 있어요. 보호자 승인 후 포인트를 모을 수 있어요. 조금만 기다려주세요!',
-  doneAction: '미션 목록으로',
+  doneAction: '미션 채팅으로',
 } as const;
 
 export const CHILD_RESULT_MESSAGES = {
