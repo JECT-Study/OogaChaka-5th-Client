@@ -78,10 +78,7 @@ export default function AccountSetupPage() {
         loading={pending}
         onClose={() => setConsentOpen(false)}
         onAgree={() =>
-          updateProfile.mutate({
-            request: { nickname, termsAgreed: true, marketingAgreed: false },
-            image,
-          })
+          updateProfile.mutate({ nickname, image })
         }
       />
     </div>

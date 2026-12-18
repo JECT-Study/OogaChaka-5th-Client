@@ -134,6 +134,11 @@ export const ONBOARDING_MESSAGES = {
     },
     notice: '알림을 받지 않아도 우가차차의 모든 핵심 기능을 이용할 수 있어요.',
     later: '나중에 설정하기',
+    options: [
+      { id: 'ALL', label: '모든 알림 받기' },
+      { id: 'IMPORTANT', label: '중요한 알림만 받기' },
+      { id: 'LATER', label: '나중에 설정하기' },
+    ] as const,
     submit: '알림 받기',
   },
   waiting: {
@@ -151,7 +156,7 @@ export const ONBOARDING_MESSAGES = {
     title: '초대 코드 입력',
     label: '가족 초대 링크',
     inputAriaLabel: '6자리 초대 코드',
-    expiryNotice: '이 코드는 48시간 후에 만료됩니다.',
+    expiryNotice: '이 코드는 5분 후에 만료됩니다.',
     expired: '초대 코드가 만료되었어요.',
     submit: '완료',
     success: '인증을 성공적으로 완료했어요!',

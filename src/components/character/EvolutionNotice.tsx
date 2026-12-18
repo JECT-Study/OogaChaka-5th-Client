@@ -22,7 +22,7 @@ export default function EvolutionNotice({ open, message, onClose }: EvolutionNot
         role="alertdialog"
         aria-modal="true"
         aria-label={message}
-        className="bg-princeton-orange-10 relative w-full rounded-[24px] px-6 py-7 text-center"
+        className="bg-princeton-orange-10 relative w-full max-w-[335px] rounded-[24px] px-6 py-7 text-center"
       >
         <button
           type="button"

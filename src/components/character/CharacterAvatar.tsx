@@ -8,8 +8,10 @@ import {
   CHARACTER_IDLE,
   CHARACTER_MESSAGES,
   CHARACTER_STILL,
+  DEFAULT_ACCESSORY_PLACEMENT,
 } from '@/constants/character';
-import type { AccessoryKind, CharacterStage } from '@/types/child/character';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
+import type { CharacterStage, EquippedAccessory } from '@/types/child/character';
 import { preloadAnimatedImage, useAnimatedImage } from './useAnimatedImage';
 
 export type CharacterAvatarHandle = {
@@ -18,7 +20,7 @@ export type CharacterAvatarHandle = {
 
 type CharacterAvatarProps = {
   stage: CharacterStage;
-  accessory: AccessoryKind | null;
+  accessory: EquippedAccessory | null;
   alt: string;
   size?: number;
 };
@@ -33,7 +35,11 @@ const CharacterAvatar = forwardRef<CharacterAvatarHandle, CharacterAvatarProps>(
       preloadAnimatedImage(CHARACTER_IDLE[stage].src);
     }, [stage]);
 
-    useEffect(() => setAccessoryBroken(false), [accessory]);
+    const accessoryKind = accessory?.kind ?? null;
+    const serverImage = useProtectedImageUrl(accessoryKind ? null : accessory?.imageUrl);
+    const accessorySrc = accessoryKind ? ACCESSORY_IMAGE[accessoryKind] : serverImage;
+
+    useEffect(() => setAccessoryBroken(false), [accessorySrc]);
 
     useImperativeHandle(
       ref,
@@ -58,8 +64,10 @@ const CharacterAvatar = forwardRef<CharacterAvatarHandle, CharacterAvatarProps>(
       void play(idle.src, idle.durationMs).catch(() => undefined);
     }
 
-    const placement = accessory ? ACCESSORY_ON_CHARACTER[accessory] : null;
-    const showAccessory = accessory && placement && !evolving && !accessoryBroken;
+    const placement = accessoryKind
+      ? ACCESSORY_ON_CHARACTER[accessoryKind][stage]
+      : DEFAULT_ACCESSORY_PLACEMENT[stage];
+    const showAccessory = accessorySrc && !evolving && !accessoryBroken;
 
     return (
       <button
@@ -82,7 +90,7 @@ const CharacterAvatar = forwardRef<CharacterAvatarHandle, CharacterAvatarProps>(
         {showAccessory && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={ACCESSORY_IMAGE[accessory]}
+            src={accessorySrc}
             alt=""
             aria-hidden
             draggable={false}

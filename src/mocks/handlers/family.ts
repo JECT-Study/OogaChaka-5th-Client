@@ -127,4 +127,4 @@ const familyHandlersAll = [
 ];
 
 export const familyHandlers =
-  process.env.NEXT_PUBLIC_MOCK_FAMILY === 'true' ? familyHandlersAll : [];
+  familyHandlersAll;

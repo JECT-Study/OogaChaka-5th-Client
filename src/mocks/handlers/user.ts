@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import type { MyProfile, UpdateMyProfileRequest } from '@/types/user/types';
+import type { MyProfile } from '@/types/user/types';
 import {
   NICKNAME_PATTERN,
   fileToDataUrl,
@@ -15,43 +15,64 @@ let profile: MyProfile = {
   userId: MOCK_PARENT_ID,
   nickname: '보호자',
   profileImageUrl: null,
-  marketingAgreed: false,
+  familyRole: null,
 };
 
-export const userHandlers = [
-  http.put('*/api/v1/users/me/profile', async ({ request }) => {
-    const { pathname } = new URL(request.url);
-    if (!hasBearerToken(request)) {
-      return problemResponse(pathname, 401, 'UNAUTHORIZED', 'Unauthorized', '액세스 토큰이 없음');
-    }
+let pushEnabled = true;
 
-    const form = await request.formData().catch(() => null);
-    const body = await readJsonPart<UpdateMyProfileRequest>(form?.get('request') ?? null);
-    const nickname = typeof body?.nickname === 'string' ? body.nickname.trim() : '';
+const unauthorized = (pathname: string) =>
+  problemResponse(pathname, 401, 'UNAUTHORIZED', 'Unauthorized', '액세스 토큰이 없음');
+
+const ok = <T,>(data: T) => HttpResponse.json({ code: 'OK', message: 'OK', data });
+
+export const userHandlers = [
+  http.get('*/api/v1/users/me', ({ request }) => {
+    const { pathname } = new URL(request.url);
+    if (!hasBearerToken(request)) return unauthorized(pathname);
+    return ok(profile);
+  }),
+
+  http.patch('*/api/v1/users/me', async ({ request }) => {
+    const { pathname } = new URL(request.url);
+    if (!hasBearerToken(request)) return unauthorized(pathname);
+
+    const isMultipart = request.headers.get('content-type')?.includes('multipart/form-data');
+    const form = isMultipart ? await request.formData() : null;
+    const body = form
+      ? await readJsonPart<{ nickname?: string }>(form.get('request'))
+      : ((await request.json().catch(() => null)) as { nickname?: string } | null);
+    const nickname = typeof body?.nickname === 'string' ? body.nickname.trim() : profile.nickname;
 
     if (!NICKNAME_PATTERN.test(nickname)) {
-      return problemResponse(
-        pathname,
-        400,
-        'INVALID_NICKNAME',
-        'Bad Request',
-        '닉네임은 2~8자 영어/한글/숫자만 허용',
-      );
-    }
-    if (body?.termsAgreed !== true) {
-      return problemResponse(pathname, 400, 'TERMS_NOT_AGREED', 'Bad Request', '필수 약관 미동의');
+      return problemResponse(pathname, 400, 'INVALID_REQUEST', 'Bad Request', '닉네임 형식 오류');
     }
 
-    const image = form?.get('image') ?? null;
-    const imageError = validateOptionalImage(pathname, image);
+    const file = form?.get('file') ?? null;
+    const imageError = validateOptionalImage(pathname, file);
     if (imageError) return imageError;
 
     profile = {
       ...profile,
       nickname,
-      marketingAgreed: body.marketingAgreed === true,
-      profileImageUrl: image instanceof File ? await fileToDataUrl(image) : profile.profileImageUrl,
+      profileImageUrl: file instanceof File ? await fileToDataUrl(file) : profile.profileImageUrl,
     };
-    return HttpResponse.json({ data: profile });
+    return ok(profile);
+  }),
+
+  http.get('*/api/v1/users/me/push-preference', ({ request }) => {
+    const { pathname } = new URL(request.url);
+    if (!hasBearerToken(request)) return unauthorized(pathname);
+    return ok({ enabled: pushEnabled });
+  }),
+
+  http.put('*/api/v1/users/me/push-preference', async ({ request }) => {
+    const { pathname } = new URL(request.url);
+    if (!hasBearerToken(request)) return unauthorized(pathname);
+    const body = (await request.json().catch(() => null)) as { enabled?: unknown } | null;
+    if (typeof body?.enabled !== 'boolean') {
+      return problemResponse(pathname, 400, 'INVALID_REQUEST', 'Bad Request', 'enabled 누락');
+    }
+    pushEnabled = body.enabled;
+    return ok({ enabled: pushEnabled });
   }),
 ];

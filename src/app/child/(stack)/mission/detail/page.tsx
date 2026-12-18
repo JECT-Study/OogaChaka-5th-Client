@@ -12,6 +12,10 @@ import { useGetMissionDetail } from '@/service/child';
 import type { ChildMissionDetail } from '@/types/child/mission';
 
 function primaryAction(mission: ChildMissionDetail) {
+  if (mission.requested) return null;
+  if (mission.canVerify && mission.status === 'IN_PROGRESS') {
+    return { label: M.verify, href: ROUTES.child.missionVerify(mission.missionId) };
+  }
   switch (mission.status) {
     case 'IN_PROGRESS':
       return { label: M.verify, href: ROUTES.child.missionVerify(mission.missionId) };
@@ -78,7 +82,9 @@ function DetailContent() {
         </InfoCard>
       </div>
 
-      <BottomActionBar onClick={() => router.push(action.href)}>{action.label}</BottomActionBar>
+      {action && (
+        <BottomActionBar onClick={() => router.push(action.href)}>{action.label}</BottomActionBar>
+      )}
     </div>
   );
 }
