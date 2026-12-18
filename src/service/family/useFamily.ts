@@ -57,9 +57,12 @@ export function useRefreshInviteCode() {
     mutationFn: refreshInviteCode,
     onSuccess: (invite) => {
       setInvite(invite);
-      queryClient.setQueryData<Family>(familyKeys.me, (prev) =>
-        prev ? { ...prev, ...invite } : prev,
-      );
+      const prev = queryClient.getQueryData<Family>(familyKeys.me);
+      if (prev) {
+        queryClient.setQueryData<Family>(familyKeys.me, { ...prev, ...invite });
+      } else {
+        void queryClient.invalidateQueries({ queryKey: familyKeys.me });
+      }
     },
     onError: toast,
   });

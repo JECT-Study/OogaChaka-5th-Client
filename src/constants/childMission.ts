@@ -201,6 +201,7 @@ export const CHILD_SETTINGS_MESSAGES = {
   },
   familyTitle: '가족 연결 관리',
   guardianProfile: (name: string, relation: string) => `${name} · ${relation}`,
+  guardianRelation: '보호자',
   viewProfile: '프로필 보기',
   familyConnectTitle: '가족 연결',
   familyConnectDescription: '연결된 가족과 미션과 보상을 함께 관리해요.',

@@ -2,57 +2,51 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { snackbar } from '@/components';
+import { Empty, snackbar } from '@/components';
 import ProfileViewScreen from '@/components/settings/ProfileViewScreen';
 import { PARENT_SETTINGS_MESSAGES, ROUTES } from '@/constants';
-import { useOverlayStore } from '@/store/useOverlayStore';
-import { useParentSettingsStore } from '@/store/useParentSettingsStore';
+import { isFamilyNotFound, useGetMyFamily } from '@/service/family';
 
 export default function ParentChildProfilePage() {
   const router = useRouter();
-  const { openOverlay } = useOverlayStore();
-  const childProfile = useParentSettingsStore((state) => state.childProfile);
-  const deleteChildProfile = useParentSettingsStore((state) => state.deleteChildProfile);
+  const { data: family, isPending, isError, error, refetch } = useGetMyFamily();
+  const child = family?.members.find((member) => member.familyRole === 'CHILD');
 
   const copy = PARENT_SETTINGS_MESSAGES.profile;
+  // 가족이 없거나(404) 자녀가 없으면 가족 연결 관리로 돌려보낸다.
+  const noChild = (!isPending && !isError && !child) || isFamilyNotFound(error);
 
   useEffect(() => {
-    if (!childProfile) {
-      router.replace(ROUTES.parent.settingsFamily);
-    }
-  }, [childProfile, router]);
+    if (noChild) router.replace(ROUTES.parent.settingsFamily);
+  }, [noChild, router]);
 
-  if (!childProfile) {
-    return null;
+  if (isError && !noChild) {
+    return (
+      <div className="bg-static-white flex min-h-0 flex-1 items-center">
+        <Empty
+          title={PARENT_SETTINGS_MESSAGES.family.loadFailed}
+          actionLabel={PARENT_SETTINGS_MESSAGES.family.retry}
+          onAction={() => void refetch()}
+        />
+      </div>
+    );
   }
 
-  function handleDeleteChild() {
-    openOverlay({
-      type: 'confirm-dialog',
-      title: copy.deleteChildModal.title,
-      description: copy.deleteChildModal.description,
-      secondaryLabel: copy.deleteChildModal.cancelLabel,
-      primaryLabel: copy.deleteChildModal.confirmLabel,
-      primaryAppearance: 'secondary',
-      onPrimary: () => {
-        deleteChildProfile();
-        snackbar(copy.deleteChildModal.successToast, {
-          message: true,
-          position: 'bottom-center',
-        });
-        router.replace(ROUTES.parent.settingsFamily);
-      },
-    });
+  if (!child) {
+    return <div className="bg-static-white flex min-h-0 flex-1 flex-col" />;
   }
 
   return (
     <ProfileViewScreen
       title={copy.childTitle}
-      nickname={childProfile.nickname}
-      avatarUrl={childProfile.avatarUrl}
+      nickname={child.nickname}
+      avatarUrl={child.profileImageUrl}
       accountTypeBody={copy.childAccountTypeBody}
       onEdit={() => router.push(ROUTES.parent.settingsChildProfileEdit())}
-      onDelete={handleDeleteChild}
+      // 자녀 프로필 삭제 API가 아직 없다.
+      onDelete={() =>
+        snackbar(copy.deleteChildUnsupported, { message: false, position: 'bottom-center' })
+      }
       onChangeImageClick={() => router.push(ROUTES.parent.settingsChildProfileEdit(true))}
     />
   );

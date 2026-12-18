@@ -92,11 +92,3 @@ export interface ChildChatRoomDetail {
   thumbnailUrl: string | null;
   messages: ChildChatMessage[];
 }
-
-export interface ChildSettings {
-  nickname: string;
-  profileImageUrl: string | null;
-  loginProvider: 'KAKAO' | 'NAVER' | 'GOOGLE' | null;
-  loginAccount: string | null;
-  guardian: { name: string; relation: string; profileImageUrl: string | null };
-}
