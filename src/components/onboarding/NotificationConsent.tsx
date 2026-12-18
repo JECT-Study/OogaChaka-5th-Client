@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { updatePushPreference } from '@/service/user/pushPreferenceApi';
 import { useState } from 'react';
 import { ChevronDown, Header } from '@/components';
 import { ONBOARDING_MESSAGES, ROUTES, type Role } from '@/constants';
@@ -25,10 +26,17 @@ export default function NotificationConsent({ role }: { role: Role }) {
   const copy = notification[role];
   const goHome = () => router.replace(ROUTES[role].home);
 
+  async function finish(enabled: boolean) {
+    setPending(true);
+    await updatePushPreference(enabled).catch(() => undefined);
+    goHome();
+  }
+
   async function handleSubmit() {
     setPending(true);
     await requestPermission();
-    goHome();
+    const granted = typeof Notification !== 'undefined' && Notification.permission === 'granted';
+    await finish(granted);
   }
 
   return (
@@ -43,7 +51,7 @@ export default function NotificationConsent({ role }: { role: Role }) {
         <button
           type="button"
           disabled={pending}
-          onClick={goHome}
+          onClick={() => void finish(false)}
           className="border-line-normal-normal bg-static-white text-body-2-normal text-label-normal flex h-[50px] w-full items-center justify-between rounded-md border-[1.5px] px-4 font-semibold tracking-[0.021px]"
         >
           {notification.later}
