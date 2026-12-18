@@ -39,7 +39,9 @@ function VerificationView({ mission }: { mission: ChildMissionDetail }) {
         </section>
         <section className="flex flex-col gap-2">
           <RequiredSectionTitle title={M.dateLabel} required={false} />
-          <p className="text-body-1-reading text-label-neutral">{formatDate(verification.verifiedAt)}</p>
+          <p className="text-body-1-reading text-label-neutral">
+            {formatDate(verification.verifiedAt)}
+          </p>
         </section>
         {verification.message && (
           <section className="flex flex-col gap-2">
@@ -51,7 +53,9 @@ function VerificationView({ mission }: { mission: ChildMissionDetail }) {
         )}
       </div>
       {mission.status === 'PENDING_APPROVAL' && (
-        <BottomActionBar onClick={() => router.push(ROUTES.child.missionVerify(mission.missionId, true))}>
+        <BottomActionBar
+          onClick={() => router.push(ROUTES.child.missionVerify(mission.missionId, true))}
+        >
           {M.edit}
         </BottomActionBar>
       )}
@@ -59,11 +63,19 @@ function VerificationView({ mission }: { mission: ChildMissionDetail }) {
   );
 }
 
-function VerificationForm({ mission, mode }: { mission: ChildMissionDetail; mode: 'create' | 'edit' }) {
+function VerificationForm({
+  mission,
+  mode,
+}: {
+  mission: ChildMissionDetail;
+  mode: 'create' | 'edit';
+}) {
   const router = useRouter();
   const submit = useSubmitVerification(mode);
   const [file, setFile] = useState<File | null>(null);
-  const [message, setMessage] = useState(mode === 'edit' ? (mission.verification?.message ?? '') : '');
+  const [message, setMessage] = useState(
+    mode === 'edit' ? (mission.verification?.message ?? '') : '',
+  );
   const [done, setDone] = useState(false);
   const existingPhoto = useProtectedImageUrl(
     mode === 'edit' ? (mission.verification?.photoUrl ?? null) : null,
@@ -75,24 +87,25 @@ function VerificationForm({ mission, mode }: { mission: ChildMissionDetail; mode
       snackbar(M.requiredMissing, { message: false, position: 'bottom-center' });
       return;
     }
+    if (mode === 'edit') {
+      snackbar(M.saved, { message: true, position: 'bottom-center' });
+      router.replace(ROUTES.child.missionChat(mission.chatRoomId));
+      return;
+    }
     submit.mutate(
       { missionId: mission.missionId, image: file, message },
       {
-        onSuccess: () => {
-          if (mode === 'create') {
-            setDone(true);
-            return;
-          }
-          snackbar(M.saved, { message: true, position: 'bottom-center' });
-          router.replace(ROUTES.child.missionVerify(mission.missionId));
-        },
+        onSuccess: () => setDone(true),
         onError: (error) => {
           const { status, code } = parseProblemError(error, {});
           console.error('[mission verification]', status, code, error);
-          snackbar(status ? `${M.uploadFailed} (${status}${code ? ` ${code}` : ''})` : M.uploadFailed, {
-            message: false,
-            position: 'bottom-center',
-          });
+          snackbar(
+            status ? `${M.uploadFailed} (${status}${code ? ` ${code}` : ''})` : M.uploadFailed,
+            {
+              message: false,
+              position: 'bottom-center',
+            },
+          );
         },
       },
     );

@@ -9,21 +9,31 @@ import {
 import SettingsHeader from '@/components/settings/SettingsHeader';
 import SettingsInfoCard from '@/components/settings/SettingsInfoCard';
 import { PARENT_SETTINGS_MESSAGES } from '@/constants';
-import { useParentSettingsStore } from '@/store/useParentSettingsStore';
+import { useGetMyFamily, useRefreshInviteCode } from '@/service/family';
+import { useOnboardingStore } from '@/store/onboardingStore';
 
 export default function ParentFamilyInvitePage() {
   const router = useRouter();
-  const inviteCode = useParentSettingsStore((state) => state.inviteCode);
-  const regenerateInviteCode = useParentSettingsStore((state) => state.regenerateInviteCode);
+  const { data: family } = useGetMyFamily();
+  const issued = useOnboardingStore((state) => state.invite);
+  const refreshInviteCode = useRefreshInviteCode();
+
+  const candidate = issued ?? (family?.inviteCode && family.inviteCodeExpiresAt
+    ? { inviteCode: family.inviteCode, inviteCodeExpiresAt: family.inviteCodeExpiresAt }
+    : null);
+  const inviteCode =
+    candidate && Date.parse(candidate.inviteCodeExpiresAt) > Date.now() ? candidate.inviteCode : null;
 
   const copy = PARENT_SETTINGS_MESSAGES.familyInvite;
 
   function handleIssueNewCode() {
-    regenerateInviteCode();
-    snackbar(copy.newCodeToast, {
-      message: true,
-      position: 'bottom-center',
-      style: { marginBottom: '80px' },
+    refreshInviteCode.mutate(undefined, {
+      onSuccess: () =>
+        snackbar(copy.newCodeToast, {
+          message: true,
+          position: 'bottom-center',
+          style: { marginBottom: '80px' },
+        }),
     });
   }
 
@@ -62,6 +72,7 @@ export default function ParentFamilyInvitePage() {
           appearance="outlined"
           width="100%"
           style={SETTINGS_OUTLINED_PRIMARY_STYLE}
+          disabled={refreshInviteCode.isPending}
           onClick={handleIssueNewCode}
         >
           {copy.newCodeLabel}

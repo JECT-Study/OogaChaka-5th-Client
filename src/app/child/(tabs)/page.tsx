@@ -36,7 +36,7 @@ export default function ChildHomePage() {
   const { growth, today, missions } = data;
 
   return (
-    <div className="pt-safe flex flex-col gap-6 pt-3 pb-6">
+    <div className="flex flex-col gap-6 pt-[calc(var(--safe-area-top)+20px)] pb-6">
       <GrowthCard growth={growth} />
 
       <section className="flex flex-col gap-3">
