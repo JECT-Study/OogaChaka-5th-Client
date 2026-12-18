@@ -1,6 +1,7 @@
 'use client';
 
 import Avatar from '@/components/common/avatar/Avatar';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import Button from '@/components/common/button/Button';
 import MarketKebabMenu from '@/components/market/MarketKebabMenu';
 import { PARENT_SETTINGS_MESSAGES } from '@/constants/settings';
@@ -28,6 +29,8 @@ export default function ProfileViewScreen({
   onChangeImageClick,
 }: IProfileViewScreenProps) {
   const copy = PARENT_SETTINGS_MESSAGES.profile;
+  // 프로필 이미지(/api/v1/images/**)는 Bearer 토큰이 있어야 내려온다.
+  const avatarSrc = useProtectedImageUrl(avatarUrl);
 
   return (
     <div className="bg-static-white flex min-h-0 flex-1 flex-col">
@@ -57,7 +60,7 @@ export default function ProfileViewScreen({
           <Avatar
             width={76}
             height={76}
-            src={avatarUrl ?? undefined}
+            src={avatarSrc ?? undefined}
             alt={`${nickname} 프로필 이미지`}
           />
           <Button

@@ -1,25 +1,25 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Button, snackbar } from '@/components';
+import { Button, Empty, snackbar } from '@/components';
 import { SETTINGS_SECONDARY_BUTTON_STYLE } from '@/components/settings/buttonStyles';
 import SettingsHeader from '@/components/settings/SettingsHeader';
 import SettingsInfoCard from '@/components/settings/SettingsInfoCard';
 import SettingsMenuItem from '@/components/settings/SettingsMenuItem';
 import SettingsProfileCard from '@/components/settings/SettingsProfileCard';
 import { PARENT_SETTINGS_MESSAGES, ROUTES } from '@/constants';
+import { isFamilyNotFound, useGetMyFamily } from '@/service/family';
 import { useOverlayStore } from '@/store/useOverlayStore';
-import { useParentSettingsStore } from '@/store/useParentSettingsStore';
 
 export default function ParentFamilySettingsPage() {
   const router = useRouter();
   const { openOverlay } = useOverlayStore();
-  const childProfile = useParentSettingsStore((state) => state.childProfile);
-  const isFamilyConnected = useParentSettingsStore((state) => state.isFamilyConnected);
-  const disconnectFamily = useParentSettingsStore((state) => state.disconnectFamily);
+  const { data: family, isPending, isError, error, refetch } = useGetMyFamily();
+  const connectedChild = family?.members.find(
+    (member) => member.familyRole === 'CHILD' && member.connected,
+  );
 
   const copy = PARENT_SETTINGS_MESSAGES.family;
-  const hasConnectedFamily = isFamilyConnected && childProfile !== null;
 
   function handleDisconnectClick() {
     openOverlay({
@@ -29,12 +29,9 @@ export default function ParentFamilySettingsPage() {
       secondaryLabel: copy.disconnectModal.cancelLabel,
       primaryLabel: copy.disconnectModal.confirmLabel,
       primaryAppearance: 'outlined',
+      // 가족 연결 해제 API가 아직 없다.
       onPrimary: () => {
-        disconnectFamily();
-        snackbar(copy.disconnectModal.successToast, {
-          message: true,
-          position: 'bottom-center',
-        });
+        snackbar(copy.disconnectUnsupported, { message: false, position: 'bottom-center' });
       },
     });
   }
@@ -43,12 +40,16 @@ export default function ParentFamilySettingsPage() {
     <div className="bg-static-white flex min-h-0 flex-1 flex-col">
       <SettingsHeader title={copy.title} />
 
-      {hasConnectedFamily ? (
+      {isPending ? null : isError && !isFamilyNotFound(error) ? (
+        <div className="flex min-h-0 flex-1 items-center">
+          <Empty title={copy.loadFailed} actionLabel={copy.retry} onAction={() => void refetch()} />
+        </div>
+      ) : connectedChild ? (
         <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto pt-6 pb-8">
           <SettingsProfileCard
-            name={copy.childCardName(childProfile.nickname)}
+            name={copy.childCardName(connectedChild.nickname)}
             subtitle={copy.childCardSubtitle}
-            avatarUrl={childProfile.avatarUrl}
+            avatarUrl={connectedChild.profileImageUrl}
             onClick={() => router.push(ROUTES.parent.settingsChildProfile)}
           />
 

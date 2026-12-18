@@ -16,6 +16,9 @@ import { useRequireRole } from '@/hook/useRequireRole';
 import { useGetMissionDetail, useSubmitVerification } from '@/service/child';
 import type { ChildMissionDetail } from '@/types/child/mission';
 
+// 서버에 인증 수정 API가 없어 수정 화면으로 들어가는 길을 막아 둔다. API가 생기면 true로 바꾼다.
+const VERIFICATION_EDIT_SUPPORTED: boolean = false;
+
 const formatDate = (value: string) => dayjs(value).format('YY.MM.DD');
 
 function VerificationView({ mission }: { mission: ChildMissionDetail }) {
@@ -52,7 +55,7 @@ function VerificationView({ mission }: { mission: ChildMissionDetail }) {
           </section>
         )}
       </div>
-      {mission.status === 'PENDING_APPROVAL' && (
+      {VERIFICATION_EDIT_SUPPORTED && mission.status === 'PENDING_APPROVAL' && (
         <BottomActionBar
           onClick={() => router.push(ROUTES.child.missionVerify(mission.missionId, true))}
         >
@@ -85,11 +88,6 @@ function VerificationForm({
     event.preventDefault();
     if (!file && !existingPhoto) {
       snackbar(M.requiredMissing, { message: false, position: 'bottom-center' });
-      return;
-    }
-    if (mode === 'edit') {
-      snackbar(M.saved, { message: true, position: 'bottom-center' });
-      router.replace(ROUTES.child.missionVerify(mission.missionId));
       return;
     }
     submit.mutate(
@@ -164,7 +162,7 @@ function VerificationForm({
         description={M.doneDescription}
         actionLabel={M.doneAction}
         appearance="filled"
-        onAction={() => router.replace(ROUTES.child.mission)}
+        onAction={() => router.replace(ROUTES.child.missionChat(mission.chatRoomId))}
         onClose={() => router.replace(ROUTES.child.mission)}
       />
     </form>
@@ -176,7 +174,7 @@ function VerifyContent() {
   const params = useSearchParams();
   const raw = Number(params.get('missionId'));
   const missionId = Number.isSafeInteger(raw) && raw > 0 ? raw : null;
-  const editRequested = params.get('mode') === 'edit';
+  const editRequested = VERIFICATION_EDIT_SUPPORTED && params.get('mode') === 'edit';
   const { data, isError } = useGetMissionDetail(missionId);
   const [creating, setCreating] = useState(false);
   if (data?.canVerify && !creating) setCreating(true);

@@ -65,6 +65,12 @@ export const PARENT_SETTINGS_MESSAGES = {
     editSaveLabel: '저장하기',
     editConfirmLabel: '확인',
     savedToast: '변경 사항을 저장했어요',
+    imageTypeError: 'JPEG, PNG 형식의 사진만 올릴 수 있어요.',
+    imageSizeError: '사진 용량은 최대 5MB까지 올릴 수 있어요.',
+    imageResetUnsupported: '기본 이미지로 초기화는 아직 지원하지 않아요.',
+    deleteChildUnsupported: '자녀 프로필 삭제는 아직 지원하지 않아요.',
+    loadFailed: '프로필을 불러오지 못했어요.',
+    retry: '다시 시도',
     menuDelete: '삭제하기',
     menuEdit: '수정하기',
     imageSheet: {
@@ -129,6 +135,9 @@ export const PARENT_SETTINGS_MESSAGES = {
     emptyTitle: '아직 연결된 가족이 없어요',
     emptyBody: '가족과 연결하고 함께 미션을 시작해 보세요.',
     shareInviteCodeLabel: '초대 코드 공유',
+    disconnectUnsupported: '가족 연결 해제는 아직 지원하지 않아요.',
+    loadFailed: '가족 정보를 불러오지 못했어요.',
+    retry: '다시 시도',
     disconnectModal: {
       title: '가족 연결을 해제할까요?',
       description: '진행 중인 미션과 보상, 포인트에 영향이 갈 수 있으니 유의해서 해제해주세요.',
@@ -155,6 +164,7 @@ export const PARENT_SETTINGS_MESSAGES = {
     saveLabel: '저장',
     newCodeToast: '새 초대 코드를 발급했어요.',
     savedToast: '초대 코드를 저장했어요.',
+    expiresAt: (time: string) => `${time}까지 사용할 수 있어요.`,
   },
   withdraw: {
     title: '회원 탈퇴',

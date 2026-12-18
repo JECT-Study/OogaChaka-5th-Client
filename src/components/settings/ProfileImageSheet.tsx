@@ -8,7 +8,8 @@ import { SETTINGS_OUTLINED_PRIMARY_STYLE, SETTINGS_SECONDARY_BUTTON_STYLE } from
 interface IProfileImageSheetProps {
   open: boolean;
   onClose: () => void;
-  onSelectImage: (dataUrl: string) => void;
+  /** 미리보기용 data URL과 업로드용 원본 파일 */
+  onSelectImage: (dataUrl: string, file: File) => void;
   onResetDefault: () => void;
 }
 
@@ -50,7 +51,7 @@ export default function ProfileImageSheet({
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        onSelectImage(reader.result);
+        onSelectImage(reader.result, file);
         onClose();
       }
     };

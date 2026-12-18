@@ -97,5 +97,6 @@ export const ROUTES = {
     settings: '/child/settings',
     settingsAccount: '/child/settings/account',
     settingsFamily: '/child/settings/family',
+    settingsNotifications: '/child/settings/notifications',
   },
 } as const;
