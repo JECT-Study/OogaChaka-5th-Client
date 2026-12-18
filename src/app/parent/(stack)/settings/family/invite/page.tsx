@@ -12,6 +12,7 @@ import SettingsHeader from '@/components/settings/SettingsHeader';
 import SettingsInfoCard from '@/components/settings/SettingsInfoCard';
 import { PARENT_SETTINGS_MESSAGES } from '@/constants';
 import { useGetMyFamily, useRefreshInviteCode } from '@/service/family';
+import { useOnboardingStore } from '@/store/onboardingStore';
 
 /** 만료 시각이 지나면 다시 그려서 코드를 가린다. */
 function useIsExpired(expiresAt: string | null | undefined) {
@@ -33,14 +34,17 @@ export default function ParentFamilyInvitePage() {
   const router = useRouter();
   // 초대 코드는 부모에게만 내려오며, 유효한 코드가 없으면 null이다.
   const { data: family } = useGetMyFamily();
+  // 방금 발급한 코드가 있으면 가족 조회 결과보다 먼저 쓴다.
+  const issued = useOnboardingStore((state) => state.invite);
   const refreshInviteCode = useRefreshInviteCode();
 
   const copy = PARENT_SETTINGS_MESSAGES.familyInvite;
-  const isExpired = useIsExpired(family?.inviteCodeExpiresAt);
-  const inviteCode = !isExpired ? (family?.inviteCode ?? null) : null;
+  const candidate = issued ?? family;
+  const isExpired = useIsExpired(candidate?.inviteCodeExpiresAt);
+  const inviteCode = !isExpired ? (candidate?.inviteCode ?? null) : null;
   const expiresAtLabel =
-    inviteCode && family?.inviteCodeExpiresAt
-      ? copy.expiresAt(dayjs(family.inviteCodeExpiresAt).format('HH:mm'))
+    inviteCode && candidate?.inviteCodeExpiresAt
+      ? copy.expiresAt(dayjs(candidate.inviteCodeExpiresAt).format('HH:mm'))
       : copy.helperText;
 
   function handleIssueNewCode() {

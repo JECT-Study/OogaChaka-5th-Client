@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { cx } from '@/components/common/text/Fieldstyles';
 import { ACCESSORY_IMAGE, CHARACTER_MESSAGES } from '@/constants/character';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import type { Accessory } from '@/types/child/character';
 
 type WardrobeCarouselProps = {
@@ -14,13 +15,15 @@ type WardrobeCarouselProps = {
 
 function AccessoryImage({ accessory }: { accessory: Accessory }) {
   const [broken, setBroken] = useState(false);
-  if (broken) {
+  const serverImage = useProtectedImageUrl(accessory.kind ? null : accessory.imageUrl);
+  const src = accessory.kind ? ACCESSORY_IMAGE[accessory.kind] : serverImage;
+  if (broken || !src) {
     return <span className="text-label-1-normal text-label-neutral">{accessory.name}</span>;
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={ACCESSORY_IMAGE[accessory.kind]}
+      src={src}
       alt=""
       draggable={false}
       onError={() => setBroken(true)}

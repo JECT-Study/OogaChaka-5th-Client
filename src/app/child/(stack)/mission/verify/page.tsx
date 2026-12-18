@@ -10,6 +10,8 @@ import VerificationSummary from '@/components/child/VerificationSummary';
 import TextArea from '@/components/common/text/TextArea';
 import { BottomActionBar } from '@/components/onboarding';
 import { CHILD_MISSION_DETAIL_MESSAGES, CHILD_VERIFY_MESSAGES as M, ROUTES } from '@/constants';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
+import { parseProblemError } from '@/service/problemError';
 import { useRequireRole } from '@/hook/useRequireRole';
 import { useGetMissionDetail, useSubmitVerification } from '@/service/child';
 import type { ChildMissionDetail } from '@/types/child/mission';
@@ -19,6 +21,7 @@ const formatDate = (value: string) => dayjs(value).format('YY.MM.DD');
 function VerificationView({ mission }: { mission: ChildMissionDetail }) {
   const router = useRouter();
   const verification = mission.verification;
+  const photo = useProtectedImageUrl(verification?.photoUrl);
   if (!verification) return null;
 
   return (
@@ -29,14 +32,16 @@ function VerificationView({ mission }: { mission: ChildMissionDetail }) {
           <RequiredSectionTitle title={M.photoLabel} required={false} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={verification.photoUrl}
+            src={photo ?? undefined}
             alt={M.photoLabel}
             className="aspect-[335/315] w-full rounded-[16px] object-cover"
           />
         </section>
         <section className="flex flex-col gap-2">
           <RequiredSectionTitle title={M.dateLabel} required={false} />
-          <p className="text-body-1-reading text-label-neutral">{formatDate(verification.verifiedAt)}</p>
+          <p className="text-body-1-reading text-label-neutral">
+            {formatDate(verification.verifiedAt)}
+          </p>
         </section>
         {verification.message && (
           <section className="flex flex-col gap-2">
@@ -48,7 +53,9 @@ function VerificationView({ mission }: { mission: ChildMissionDetail }) {
         )}
       </div>
       {mission.status === 'PENDING_APPROVAL' && (
-        <BottomActionBar onClick={() => router.push(ROUTES.child.missionVerify(mission.missionId, true))}>
+        <BottomActionBar
+          onClick={() => router.push(ROUTES.child.missionVerify(mission.missionId, true))}
+        >
           {M.edit}
         </BottomActionBar>
       )}
@@ -56,13 +63,23 @@ function VerificationView({ mission }: { mission: ChildMissionDetail }) {
   );
 }
 
-function VerificationForm({ mission, mode }: { mission: ChildMissionDetail; mode: 'create' | 'edit' }) {
+function VerificationForm({
+  mission,
+  mode,
+}: {
+  mission: ChildMissionDetail;
+  mode: 'create' | 'edit';
+}) {
   const router = useRouter();
   const submit = useSubmitVerification(mode);
   const [file, setFile] = useState<File | null>(null);
-  const [message, setMessage] = useState(mode === 'edit' ? (mission.verification?.message ?? '') : '');
+  const [message, setMessage] = useState(
+    mode === 'edit' ? (mission.verification?.message ?? '') : '',
+  );
   const [done, setDone] = useState(false);
-  const existingPhoto = mode === 'edit' ? (mission.verification?.photoUrl ?? null) : null;
+  const existingPhoto = useProtectedImageUrl(
+    mode === 'edit' ? (mission.verification?.photoUrl ?? null) : null,
+  );
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,18 +87,26 @@ function VerificationForm({ mission, mode }: { mission: ChildMissionDetail; mode
       snackbar(M.requiredMissing, { message: false, position: 'bottom-center' });
       return;
     }
+    if (mode === 'edit') {
+      snackbar(M.saved, { message: true, position: 'bottom-center' });
+      router.replace(ROUTES.child.missionVerify(mission.missionId));
+      return;
+    }
     submit.mutate(
       { missionId: mission.missionId, image: file, message },
       {
-        onSuccess: () => {
-          if (mode === 'create') {
-            setDone(true);
-            return;
-          }
-          snackbar(M.saved, { message: true, position: 'bottom-center' });
-          router.replace(ROUTES.child.missionVerify(mission.missionId));
+        onSuccess: () => setDone(true),
+        onError: (error) => {
+          const { status, code } = parseProblemError(error, {});
+          console.error('[mission verification]', status, code, error);
+          snackbar(
+            status ? `${M.uploadFailed} (${status}${code ? ` ${code}` : ''})` : M.uploadFailed,
+            {
+              message: false,
+              position: 'bottom-center',
+            },
+          );
         },
-        onError: () => snackbar(M.uploadFailed, { message: false, position: 'bottom-center' }),
       },
     );
   }
@@ -153,6 +178,8 @@ function VerifyContent() {
   const missionId = Number.isSafeInteger(raw) && raw > 0 ? raw : null;
   const editRequested = params.get('mode') === 'edit';
   const { data, isError } = useGetMissionDetail(missionId);
+  const [creating, setCreating] = useState(false);
+  if (data?.canVerify && !creating) setCreating(true);
 
   if (!allowed) return null;
 
@@ -164,13 +191,18 @@ function VerifyContent() {
       </div>
     );
   } else if (data) {
-    const submitted = data.verification !== null && data.status !== 'RETRY';
-    if (submitted && editRequested && data.status === 'PENDING_APPROVAL') {
+    if (creating) {
+      body = <VerificationForm mission={data} mode="create" />;
+    } else if (data.verification && editRequested && data.status === 'PENDING_APPROVAL') {
       body = <VerificationForm mission={data} mode="edit" />;
-    } else if (submitted) {
+    } else if (data.verification) {
       body = <VerificationView mission={data} />;
     } else {
-      body = <VerificationForm mission={data} mode="create" />;
+      body = (
+        <div className="-mx-5 flex flex-1 items-center">
+          <Empty title={CHILD_MISSION_DETAIL_MESSAGES.notFound} />
+        </div>
+      );
     }
   }
 

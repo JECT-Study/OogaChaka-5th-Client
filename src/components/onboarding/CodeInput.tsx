@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type ChangeEvent } from 'react';
 import { cx } from '@/components/common/text/Fieldstyles';
+import { hangulToQwerty } from '@/lib/hangulToQwerty';
 
 type CodeInputProps = {
   value: string;
@@ -28,7 +29,12 @@ export default function CodeInput({
   const cursorIndex = Math.min(value.length, length - 1);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    onChange(event.target.value.replace(/[^0-9a-zA-Z]/g, '').toUpperCase().slice(0, length));
+    onChange(
+      hangulToQwerty(event.target.value)
+        .replace(/[^0-9a-zA-Z]/g, '')
+        .toUpperCase()
+        .slice(0, length),
+    );
   }
 
   return (
@@ -65,7 +71,6 @@ export default function CodeInput({
         autoCorrect="off"
         spellCheck={false}
         autoComplete="one-time-code"
-        maxLength={length}
         value={value}
         disabled={disabled}
         aria-label={ariaLabel}

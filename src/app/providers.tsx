@@ -12,14 +12,6 @@ const SHOULD_USE_MOCKS =
   process.env.NEXT_PUBLIC_USE_MOCKS === 'true' ||
   (process.env.NEXT_PUBLIC_USE_MOCKS !== 'false' && !HAS_API_BASE_URL);
 
-const HAS_API_BASE_URL = Boolean(
-  process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL,
-);
-
-const SHOULD_USE_MOCKS =
-  process.env.NEXT_PUBLIC_USE_MOCKS === 'true' ||
-  (process.env.NEXT_PUBLIC_USE_MOCKS !== 'false' && !HAS_API_BASE_URL);
-
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
   const [ready, setReady] = useState(!SHOULD_USE_MOCKS);

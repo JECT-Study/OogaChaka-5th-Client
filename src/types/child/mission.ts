@@ -34,6 +34,8 @@ export interface ChildMissionDetail {
   status: ChildMissionStatus;
   verification: ChildVerification | null;
   retryReason: string | null;
+  canVerify: boolean;
+  requested: boolean;
 }
 
 export interface ChildMissionRequestInput {

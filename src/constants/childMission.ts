@@ -103,10 +103,10 @@ export const CHILD_VERIFY_MESSAGES = {
     confirm: '설정으로 이동',
     howTo: '브라우저 주소창 옆 자물쇠 아이콘에서 카메라 권한을 허용해 주세요.',
   },
-  doneTitle: '인증 완료했어요!',
+  doneTitle: '인증 완료 했어요!',
   doneDescription:
     '보호자가 확인하고 있어요. 보호자 승인 후 포인트를 모을 수 있어요. 조금만 기다려주세요!',
-  doneAction: '미션 목록으로',
+  doneAction: '미션 채팅으로',
 } as const;
 
 export const CHILD_RESULT_MESSAGES = {
@@ -156,6 +156,8 @@ export const CHILD_CHAT_MESSAGES = {
   retryCardTitle: '재도전 요청',
   retryCardAction: '다시 인증하기',
   verifiedNotice: '가 미션을 인증했어요',
+  proposedNotice: '가 미션을 제안했어요',
+  retryNotice: '미션 재도전 요청이 들어왔어요',
   rewardTitle: '미션을 완료했어요!',
   rewardDescription: '포인트와 경험치가 지급됐어요.',
   rewardAmount: (points: number) => `${points} 획득`,
@@ -213,7 +215,7 @@ export const CHILD_GUIDE_MESSAGES = {
   items: [
     {
       title: '할 일을 하고 보상을 받아요',
-      body: '보호자가 보낸 할 일을 하고 사진으로 인증하면 포인트와 경험치를 받아요.',
+      body: '',
     },
     {
       title: '사진은 직접 찍어서 보내요',
@@ -221,15 +223,15 @@ export const CHILD_GUIDE_MESSAGES = {
     },
     {
       title: '내 정보는 누가 볼 수 있나요?',
-      body: '내가 보낸 사진과 메시지는 연결된 보호자만 볼 수 있어요.',
+      body: '',
     },
     {
       title: '캐릭터를 키워요',
-      body: '미션을 완료할수록 캐릭터가 자라고, 가챠로 소품을 모을 수 있어요.',
+      body: '',
     },
     {
       title: '도움이 필요하면 알려줘요',
-      body: '어려운 일이 있으면 미션 채팅으로 보호자에게 이야기해요.',
+      body: '',
     },
   ],
   next: '다음',

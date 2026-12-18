@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from 'react';
 import Button from '@/components/common/button/Button';
 import { ACCESSORY_IMAGE, GACHA_MESSAGES } from '@/constants/character';
+import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import type { Accessory } from '@/types/child/character';
 
 type GachaResultModalProps = {
@@ -26,7 +27,9 @@ export default function GachaResultModal({
   onClose,
 }: GachaResultModalProps) {
   const [broken, setBroken] = useState(false);
+  const serverImage = useProtectedImageUrl(accessory && !accessory.kind ? accessory.imageUrl : null);
   if (!accessory) return null;
+  const imageSrc = accessory.kind ? ACCESSORY_IMAGE[accessory.kind] : serverImage;
 
   return (
     <div
@@ -40,7 +43,7 @@ export default function GachaResultModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="gacha-result-title"
-        className="bg-common-0 flex w-full flex-col gap-6 rounded-[24px] p-5 shadow-[0_0_24px_rgba(255,255,255,0.4)] [font-feature-settings:'ss10']"
+        className="bg-common-0 flex w-full max-w-[335px] flex-col gap-6 rounded-[24px] p-5 shadow-[0_0_24px_rgba(255,255,255,0.4)] [font-feature-settings:'ss10']"
       >
         <div className="flex h-[203px] items-center justify-center overflow-hidden rounded-[16px] bg-linear-to-br from-[#262626] to-[#2b2d42]">
           {broken ? (
@@ -48,7 +51,7 @@ export default function GachaResultModal({
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={ACCESSORY_IMAGE[accessory.kind]}
+              src={imageSrc ?? ''}
               alt={accessory.name}
               onError={() => setBroken(true)}
               className="max-h-[150px] max-w-[200px] object-contain"

@@ -65,9 +65,11 @@ export default function GrowthCard({ growth, character }: GrowthCardProps) {
         </div>
 
         <div className="flex flex-col gap-3">
-          <p className="text-static-white/64 text-[12px] leading-[1.333] font-semibold tracking-[0.036px]">
-            {CHILD_HOME_MESSAGES.nextLevelHint(growth.nextLevel, growth.remainingMissions)}
-          </p>
+          {growth.remainingMissions !== null && (
+            <p className="text-static-white/64 text-[12px] leading-[1.333] font-semibold tracking-[0.036px]">
+              {CHILD_HOME_MESSAGES.nextLevelHint(growth.nextLevel, growth.remainingMissions)}
+            </p>
+          )}
           <div
             role="progressbar"
             aria-valuenow={growth.currentXp}

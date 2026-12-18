@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import type { CharacterStage } from '@/types/child/character';
 import { ChevronDown, Empty, snackbar } from '@/components';
 import {
   CharacterAvatar,
@@ -11,38 +12,63 @@ import {
 } from '@/components/character';
 import { GrowthCard } from '@/components/child';
 import { CHARACTER_MESSAGES, ROUTES } from '@/constants';
+import { CHARACTER_SEEN_STAGE_KEY, CHARACTER_STAGE_NAMES } from '@/constants/character';
 import { useRequireRole } from '@/hook/useRequireRole';
-import { useEquipAccessory, useEvolveCharacter, useGetCharacter } from '@/service/child';
+import { useEquipAccessory, useGetCharacter } from '@/service/child';
 import type { Accessory } from '@/types/child/character';
+
+function readSeenStage(): CharacterStage | null {
+  try {
+    const value = Number(localStorage.getItem(CHARACTER_SEEN_STAGE_KEY));
+    return value >= 1 && value <= 4 ? (value as CharacterStage) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSeenStage(stage: CharacterStage) {
+  try {
+    localStorage.setItem(CHARACTER_SEEN_STAGE_KEY, String(stage));
+  } catch {
+    return;
+  }
+}
 
 export default function ChildCharacterPage() {
   const router = useRouter();
   const allowed = useRequireRole('child');
   const { data, isPending, isError, refetch } = useGetCharacter();
   const equip = useEquipAccessory();
-  const evolve = useEvolveCharacter();
   const avatarRef = useRef<CharacterAvatarHandle>(null);
-  const evolvingRef = useRef(false);
   const [notice, setNotice] = useState<string | null>(null);
-
-  const canEvolve =
-    !!data && data.nextStageName !== null && data.currentXp >= data.targetXp;
+  const [shownStage, setShownStage] = useState<CharacterStage | null>(null);
+  const [evolveFrom, setEvolveFrom] = useState<CharacterStage | null>(null);
+  const playedRef = useRef(false);
 
   useEffect(() => {
-    if (!data || !canEvolve || evolvingRef.current || !data.nextStageName) return;
-    evolvingRef.current = true;
-    const { nickname, nextStageName } = data;
+    if (!data || evolveFrom !== null) return;
+    const seen = readSeenStage();
+    if (seen === null || seen >= data.stage) {
+      writeSeenStage(data.stage);
+      setShownStage(data.stage);
+      return;
+    }
+    const from = (data.stage - 1) as CharacterStage;
+    setShownStage(from);
+    setEvolveFrom(from);
+  }, [data, evolveFrom]);
 
+  useEffect(() => {
+    if (!data || evolveFrom === null || shownStage !== evolveFrom || playedRef.current) return;
+    playedRef.current = true;
+    const { nickname, stage } = data;
     void (async () => {
       await avatarRef.current?.playEvolution().catch(() => undefined);
-      try {
-        await evolve.mutateAsync();
-        setNotice(CHARACTER_MESSAGES.evolved(nickname, nextStageName));
-      } finally {
-        evolvingRef.current = false;
-      }
+      writeSeenStage(stage);
+      setShownStage(stage);
+      setNotice(CHARACTER_MESSAGES.evolved(nickname, CHARACTER_STAGE_NAMES[stage]));
     })();
-  }, [canEvolve, data, evolve]);
+  }, [data, evolveFrom, shownStage]);
 
   if (!allowed) return null;
 
@@ -64,7 +90,7 @@ export default function ChildCharacterPage() {
 
   function handleToggle(accessory: Accessory) {
     const next = accessory.accessoryId === data?.equippedAccessoryId ? null : accessory.accessoryId;
-    equip.mutate(next, {
+    equip.mutate({ slot: accessory.equipSlot, inventoryId: next }, {
       onError: () =>
         snackbar(CHARACTER_MESSAGES.equipFailed, { message: false, position: 'bottom-center' }),
     });
@@ -77,12 +103,12 @@ export default function ChildCharacterPage() {
       </h1>
 
       <GrowthCard
-        growth={{ ...data, equippedAccessory: equipped?.kind ?? null }}
+        growth={{ ...data, equippedAccessory: equipped ?? null }}
         character={
           <CharacterAvatar
             ref={avatarRef}
-            stage={data.stage}
-            accessory={equipped?.kind ?? null}
+            stage={shownStage ?? data.stage}
+            accessory={equipped ?? null}
             alt={data.stageName}
           />
         }

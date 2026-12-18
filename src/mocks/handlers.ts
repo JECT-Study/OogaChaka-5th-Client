@@ -1,7 +1,6 @@
 import { authHandlers } from './handlers/auth';
-import { characterHandlers } from './handlers/character';
-import { childHandlers } from './handlers/child';
-import { childMissionHandlers } from './handlers/childMission';
+import { characterApiHandlers } from './handlers/character';
+import { childMissionHandlers, missionCompletionHandlers } from './handlers/childMission';
 import { familyHandlers } from './handlers/family';
 import { marketHandlers } from './handlers/market';
 import { missionHandlers } from './handlers/mission';
@@ -11,9 +10,9 @@ export const handlers = [
   ...authHandlers,
   ...userHandlers,
   ...familyHandlers,
-  ...childHandlers,
-  ...childMissionHandlers,
-  ...characterHandlers,
-  ...marketHandlers,
+  ...missionCompletionHandlers,
   ...missionHandlers,
+  ...characterApiHandlers,
+  ...marketHandlers,
+  ...childMissionHandlers,
 ];
