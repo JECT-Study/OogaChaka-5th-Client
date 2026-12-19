@@ -10,6 +10,7 @@ import VerificationSummary from '@/components/child/VerificationSummary';
 import TextArea from '@/components/common/text/TextArea';
 import { BottomActionBar } from '@/components/onboarding';
 import { CHILD_MISSION_DETAIL_MESSAGES, CHILD_VERIFY_MESSAGES as M, ROUTES } from '@/constants';
+import { useObjectUrl } from '@/hook/useObjectUrl';
 import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import { parseProblemError } from '@/service/problemError';
 import { useRequireRole } from '@/hook/useRequireRole';
@@ -76,6 +77,7 @@ function VerificationForm({
   const router = useRouter();
   const submit = useSubmitVerification(mode);
   const [file, setFile] = useState<File | null>(null);
+  const capturedPhoto = useObjectUrl(file);
   const [message, setMessage] = useState(
     mode === 'edit' ? (mission.verification?.message ?? '') : '',
   );
@@ -162,6 +164,7 @@ function VerificationForm({
         description={M.doneDescription}
         actionLabel={M.doneAction}
         appearance="filled"
+        imageSrc={capturedPhoto ?? existingPhoto}
         onAction={() => router.replace(ROUTES.child.missionChat(mission.chatRoomId))}
         onClose={() => router.replace(ROUTES.child.mission)}
       />
