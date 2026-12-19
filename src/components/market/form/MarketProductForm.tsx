@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { ChevronLeft, Header, IconButton } from '@/components';
 import Button from '@/components/common/button/Button';
@@ -63,6 +63,14 @@ export default function MarketProductForm({
   );
   const [isConfirmPreview, setIsConfirmPreview] = useState(false);
   const { openOverlay } = useOverlayStore();
+
+  // 미리보기 화면과 오갈 때도 사진이 유지되도록, URL은 폼을 떠날 때 해제한다.
+  const previewUrlRef = useRef<string | null>(null);
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    };
+  }, []);
 
   const submitting = isSubmitting || formIsSubmitting;
 
@@ -189,6 +197,8 @@ export default function MarketProductForm({
                 onClearSubmitError?.();
               }}
               onImageSelected={(file, previewUrl) => {
+                if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+                previewUrlRef.current = previewUrl;
                 setValue('imageFile', file, { shouldDirty: true });
                 setValue('imageUrl', previewUrl, { shouldDirty: true, shouldValidate: true });
               }}

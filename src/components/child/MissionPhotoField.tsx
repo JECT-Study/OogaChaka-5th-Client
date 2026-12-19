@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
 import ThumbnailDefault from '@/components/Icon/ThumbnailDefault';
 import { CHILD_VERIFY_MESSAGES as M } from '@/constants/childMission';
 import { useCameraCapture } from '@/hook/useCameraCapture';
+import { useObjectUrl } from '@/hook/useObjectUrl';
 
 type MissionPhotoFieldProps = {
   file: File | null;
@@ -19,14 +19,7 @@ export default function MissionPhotoField({
   onChange,
 }: MissionPhotoFieldProps) {
   const { requestCapture, inputProps } = useCameraCapture(onChange);
-  const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
-
+  const previewUrl = useObjectUrl(file);
   const src = previewUrl ?? fallbackUrl ?? null;
 
   return (

@@ -29,7 +29,7 @@ export function useGetChildHome(filter: ChildMissionFilter) {
     queryFn: async (): Promise<ChildHome> => {
       const [character, missions] = await Promise.all([
         fetchChildCharacter(),
-        fetchMissions(today(), VISIBLE_MISSION_STATUSES).catch((): MissionResponse[] => []),
+        fetchMissions(today(), VISIBLE_MISSION_STATUSES),
       ]);
       const mapped = missions.map(toHomeMission);
       const active = mapped.filter((mission) =>

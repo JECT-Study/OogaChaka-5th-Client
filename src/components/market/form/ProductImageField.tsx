@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { Thumbnail } from '@/components';
 import { useProtectedImageUrl } from '@/hook/useProtectedImageUrl';
 import Button from '@/components/common/button/Button';
+import { toUploadImage } from '@/lib/toUploadImage';
 import { marketImageFileSchema } from '@/schemas/marketProductSchema';
 import type { ImageUploadState } from '@/types/market/types';
 
@@ -45,37 +46,26 @@ export default function ProductImageField({
 }: IProductImageFieldProps) {
   const [lastAttemptedFile, setLastAttemptedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const objectUrlRef = useRef<string | null>(null);
   const imageSrc = useProtectedImageUrl(imageUrl);
-
-  useEffect(() => {
-    return () => {
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-      }
-    };
-  }, []);
 
   async function processSelectedFile(file: File) {
     setLastAttemptedFile(file);
     onClearError();
 
-    const parsed = marketImageFileSchema.safeParse(file);
-    if (!parsed.success) {
-      onImageStateChange('error');
-      onImageError(parsed.error.issues[0]?.message ?? '올바른 이미지 파일이 아니에요.');
-      return;
-    }
-
     onImageStateChange('loading');
     try {
-      const nextUrl = await decodeImageFile(file);
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
+      // 카메라 원본은 5MB를 넘는 경우가 많아서, 먼저 줄인 뒤 용량과 형식을 검사한다.
+      const uploadFile = await toUploadImage(file);
+      const parsed = marketImageFileSchema.safeParse(uploadFile);
+      if (!parsed.success) {
+        onImageStateChange('error');
+        onImageError(parsed.error.issues[0]?.message ?? '올바른 이미지 파일이 아니에요.');
+        return;
       }
-      objectUrlRef.current = nextUrl;
+
+      const nextUrl = await decodeImageFile(uploadFile);
       onImageStateChange('ready');
-      onImageSelected(file, nextUrl);
+      onImageSelected(uploadFile, nextUrl);
     } catch {
       onImageStateChange('error');
       onImageError('사진을 불러오지 못했어요. 올바른 이미지 파일인지 확인 후 다시 시도해 주세요.');

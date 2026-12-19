@@ -1,8 +1,11 @@
 'use client';
 
+import { Capacitor } from '@capacitor/core';
 import { useRef, type ChangeEvent } from 'react';
 import { snackbar } from '@/components';
 import { CHILD_VERIFY_MESSAGES } from '@/constants/childMission';
+import { captureWithNativeCamera } from '@/lib/nativeCamera';
+import { openAppSettings } from '@/lib/openAppSettings';
 import { useOverlayStore } from '@/store/useOverlayStore';
 
 const GUIDE_SEEN_KEY = 'oogachaka:camera-guide-seen';
@@ -24,41 +27,47 @@ function markGuideSeen() {
   }
 }
 
-async function isCameraDenied() {
-  try {
-    const status = await navigator.permissions?.query({ name: 'camera' as PermissionName });
-    return status?.state === 'denied';
-  } catch {
-    return false;
-  }
-}
-
-// 사진 촬영: 첫 사용 안내 → 권한 확인 → 카메라(파일 입력) 순서로 연다.
+// 사진 촬영: 첫 사용 안내 → 카메라 순서로 연다. 앱은 네이티브 카메라, 웹은 파일 입력을 쓴다.
 export function useCameraCapture(onCapture: (file: File) => void) {
   const inputRef = useRef<HTMLInputElement>(null);
   const { openOverlay } = useOverlayStore();
   const { cameraGuide, cameraDenied, captureFailed } = CHILD_VERIFY_MESSAGES;
 
-  async function openCamera() {
-    if (await isCameraDenied()) {
-      openOverlay({
-        type: 'confirm-dialog',
-        title: cameraDenied.title,
-        description: cameraDenied.description,
-        secondaryLabel: cameraDenied.cancel,
-        primaryLabel: cameraDenied.confirm,
-        primaryAppearance: 'secondary',
-        onPrimary: () =>
-          snackbar(cameraDenied.howTo, { message: false, position: 'bottom-center' }),
-      });
+  async function openNativeCamera() {
+    try {
+      const result = await captureWithNativeCamera();
+      if (result.status === 'captured') onCapture(result.file);
+      if (result.status === 'denied') {
+        openOverlay({
+          type: 'confirm-dialog',
+          title: cameraDenied.title,
+          description: cameraDenied.description,
+          secondaryLabel: cameraDenied.cancel,
+          primaryLabel: cameraDenied.confirm,
+          primaryAppearance: 'secondary',
+          onPrimary: () => {
+            openAppSettings();
+          },
+        });
+      }
+    } catch (error) {
+      console.error('[camera]', error);
+      snackbar(captureFailed, { message: false, position: 'bottom-center' });
+    }
+  }
+
+  function openCamera() {
+    if (Capacitor.isNativePlatform()) {
+      void openNativeCamera();
       return;
     }
+    // 파일 입력은 클릭으로 인정받아야 열리므로 앞에 비동기 작업을 두지 않는다.
     inputRef.current?.click();
   }
 
   function requestCapture() {
     if (readGuideSeen()) {
-      void openCamera();
+      openCamera();
       return;
     }
     openOverlay({
@@ -70,7 +79,7 @@ export function useCameraCapture(onCapture: (file: File) => void) {
       primaryAppearance: 'secondary',
       onPrimary: () => {
         markGuideSeen();
-        void openCamera();
+        openCamera();
       },
     });
   }
