@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { Empty, snackbar } from '@/components';
 import ProfileEditScreen from '@/components/settings/ProfileEditScreen';
 import { PARENT_SETTINGS_MESSAGES, ROUTES } from '@/constants';
+import { toUploadImage } from '@/lib/toUploadImage';
 import { useGetMyProfile, useUpdateMyAccountProfile } from '@/service/user';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -50,14 +51,17 @@ function ParentMyProfileEditContent() {
     if (!imageFile && avatarUrl === null && profile?.profileImageUrl) {
       return rejectWith(copy.imageResetUnsupported);
     }
-    if (imageFile && !ACCEPTED_IMAGE_TYPES.includes(imageFile.type)) {
+
+    // 카메라 원본은 5MB를 넘는 경우가 많아서, 먼저 줄인 뒤 용량과 형식을 검사한다.
+    const image = imageFile ? await toUploadImage(imageFile).catch(() => null) : undefined;
+    if (image === null || (image && !ACCEPTED_IMAGE_TYPES.includes(image.type))) {
       return rejectWith(copy.imageTypeError);
     }
-    if (imageFile && imageFile.size > MAX_IMAGE_BYTES) {
+    if (image && image.size > MAX_IMAGE_BYTES) {
       return rejectWith(copy.imageSizeError);
     }
 
-    await updateProfile.mutateAsync({ nickname, image: imageFile ?? undefined });
+    await updateProfile.mutateAsync({ nickname, image });
   }
 
   return (
