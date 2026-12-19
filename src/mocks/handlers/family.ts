@@ -11,7 +11,7 @@ import {
   validateOptionalImage,
 } from '../utils';
 
-const INVITE_TTL_MS = 5 * 60 * 1000;
+const INVITE_TTL_MS = 48 * 60 * 60 * 1000;
 const MOCK_PARENT_ID = 21;
 const MOCK_CHILD_ID = 42;
 export const MOCK_INVITE_CODE = '222222';

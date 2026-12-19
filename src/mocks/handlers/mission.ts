@@ -25,7 +25,7 @@ const CHILD_USER = {
 const MOCK_FAMILY: Family = {
   familyId: 5,
   inviteCode: 'K7MP2Q',
-  inviteCodeExpiresAt: dayjs().add(5, 'minute').toISOString(),
+  inviteCodeExpiresAt: dayjs().add(48, 'hour').toISOString(),
   members: [
     {
       ...PARENT_USER,

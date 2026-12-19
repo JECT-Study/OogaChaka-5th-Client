@@ -127,6 +127,27 @@ export function toChatMessages(
   return messages;
 }
 
+/** 채팅 맨 위에 보여 줄 미션 내용. 작성자에 따라 보호자 또는 내 말풍선이 된다. */
+function toMissionMessage(
+  mission: MissionDetailResponse,
+  histories: MissionHistoryResponse[],
+): ChildChatMessage[] {
+  const byChild = mission.createdBy.familyRole === 'CHILD';
+  const text = mission.content?.trim() || (byChild ? '' : mission.title);
+  // 자녀 제안은 요청 이력에 같은 내용이 있으면 두 번 보여 주지 않는다.
+  const alreadyShown = byChild && histories.some((history) => history.message?.trim() === text);
+  if (!text || alreadyShown) return [];
+  return [
+    {
+      id: 0,
+      type: 'TEXT',
+      sender: byChild ? 'ME' : 'GUARDIAN',
+      text,
+      sentAt: histories[0]?.createdAt ?? mission.startDate,
+    },
+  ];
+}
+
 function previewOf(messages: ChildChatMessage[]) {
   for (let i = messages.length - 1; i >= 0; i -= 1) {
     const message = messages[i];
@@ -195,7 +216,10 @@ export function useGetChatRoom(missionId: number | null) {
         },
         status: toRoomStatus(mission.status, mission.endDate),
         thumbnailUrl: null,
-        messages: toChatMessages(histories, mission.rewardPoint),
+        messages: [
+          ...toMissionMessage(mission, histories),
+          ...toChatMessages(histories, mission.rewardPoint),
+        ],
       };
     },
   });

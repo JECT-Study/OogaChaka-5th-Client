@@ -44,7 +44,7 @@ export default function ParentFamilyInvitePage() {
   const inviteCode = !isExpired ? (candidate?.inviteCode ?? null) : null;
   const expiresAtLabel =
     inviteCode && candidate?.inviteCodeExpiresAt
-      ? copy.expiresAt(dayjs(candidate.inviteCodeExpiresAt).format('HH:mm'))
+      ? copy.expiresAt(dayjs(candidate.inviteCodeExpiresAt).format('M월 D일 HH:mm'))
       : copy.helperText;
 
   function handleIssueNewCode() {
