@@ -109,7 +109,11 @@ export const COMMON_SETTINGS_MESSAGES = {
     devicePermissionTitle: '기기 알림 권한',
     devicePermissionGrantedBody: '기기에서 알림을 허용하고 있어요.',
     devicePermissionDeniedBody: '기기에서 알림이 꺼져 있어 알림을 켜도 받을 수 없어요.',
+    devicePermissionPromptBody:
+      '아직 기기 알림을 허용하지 않았어요. 허용해야 알림을 받을 수 있어요.',
+    devicePermissionUnsupportedBody: '이 환경에서는 기기 알림을 받을 수 없어요.',
     helperText: '부모는 인증·승인 요청을, 자녀는 새 미션·승인 결과를 받아요.',
+    requestPermissionLabel: '기기 알림 허용하기',
     openDeviceSettingsLabel: '기기 설정 열기',
     openDeviceSettingsToast: '기기 설정 > 알림에서 우가차차 알림 권한을 허용해 주세요.',
   },

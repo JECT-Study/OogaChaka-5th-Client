@@ -101,7 +101,6 @@ export const CHILD_VERIFY_MESSAGES = {
     description: '기기 설정에서 카메라 접근을 허용하면 직접 촬영할 수 있어요.',
     cancel: '취소하기',
     confirm: '설정으로 이동',
-    howTo: '브라우저 주소창 옆 자물쇠 아이콘에서 카메라 권한을 허용해 주세요.',
   },
   doneTitle: '인증 완료 했어요!',
   doneDescription:
