@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ChevronDown, cx, Header } from '@/components';
 import { usePopover } from '@/hook/usePopover';
+import { requestNotificationPermission } from '@/lib/notificationPermission';
 import { updatePushPreference } from '@/service/user/pushPreferenceApi';
 import { ONBOARDING_MESSAGES, ROUTES, type Role } from '@/constants';
 import BottomActionBar from './BottomActionBar';
@@ -12,16 +13,6 @@ import OnboardingHeading from './OnboardingHeading';
 const { notification } = ONBOARDING_MESSAGES;
 
 type NotificationOption = (typeof notification.options)[number]['id'];
-
-async function requestPermission() {
-  if (typeof window === 'undefined' || !('Notification' in window)) return;
-  if (Notification.permission !== 'default') return;
-  try {
-    await Notification.requestPermission();
-  } catch {
-    return;
-  }
-}
 
 export default function NotificationConsent({ role }: { role: Role }) {
   const router = useRouter();
@@ -45,9 +36,8 @@ export default function NotificationConsent({ role }: { role: Role }) {
       return;
     }
     setPending(true);
-    await requestPermission();
-    const granted = typeof Notification !== 'undefined' && Notification.permission === 'granted';
-    await finish(granted);
+    const status = await requestNotificationPermission().catch(() => 'denied' as const);
+    await finish(status === 'granted');
   }
 
   return (
